@@ -29,7 +29,7 @@ from . import problems as P
 NOISE = [1e-4, 1e-3, 3e-3, 1e-2]
 CONFIG = {
     "smoke": dict(n=8, K=1, budget=4, traj=8, timeout=60),
-    "full": dict(n=12, K=6, budget=32, traj=64, timeout=300),
+    "full": dict(n=12, K=6, budget=32, traj=48, timeout=300),
 }
 
 

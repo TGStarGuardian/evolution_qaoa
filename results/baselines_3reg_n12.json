@@ -1,0 +1,4071 @@
+{
+ "kind": "3reg",
+ "n": 12,
+ "count": 20,
+ "lr_params": [
+  1.302494749939324,
+  0.51775169554503
+ ],
+ "rows": [
+  {
+   "seed": 276630583,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 6,
+    "depth": 17,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 4,
+    "gates": 150,
+    "ar_ideal": 0.7790060183006933,
+    "ar_noisy": [
+     0.7787323133615037,
+     0.7760613326758083,
+     0.7711048274471919,
+     0.7515337438747052
+    ],
+    "evals": 0,
+    "seconds": 2.5107359886169434
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 12,
+    "depth": 31,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 8,
+    "gates": 264,
+    "ar_ideal": 0.8590093433540298,
+    "ar_noisy": [
+     0.8583194188116275,
+     0.8520780564178985,
+     0.8384199183839524,
+     0.7973497694371231
+    ],
+    "evals": 0,
+    "seconds": 2.3645429611206055
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 45,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 12,
+    "gates": 378,
+    "ar_ideal": 0.9020413327244247,
+    "ar_noisy": [
+     0.9008184976847229,
+     0.8893080360991874,
+     0.8705200445887018,
+     0.7968188008061347
+    ],
+    "evals": 0,
+    "seconds": 3.0756664276123047
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 45,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 12,
+    "gates": 378,
+    "ar_ideal": 0.8853357926816234,
+    "ar_noisy": [
+     0.8841304526632002,
+     0.8738161918667225,
+     0.8526090923877425,
+     0.7896421910373249
+    ],
+    "evals": 0,
+    "seconds": 3.1407227516174316
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 45,
+    "tcount": 2880,
+    "nonclifford_rotations": 90,
+    "rot_depth": 12,
+    "gates": 378,
+    "ar_ideal": 0.9030162327286376,
+    "ar_noisy": [
+     0.9018340339724992,
+     0.8916417512519323,
+     0.8702355114843691,
+     0.8070370219130071
+    ],
+    "evals": 651,
+    "seconds": 4.957627534866333
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 6,
+    "depth": 17,
+    "tcount": 230,
+    "nonclifford_rotations": 7,
+    "rot_depth": 3,
+    "gates": 150,
+    "ar_ideal": 0.8173343898016172,
+    "ar_noisy": [
+     0.8169720015847127,
+     0.8136787399132969,
+     0.8085648530961371,
+     0.7836517993217395
+    ],
+    "evals": 2356,
+    "seconds": 4.60054874420166
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 6,
+    "depth": 18,
+    "tcount": 1872,
+    "nonclifford_rotations": 66,
+    "rot_depth": 7,
+    "gates": 162,
+    "ar_ideal": 0.8809242610194811,
+    "ar_noisy": [
+     0.880437579298131,
+     0.8761581148101604,
+     0.8664985939695496,
+     0.8395392184757624
+    ],
+    "evals": 66,
+    "seconds": 3.4509358406066895
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 46,
+    "tcount": 2988,
+    "nonclifford_rotations": 90,
+    "rot_depth": 9,
+    "gates": 390,
+    "ar_ideal": 0.9999999999999517,
+    "ar_noisy": [
+     0.9983276861347226,
+     0.9832884852636503,
+     0.9533208946074142,
+     0.8624652177313411
+    ],
+    "evals": 721,
+    "seconds": 18.281869173049927
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 20,
+    "depth": 47,
+    "tcount": 2434,
+    "nonclifford_rotations": 79,
+    "rot_depth": 12,
+    "gates": 329,
+    "ar_ideal": 0.8623815521479481,
+    "ar_noisy": [
+     0.8613941524322164,
+     0.8525260721695258,
+     0.8354209823789076,
+     0.778974193494992
+    ],
+    "evals": 998,
+    "seconds": 4.29294490814209
+   },
+   "gw": {
+    "ar_mean": 0.950875,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1695,
+     "cx_depth": 10,
+     "tcount": 1140,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1684,
+     "cx_depth": 12,
+     "tcount": 1140,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1684,
+     "cx_depth": 10,
+     "tcount": 1140,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1694,
+     "cx_depth": 10,
+     "tcount": 1140,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 1106531514,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 5,
+    "gates": 150,
+    "ar_ideal": 0.7685691494204563,
+    "ar_noisy": [
+     0.7683076563891295,
+     0.7656844276892458,
+     0.760566618599296,
+     0.7435140792396947
+    ],
+    "evals": 0,
+    "seconds": 1.7026104927062988
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 16,
+    "depth": 37,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 10,
+    "gates": 264,
+    "ar_ideal": 0.8732905754792408,
+    "ar_noisy": [
+     0.8724982194022991,
+     0.8662527974039453,
+     0.8483404189792316,
+     0.8049485198141051
+    ],
+    "evals": 0,
+    "seconds": 2.572383165359497
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.9219598581056884,
+    "ar_noisy": [
+     0.9207672122114962,
+     0.9100006734862477,
+     0.8864766252157293,
+     0.8052188353214562
+    ],
+    "evals": 0,
+    "seconds": 3.4619252681732178
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8885047529759932,
+    "ar_noisy": [
+     0.8873984452108747,
+     0.8779560201735678,
+     0.8534500950028479,
+     0.7965070607831507
+    ],
+    "evals": 0,
+    "seconds": 3.306837320327759
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2844,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.9329080700362482,
+    "ar_noisy": [
+     0.9315782341444944,
+     0.9200578136171135,
+     0.8973083618139963,
+     0.8225830257047859
+    ],
+    "evals": 658,
+    "seconds": 5.714395046234131
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 392,
+    "nonclifford_rotations": 12,
+    "rot_depth": 4,
+    "gates": 150,
+    "ar_ideal": 0.790918782499806,
+    "ar_noisy": [
+     0.7906210224113608,
+     0.787873552592169,
+     0.7821492473824592,
+     0.7620747778854762
+    ],
+    "evals": 3472,
+    "seconds": 6.4862895011901855
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 21,
+    "tcount": 2184,
+    "nonclifford_rotations": 66,
+    "rot_depth": 8,
+    "gates": 162,
+    "ar_ideal": 0.8770230016085439,
+    "ar_noisy": [
+     0.8765707064388438,
+     0.8720387148621027,
+     0.8621497041980911,
+     0.8352456035455892
+    ],
+    "evals": 69,
+    "seconds": 2.7691047191619873
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 55,
+    "tcount": 5568,
+    "nonclifford_rotations": 174,
+    "rot_depth": 22,
+    "gates": 390,
+    "ar_ideal": 0.9607272078770981,
+    "ar_noisy": [
+     0.9589525615212344,
+     0.9432079013300932,
+     0.9171222812923763,
+     0.8067339432306391
+    ],
+    "evals": 469,
+    "seconds": 9.661293506622314
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 24,
+    "depth": 53,
+    "tcount": 2540,
+    "nonclifford_rotations": 79,
+    "rot_depth": 14,
+    "gates": 329,
+    "ar_ideal": 0.8847304634800384,
+    "ar_noisy": [
+     0.8835339649681193,
+     0.8728507323217201,
+     0.8543617293951183,
+     0.7949001748640347
+    ],
+    "evals": 1126,
+    "seconds": 3.890958070755005
+   },
+   "gw": {
+    "ar_mean": 0.975,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1731,
+     "cx_depth": 8,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1738,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1738,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1738,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 2652742903,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 5,
+    "gates": 150,
+    "ar_ideal": 0.7685691494204563,
+    "ar_noisy": [
+     0.7683034777454897,
+     0.7660441337918467,
+     0.7603179085392675,
+     0.7453227305365564
+    ],
+    "evals": 0,
+    "seconds": 1.3656821250915527
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 16,
+    "depth": 37,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 10,
+    "gates": 264,
+    "ar_ideal": 0.8414933857132552,
+    "ar_noisy": [
+     0.8408163315740611,
+     0.8350773351127464,
+     0.822349278631942,
+     0.7863853374185966
+    ],
+    "evals": 0,
+    "seconds": 1.9607069492340088
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8879454432184533,
+    "ar_noisy": [
+     0.8868244213319642,
+     0.8773197879927314,
+     0.85778158458932,
+     0.7952505376531404
+    ],
+    "evals": 0,
+    "seconds": 2.6508712768554688
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8708611321804518,
+    "ar_noisy": [
+     0.8697574704670663,
+     0.8605378238582445,
+     0.8399212147537496,
+     0.772432850925583
+    ],
+    "evals": 0,
+    "seconds": 2.8155150413513184
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2892,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8893368703328922,
+    "ar_noisy": [
+     0.8882684461640832,
+     0.8787670475848015,
+     0.858216326494109,
+     0.7993353897556283
+    ],
+    "evals": 623,
+    "seconds": 4.527225017547607
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 226,
+    "nonclifford_rotations": 7,
+    "rot_depth": 3,
+    "gates": 150,
+    "ar_ideal": 0.817334391624658,
+    "ar_noisy": [
+     0.8170170468702449,
+     0.8138620764017237,
+     0.8077792442711388,
+     0.7815342767551835
+    ],
+    "evals": 3410,
+    "seconds": 5.30060338973999
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 21,
+    "tcount": 2112,
+    "nonclifford_rotations": 66,
+    "rot_depth": 8,
+    "gates": 162,
+    "ar_ideal": 0.8753140959656702,
+    "ar_noisy": [
+     0.8748490864581958,
+     0.8705688469889603,
+     0.861328237234886,
+     0.8298308710948553
+    ],
+    "evals": 63,
+    "seconds": 1.7121663093566895
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 55,
+    "tcount": 2904,
+    "nonclifford_rotations": 96,
+    "rot_depth": 13,
+    "gates": 390,
+    "ar_ideal": 0.9999999999999906,
+    "ar_noisy": [
+     0.9982373423411595,
+     0.9830289124183073,
+     0.9530743740223824,
+     0.8631327256906878
+    ],
+    "evals": 553,
+    "seconds": 9.096137523651123
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 26,
+    "depth": 56,
+    "tcount": 2588,
+    "nonclifford_rotations": 79,
+    "rot_depth": 15,
+    "gates": 329,
+    "ar_ideal": 0.8439212059317458,
+    "ar_noisy": [
+     0.8429980895920218,
+     0.8350467520421732,
+     0.8183810256432469,
+     0.7552883483806454
+    ],
+    "evals": 1039,
+    "seconds": 2.9925057888031006
+   },
+   "gw": {
+    "ar_mean": 0.9348125,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1727,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1693,
+     "cx_depth": 8,
+     "tcount": 986,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1653,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1691,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 1614925981,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 10,
+    "depth": 23,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 6,
+    "gates": 150,
+    "ar_ideal": 0.7581322805402194,
+    "ar_noisy": [
+     0.7578887497193567,
+     0.7556208958186137,
+     0.7511126346813137,
+     0.7337078156448559
+    ],
+    "evals": 0,
+    "seconds": 1.0246000289916992
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 18,
+    "depth": 40,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 11,
+    "gates": 264,
+    "ar_ideal": 0.8384900008947547,
+    "ar_noisy": [
+     0.837838267004567,
+     0.8324583226859378,
+     0.8188176519114478,
+     0.7831755154203037
+    ],
+    "evals": 0,
+    "seconds": 1.1128551959991455
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 28,
+    "depth": 60,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 17,
+    "gates": 378,
+    "ar_ideal": 0.8892636282677766,
+    "ar_noisy": [
+     0.888079704237023,
+     0.878659830824627,
+     0.8571015924234904,
+     0.791760112551877
+    ],
+    "evals": 0,
+    "seconds": 1.0726308822631836
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 28,
+    "depth": 60,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 17,
+    "gates": 378,
+    "ar_ideal": 0.8676356806478388,
+    "ar_noisy": [
+     0.8665555774230866,
+     0.8567706035842845,
+     0.8371108697304469,
+     0.7828766603865029
+    ],
+    "evals": 0,
+    "seconds": 1.0503695011138916
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 28,
+    "depth": 60,
+    "tcount": 2784,
+    "nonclifford_rotations": 90,
+    "rot_depth": 17,
+    "gates": 378,
+    "ar_ideal": 0.89244909687866,
+    "ar_noisy": [
+     0.8911727569000326,
+     0.8811831630708578,
+     0.8595826500469318,
+     0.7961513314797007
+    ],
+    "evals": 651,
+    "seconds": 1.766204833984375
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 10,
+    "depth": 23,
+    "tcount": 310,
+    "nonclifford_rotations": 9,
+    "rot_depth": 4,
+    "gates": 150,
+    "ar_ideal": 0.790918783353757,
+    "ar_noisy": [
+     0.7905810828961276,
+     0.7879376379846905,
+     0.7819221062851507,
+     0.7610187061572079
+    ],
+    "evals": 5239,
+    "seconds": 4.1089091300964355
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 10,
+    "depth": 24,
+    "tcount": 2016,
+    "nonclifford_rotations": 66,
+    "rot_depth": 9,
+    "gates": 162,
+    "ar_ideal": 0.8715256440069741,
+    "ar_noisy": [
+     0.8710496633016913,
+     0.8667855847984012,
+     0.8577290763034103,
+     0.8267636418809182
+    ],
+    "evals": 63,
+    "seconds": 1.3461241722106934
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 28,
+    "depth": 61,
+    "tcount": 3192,
+    "nonclifford_rotations": 96,
+    "rot_depth": 14,
+    "gates": 390,
+    "ar_ideal": 0.9999999999999082,
+    "ar_noisy": [
+     0.9978118768012791,
+     0.9790446514584537,
+     0.9428989214970699,
+     0.8271906680612068
+    ],
+    "evals": 413,
+    "seconds": 5.574862241744995
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 28,
+    "depth": 56,
+    "tcount": 2562,
+    "nonclifford_rotations": 79,
+    "rot_depth": 16,
+    "gates": 329,
+    "ar_ideal": 0.8399504896802181,
+    "ar_noisy": [
+     0.8390158701400188,
+     0.8306494226799498,
+     0.8127268923522182,
+     0.7552987044491645
+    ],
+    "evals": 1047,
+    "seconds": 2.334470510482788
+   },
+   "gw": {
+    "ar_mean": 0.9411875,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1710,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1735,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1693,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1695,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 2692200680,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 5,
+    "gates": 150,
+    "ar_ideal": 0.7685691494204562,
+    "ar_noisy": [
+     0.7682798774488577,
+     0.7659679996313942,
+     0.7607279134374134,
+     0.7427904041814444
+    ],
+    "evals": 0,
+    "seconds": 1.0522494316101074
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 16,
+    "depth": 37,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 10,
+    "gates": 264,
+    "ar_ideal": 0.8732905754792408,
+    "ar_noisy": [
+     0.8724841707163005,
+     0.8658684198806633,
+     0.8531352526389816,
+     0.79952775498823
+    ],
+    "evals": 0,
+    "seconds": 1.1411914825439453
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.9219598581056881,
+    "ar_noisy": [
+     0.9206350163836408,
+     0.9088206812189705,
+     0.883897402202351,
+     0.823747589473028
+    ],
+    "evals": 0,
+    "seconds": 1.9513986110687256
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8885047529759926,
+    "ar_noisy": [
+     0.8872891591787722,
+     0.8769861335222046,
+     0.8588944382653759,
+     0.7921310866348703
+    ],
+    "evals": 0,
+    "seconds": 2.173017740249634
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2844,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.9329080700362393,
+    "ar_noisy": [
+     0.9315127408859478,
+     0.9194288239710704,
+     0.8929089533203874,
+     0.8235657566077426
+    ],
+    "evals": 735,
+    "seconds": 3.832947254180908
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 368,
+    "nonclifford_rotations": 11,
+    "rot_depth": 3,
+    "gates": 150,
+    "ar_ideal": 0.7957531743454915,
+    "ar_noisy": [
+     0.7954461220354503,
+     0.7927541398678596,
+     0.7867667019810323,
+     0.7656734419129058
+    ],
+    "evals": 3472,
+    "seconds": 4.248409986495972
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 21,
+    "tcount": 2184,
+    "nonclifford_rotations": 66,
+    "rot_depth": 8,
+    "gates": 162,
+    "ar_ideal": 0.8770230016085403,
+    "ar_noisy": [
+     0.8765864278972435,
+     0.8722609699573594,
+     0.8628733104180702,
+     0.8365395208205864
+    ],
+    "evals": 69,
+    "seconds": 1.8146119117736816
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 55,
+    "tcount": 5568,
+    "nonclifford_rotations": 174,
+    "rot_depth": 22,
+    "gates": 390,
+    "ar_ideal": 0.960727207877139,
+    "ar_noisy": [
+     0.9589435148961343,
+     0.9439236495717384,
+     0.912794747466445,
+     0.8244711788412101
+    ],
+    "evals": 469,
+    "seconds": 7.500096321105957
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 24,
+    "depth": 53,
+    "tcount": 2540,
+    "nonclifford_rotations": 79,
+    "rot_depth": 14,
+    "gates": 329,
+    "ar_ideal": 0.8847304634800337,
+    "ar_noisy": [
+     0.8836083050208922,
+     0.8729718678625744,
+     0.8497327851242223,
+     0.7888258979529859
+    ],
+    "evals": 1126,
+    "seconds": 3.1066787242889404
+   },
+   "gw": {
+    "ar_mean": 0.975,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1707,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1714,
+     "cx_depth": 8,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1716,
+     "cx_depth": 8,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1716,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 151655959,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 5,
+    "gates": 150,
+    "ar_ideal": 0.7790060183006933,
+    "ar_noisy": [
+     0.7787182057716227,
+     0.7761340434302053,
+     0.7699385093309925,
+     0.7516522306214216
+    ],
+    "evals": 0,
+    "seconds": 0.9547762870788574
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 16,
+    "depth": 37,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 10,
+    "gates": 264,
+    "ar_ideal": 0.8458366031121316,
+    "ar_noisy": [
+     0.8451727062336538,
+     0.8395956115060357,
+     0.8271098464508775,
+     0.784592058640838
+    ],
+    "evals": 0,
+    "seconds": 1.5823616981506348
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 22,
+    "depth": 51,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 14,
+    "gates": 378,
+    "ar_ideal": 0.8892027110070347,
+    "ar_noisy": [
+     0.8881027512044567,
+     0.8787496581262704,
+     0.8604031543742198,
+     0.7989644248943422
+    ],
+    "evals": 0,
+    "seconds": 2.3135287761688232
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 22,
+    "depth": 51,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 14,
+    "gates": 378,
+    "ar_ideal": 0.8747596132425275,
+    "ar_noisy": [
+     0.8736176207402887,
+     0.8656605551145284,
+     0.8424628659035122,
+     0.7799254072537786
+    ],
+    "evals": 0,
+    "seconds": 2.1441664695739746
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 22,
+    "depth": 51,
+    "tcount": 2940,
+    "nonclifford_rotations": 90,
+    "rot_depth": 14,
+    "gates": 378,
+    "ar_ideal": 0.8903510999046162,
+    "ar_noisy": [
+     0.889295579338187,
+     0.878914585826638,
+     0.8591601339481016,
+     0.7948746663705658
+    ],
+    "evals": 609,
+    "seconds": 3.4545655250549316
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 228,
+    "nonclifford_rotations": 7,
+    "rot_depth": 3,
+    "gates": 150,
+    "ar_ideal": 0.8173343904671818,
+    "ar_noisy": [
+     0.8169528741370443,
+     0.8140212822193903,
+     0.8078411219764157,
+     0.7856343431015366
+    ],
+    "evals": 2511,
+    "seconds": 2.5617527961730957
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 21,
+    "tcount": 1872,
+    "nonclifford_rotations": 66,
+    "rot_depth": 8,
+    "gates": 162,
+    "ar_ideal": 0.8809242610194482,
+    "ar_noisy": [
+     0.8804317871942948,
+     0.8763415700403768,
+     0.8666276144224632,
+     0.8389598322635199
+    ],
+    "evals": 66,
+    "seconds": 1.2363958358764648
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 22,
+    "depth": 52,
+    "tcount": 5376,
+    "nonclifford_rotations": 174,
+    "rot_depth": 21,
+    "gates": 390,
+    "ar_ideal": 0.9802109145405036,
+    "ar_noisy": [
+     0.9785837358655534,
+     0.9646184766417052,
+     0.9369192654441163,
+     0.8379541698929269
+    ],
+    "evals": 595,
+    "seconds": 6.757069826126099
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 24,
+    "depth": 53,
+    "tcount": 2536,
+    "nonclifford_rotations": 79,
+    "rot_depth": 14,
+    "gates": 329,
+    "ar_ideal": 0.8494304581124783,
+    "ar_noisy": [
+     0.8484189166548424,
+     0.8406093718390553,
+     0.8246508851354338,
+     0.7686256666275492
+    ],
+    "evals": 984,
+    "seconds": 2.3534858226776123
+   },
+   "gw": {
+    "ar_mean": 0.955,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1729,
+     "cx_depth": 10,
+     "tcount": 1140,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1728,
+     "cx_depth": 10,
+     "tcount": 1140,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1715,
+     "cx_depth": 10,
+     "tcount": 1140,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1728,
+     "cx_depth": 10,
+     "tcount": 1140,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 2991842803,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 5,
+    "gates": 150,
+    "ar_ideal": 0.8086744325762338,
+    "ar_noisy": [
+     0.8084187506912067,
+     0.8058108403179166,
+     0.8006139879843635,
+     0.784560815680852
+    ],
+    "evals": 0,
+    "seconds": 0.6963419914245605
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 16,
+    "depth": 37,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 10,
+    "gates": 264,
+    "ar_ideal": 0.8662480048180726,
+    "ar_noisy": [
+     0.8656769722869959,
+     0.86049339646607,
+     0.848984571104728,
+     0.8137059390439841
+    ],
+    "evals": 0,
+    "seconds": 1.3968322277069092
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8929741537840051,
+    "ar_noisy": [
+     0.8920919484130695,
+     0.8834044844878048,
+     0.8692522712700564,
+     0.8080793129746731
+    ],
+    "evals": 0,
+    "seconds": 2.1506497859954834
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.9013456115411685,
+    "ar_noisy": [
+     0.900363812951899,
+     0.8914239470422273,
+     0.8720563873031201,
+     0.8060483142039775
+    ],
+    "evals": 0,
+    "seconds": 2.313729763031006
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2952,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.912929062038387,
+    "ar_noisy": [
+     0.9118644000475751,
+     0.9028792701692728,
+     0.8810459889397382,
+     0.8274049953344434
+    ],
+    "evals": 693,
+    "seconds": 3.7964303493499756
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 174,
+    "nonclifford_rotations": 5,
+    "rot_depth": 3,
+    "gates": 150,
+    "ar_ideal": 0.8718233511911648,
+    "ar_noisy": [
+     0.8714610899319968,
+     0.8682170358236978,
+     0.8605105619361513,
+     0.8338713642842589
+    ],
+    "evals": 3286,
+    "seconds": 3.681699752807617
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 21,
+    "tcount": 1968,
+    "nonclifford_rotations": 66,
+    "rot_depth": 8,
+    "gates": 162,
+    "ar_ideal": 0.8849236694783149,
+    "ar_noisy": [
+     0.8844665287206097,
+     0.8809568153209942,
+     0.8731074127202111,
+     0.846223028095184
+    ],
+    "evals": 60,
+    "seconds": 1.7666828632354736
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 55,
+    "tcount": 3216,
+    "nonclifford_rotations": 96,
+    "rot_depth": 13,
+    "gates": 390,
+    "ar_ideal": 0.9999999999999757,
+    "ar_noisy": [
+     0.9981255910341921,
+     0.9818664931712894,
+     0.9459181608345024,
+     0.8462352983512541
+    ],
+    "evals": 483,
+    "seconds": 6.479885101318359
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 26,
+    "depth": 56,
+    "tcount": 2352,
+    "nonclifford_rotations": 79,
+    "rot_depth": 15,
+    "gates": 329,
+    "ar_ideal": 0.8756393062081465,
+    "ar_noisy": [
+     0.8747040550287463,
+     0.8662261956433238,
+     0.8497545479426367,
+     0.7983803228127478
+    ],
+    "evals": 1028,
+    "seconds": 2.505189895629883
+   },
+   "gw": {
+    "ar_mean": 0.9189333333333335,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1694,
+     "cx_depth": 12,
+     "tcount": 1020,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1699,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1635,
+     "cx_depth": 12,
+     "tcount": 1020,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1687,
+     "cx_depth": 12,
+     "tcount": 1020,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 1323180824,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 6,
+    "depth": 17,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 4,
+    "gates": 150,
+    "ar_ideal": 0.8198070927151531,
+    "ar_noisy": [
+     0.8195437583186643,
+     0.8170116999208304,
+     0.8107836132768949,
+     0.7928388304056995
+    ],
+    "evals": 0,
+    "seconds": 0.7413716316223145
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 12,
+    "depth": 31,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 8,
+    "gates": 264,
+    "ar_ideal": 0.884043400933194,
+    "ar_noisy": [
+     0.8834038755762049,
+     0.8777192422704937,
+     0.8655735617507255,
+     0.8266249194162503
+    ],
+    "evals": 0,
+    "seconds": 1.2240197658538818
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 45,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 12,
+    "gates": 378,
+    "ar_ideal": 0.9063672158982411,
+    "ar_noisy": [
+     0.9054456272087985,
+     0.8977695530712456,
+     0.8793520710400997,
+     0.8300105985255806
+    ],
+    "evals": 0,
+    "seconds": 1.5833003520965576
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 45,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 12,
+    "gates": 378,
+    "ar_ideal": 0.9188264556638415,
+    "ar_noisy": [
+     0.9176999025267996,
+     0.9079434856166895,
+     0.8880935857480782,
+     0.8244933583203653
+    ],
+    "evals": 0,
+    "seconds": 1.6348717212677002
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 45,
+    "tcount": 2892,
+    "nonclifford_rotations": 90,
+    "rot_depth": 12,
+    "gates": 378,
+    "ar_ideal": 0.9260449710442497,
+    "ar_noisy": [
+     0.9248842586104549,
+     0.9155679623101886,
+     0.894500992067915,
+     0.8327358346252943
+    ],
+    "evals": 833,
+    "seconds": 2.969820737838745
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 6,
+    "depth": 17,
+    "tcount": 218,
+    "nonclifford_rotations": 7,
+    "rot_depth": 3,
+    "gates": 150,
+    "ar_ideal": 0.8718233502561238,
+    "ar_noisy": [
+     0.8715024599033561,
+     0.8681318704981201,
+     0.8614118491429967,
+     0.837869633040664
+    ],
+    "evals": 3317,
+    "seconds": 1.9805281162261963
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 6,
+    "depth": 18,
+    "tcount": 1992,
+    "nonclifford_rotations": 66,
+    "rot_depth": 7,
+    "gates": 162,
+    "ar_ideal": 0.8887219181825115,
+    "ar_noisy": [
+     0.888280508500172,
+     0.8845936149188915,
+     0.8764503906304697,
+     0.8490252981528198
+    ],
+    "evals": 60,
+    "seconds": 0.8195641040802002
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 46,
+    "tcount": 3096,
+    "nonclifford_rotations": 96,
+    "rot_depth": 11,
+    "gates": 390,
+    "ar_ideal": 0.9999999999999947,
+    "ar_noisy": [
+     0.9980631786419728,
+     0.982125264034987,
+     0.9511574684036564,
+     0.8490516067528726
+    ],
+    "evals": 434,
+    "seconds": 5.100855112075806
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 20,
+    "depth": 47,
+    "tcount": 2696,
+    "nonclifford_rotations": 79,
+    "rot_depth": 12,
+    "gates": 329,
+    "ar_ideal": 0.8878456277328188,
+    "ar_noisy": [
+     0.8869438597704365,
+     0.8791902368204221,
+     0.8659086187206749,
+     0.8028220796590532
+    ],
+    "evals": 1092,
+    "seconds": 2.5839083194732666
+   },
+   "gw": {
+    "ar_mean": 0.9602,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1619,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1642,
+     "cx_depth": 10,
+     "tcount": 986,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1625,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1620,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 2189190237,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 5,
+    "gates": 150,
+    "ar_ideal": 0.7685691494204563,
+    "ar_noisy": [
+     0.7683019494112782,
+     0.7658880178015575,
+     0.7600647145855479,
+     0.7433769969748155
+    ],
+    "evals": 0,
+    "seconds": 0.865410327911377
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 14,
+    "depth": 34,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 9,
+    "gates": 264,
+    "ar_ideal": 0.8423562014055289,
+    "ar_noisy": [
+     0.8416980670734737,
+     0.8360507305086178,
+     0.8226207161734205,
+     0.7860885387618015
+    ],
+    "evals": 0,
+    "seconds": 1.3203997611999512
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 22,
+    "depth": 51,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 14,
+    "gates": 378,
+    "ar_ideal": 0.8906769800696176,
+    "ar_noisy": [
+     0.8895579516705576,
+     0.8794865082961071,
+     0.859310721667236,
+     0.7923505441134133
+    ],
+    "evals": 0,
+    "seconds": 1.7548973560333252
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 22,
+    "depth": 51,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 14,
+    "gates": 378,
+    "ar_ideal": 0.867579894088305,
+    "ar_noisy": [
+     0.8664826226514696,
+     0.8577932832129156,
+     0.8368203819466937,
+     0.7810013186747883
+    ],
+    "evals": 0,
+    "seconds": 1.983564853668213
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 22,
+    "depth": 51,
+    "tcount": 2964,
+    "nonclifford_rotations": 90,
+    "rot_depth": 14,
+    "gates": 378,
+    "ar_ideal": 0.8924659096750984,
+    "ar_noisy": [
+     0.891319385455322,
+     0.8808594246037832,
+     0.8635875495906588,
+     0.7910206009934987
+    ],
+    "evals": 637,
+    "seconds": 3.1493868827819824
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 282,
+    "nonclifford_rotations": 8,
+    "rot_depth": 4,
+    "gates": 150,
+    "ar_ideal": 0.812499999886859,
+    "ar_noisy": [
+     0.8121702962731263,
+     0.8095353822106471,
+     0.8029401605042507,
+     0.7808069661393566
+    ],
+    "evals": 2883,
+    "seconds": 2.8892033100128174
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 21,
+    "tcount": 2184,
+    "nonclifford_rotations": 66,
+    "rot_depth": 8,
+    "gates": 162,
+    "ar_ideal": 0.8770230016085415,
+    "ar_noisy": [
+     0.8765762683793585,
+     0.8722587815034074,
+     0.8630665433167654,
+     0.8308466046944354
+    ],
+    "evals": 69,
+    "seconds": 1.3757610321044922
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 22,
+    "depth": 52,
+    "tcount": 1872,
+    "nonclifford_rotations": 60,
+    "rot_depth": 9,
+    "gates": 390,
+    "ar_ideal": 0.9999999999998802,
+    "ar_noisy": [
+     0.9983898239528878,
+     0.9844325846362902,
+     0.9552792654032551,
+     0.8557382413951489
+    ],
+    "evals": 833,
+    "seconds": 11.680728673934937
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 22,
+    "depth": 50,
+    "tcount": 2624,
+    "nonclifford_rotations": 79,
+    "rot_depth": 13,
+    "gates": 329,
+    "ar_ideal": 0.8448331983384558,
+    "ar_noisy": [
+     0.8439269155368794,
+     0.8360951192186866,
+     0.8158365968103218,
+     0.7660535623042466
+    ],
+    "evals": 1023,
+    "seconds": 3.1527915000915527
+   },
+   "gw": {
+    "ar_mean": 0.9529375,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1696,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1725,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1702,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1699,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 2844328885,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 6,
+    "depth": 17,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 4,
+    "gates": 150,
+    "ar_ideal": 0.7581322805402191,
+    "ar_noisy": [
+     0.7579043721991948,
+     0.7556224612172942,
+     0.7505699145910643,
+     0.7340691168252163
+    ],
+    "evals": 0,
+    "seconds": 1.037456750869751
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 12,
+    "depth": 31,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 8,
+    "gates": 264,
+    "ar_ideal": 0.8300020281399743,
+    "ar_noisy": [
+     0.8293552535486137,
+     0.8240183239936401,
+     0.8122067334959182,
+     0.7777587803867194
+    ],
+    "evals": 0,
+    "seconds": 1.744490623474121
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 45,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 12,
+    "gates": 378,
+    "ar_ideal": 0.8758189824142191,
+    "ar_noisy": [
+     0.8748118748388565,
+     0.8649213436144478,
+     0.8456768907509892,
+     0.7927555046735347
+    ],
+    "evals": 0,
+    "seconds": 2.399778366088867
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 45,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 12,
+    "gates": 378,
+    "ar_ideal": 0.8582427496513747,
+    "ar_noisy": [
+     0.8572721064159939,
+     0.8487047445585059,
+     0.8277984419222723,
+     0.7699681344065906
+    ],
+    "evals": 0,
+    "seconds": 2.2238755226135254
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 45,
+    "tcount": 2904,
+    "nonclifford_rotations": 90,
+    "rot_depth": 12,
+    "gates": 378,
+    "ar_ideal": 0.8771210643520848,
+    "ar_noisy": [
+     0.8760182246520385,
+     0.8669261335472243,
+     0.8459059991109974,
+     0.7847845208196962
+    ],
+    "evals": 609,
+    "seconds": 3.829726219177246
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 6,
+    "depth": 17,
+    "tcount": 80,
+    "nonclifford_rotations": 3,
+    "rot_depth": 3,
+    "gates": 150,
+    "ar_ideal": 0.8124999996926048,
+    "ar_noisy": [
+     0.8122140660132934,
+     0.8095898431084929,
+     0.8018703046336542,
+     0.7814272166751774
+    ],
+    "evals": 3441,
+    "seconds": 4.285526752471924
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 6,
+    "depth": 18,
+    "tcount": 2016,
+    "nonclifford_rotations": 66,
+    "rot_depth": 7,
+    "gates": 162,
+    "ar_ideal": 0.8715256440069704,
+    "ar_noisy": [
+     0.8710907941445488,
+     0.8666934285151473,
+     0.8582302066609846,
+     0.824584653242959
+    ],
+    "evals": 63,
+    "seconds": 1.7980141639709473
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 46,
+    "tcount": 2736,
+    "nonclifford_rotations": 96,
+    "rot_depth": 11,
+    "gates": 390,
+    "ar_ideal": 0.9999999999999462,
+    "ar_noisy": [
+     0.9978061402994902,
+     0.9785504460148915,
+     0.9436124733079895,
+     0.8338788126046826
+    ],
+    "evals": 441,
+    "seconds": 7.263901233673096
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 20,
+    "depth": 47,
+    "tcount": 2492,
+    "nonclifford_rotations": 79,
+    "rot_depth": 12,
+    "gates": 329,
+    "ar_ideal": 0.8325436934648334,
+    "ar_noisy": [
+     0.8317013560564699,
+     0.8242532034845064,
+     0.8095873039703216,
+     0.7550844042508974
+    ],
+    "evals": 1047,
+    "seconds": 2.5661942958831787
+   },
+   "gw": {
+    "ar_mean": 0.943875,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1692,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1692,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1692,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1692,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 3067468127,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 5,
+    "gates": 150,
+    "ar_ideal": 0.7476954116599821,
+    "ar_noisy": [
+     0.7474452104192232,
+     0.7454648296292747,
+     0.7400418887811356,
+     0.7247995004094716
+    ],
+    "evals": 0,
+    "seconds": 0.9266128540039062
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 16,
+    "depth": 37,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 10,
+    "gates": 264,
+    "ar_ideal": 0.8244157509077352,
+    "ar_noisy": [
+     0.8237613386442456,
+     0.8184697373876385,
+     0.8065517671581772,
+     0.7744883550977694
+    ],
+    "evals": 0,
+    "seconds": 1.6772356033325195
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8750333309024259,
+    "ar_noisy": [
+     0.8738847057451519,
+     0.8630107503291995,
+     0.8447459483359825,
+     0.7827892576109956
+    ],
+    "evals": 0,
+    "seconds": 2.2730114459991455
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8554389694413128,
+    "ar_noisy": [
+     0.8543640634371983,
+     0.8457557720965657,
+     0.8277024698063619,
+     0.780727609378617
+    ],
+    "evals": 0,
+    "seconds": 2.2388641834259033
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2904,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8772878704601823,
+    "ar_noisy": [
+     0.8761405348090929,
+     0.8667487910724361,
+     0.8448942785988226,
+     0.795248141593906
+    ],
+    "evals": 693,
+    "seconds": 4.3059165477752686
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 128,
+    "nonclifford_rotations": 4,
+    "rot_depth": 2,
+    "gates": 150,
+    "ar_ideal": 0.8124999996919589,
+    "ar_noisy": [
+     0.8121793143736173,
+     0.8090478151537356,
+     0.8026116418369225,
+     0.7829838920163776
+    ],
+    "evals": 3441,
+    "seconds": 4.455121755599976
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 21,
+    "tcount": 2196,
+    "nonclifford_rotations": 66,
+    "rot_depth": 8,
+    "gates": 162,
+    "ar_ideal": 0.8677981904016051,
+    "ar_noisy": [
+     0.8673410455804108,
+     0.8631578683895493,
+     0.854560830141896,
+     0.8288167651236957
+    ],
+    "evals": 63,
+    "seconds": 1.8151507377624512
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 55,
+    "tcount": 2880,
+    "nonclifford_rotations": 96,
+    "rot_depth": 13,
+    "gates": 390,
+    "ar_ideal": 0.9999999999999629,
+    "ar_noisy": [
+     0.9978848317613038,
+     0.9798512021651962,
+     0.9430506661294462,
+     0.8411372961131417
+    ],
+    "evals": 434,
+    "seconds": 7.629152774810791
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 24,
+    "depth": 53,
+    "tcount": 2494,
+    "nonclifford_rotations": 79,
+    "rot_depth": 14,
+    "gates": 329,
+    "ar_ideal": 0.8278114511829046,
+    "ar_noisy": [
+     0.8269797919461361,
+     0.8193512305276178,
+     0.8028475427743466,
+     0.7584796045116352
+    ],
+    "evals": 1022,
+    "seconds": 3.3920373916625977
+   },
+   "gw": {
+    "ar_mean": 0.967625,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1668,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1647,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1644,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1643,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 778788136,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 5,
+    "gates": 150,
+    "ar_ideal": 0.7685691494204564,
+    "ar_noisy": [
+     0.7683112957075362,
+     0.7658903000722613,
+     0.7605621347056052,
+     0.7403648826926266
+    ],
+    "evals": 0,
+    "seconds": 1.034952163696289
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 16,
+    "depth": 37,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 10,
+    "gates": 264,
+    "ar_ideal": 0.842356201405529,
+    "ar_noisy": [
+     0.8417340374969956,
+     0.8362368121173459,
+     0.8243066840155018,
+     0.7844160313316012
+    ],
+    "evals": 0,
+    "seconds": 1.657240390777588
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8906769800696176,
+    "ar_noisy": [
+     0.8895778420866517,
+     0.8798026585649331,
+     0.8572701348620362,
+     0.788353525384321
+    ],
+    "evals": 0,
+    "seconds": 2.309091567993164
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8675798940883059,
+    "ar_noisy": [
+     0.8664789324215638,
+     0.8578526468338834,
+     0.8383437618279592,
+     0.7780423394167085
+    ],
+    "evals": 0,
+    "seconds": 2.300841808319092
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2964,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8924659096751018,
+    "ar_noisy": [
+     0.8913021492477382,
+     0.8811908256378872,
+     0.8624887527812882,
+     0.8007827042647784
+    ],
+    "evals": 637,
+    "seconds": 4.0060083866119385
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 200,
+    "nonclifford_rotations": 6,
+    "rot_depth": 3,
+    "gates": 150,
+    "ar_ideal": 0.8124999999315485,
+    "ar_noisy": [
+     0.8121634865376203,
+     0.8096086476766061,
+     0.8016844895380502,
+     0.7816045267476667
+    ],
+    "evals": 2914,
+    "seconds": 4.024320602416992
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 21,
+    "tcount": 2184,
+    "nonclifford_rotations": 66,
+    "rot_depth": 8,
+    "gates": 162,
+    "ar_ideal": 0.8770230016085404,
+    "ar_noisy": [
+     0.8765666900432597,
+     0.8719813518543199,
+     0.8642927356005408,
+     0.8334668051152359
+    ],
+    "evals": 69,
+    "seconds": 1.8838088512420654
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 55,
+    "tcount": 1872,
+    "nonclifford_rotations": 60,
+    "rot_depth": 10,
+    "gates": 390,
+    "ar_ideal": 0.9999999999989659,
+    "ar_noisy": [
+     0.9984183565977639,
+     0.982934609264542,
+     0.956104891681792,
+     0.854844317064963
+    ],
+    "evals": 826,
+    "seconds": 10.956907272338867
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 24,
+    "depth": 50,
+    "tcount": 2624,
+    "nonclifford_rotations": 79,
+    "rot_depth": 14,
+    "gates": 329,
+    "ar_ideal": 0.8448331983384492,
+    "ar_noisy": [
+     0.8438579189856049,
+     0.8358692554612683,
+     0.8196392079476512,
+     0.7646300037722527
+    ],
+    "evals": 1023,
+    "seconds": 2.7966134548187256
+   },
+   "gw": {
+    "ar_mean": 0.9529375,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1696,
+     "cx_depth": 8,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1729,
+     "cx_depth": 8,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1696,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1741,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 868099712,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 5,
+    "gates": 150,
+    "ar_ideal": 0.7685691494204563,
+    "ar_noisy": [
+     0.7683053123449409,
+     0.7659802595115701,
+     0.7605502753837692,
+     0.7410816441131367
+    ],
+    "evals": 0,
+    "seconds": 1.0345110893249512
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 16,
+    "depth": 37,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 10,
+    "gates": 264,
+    "ar_ideal": 0.8414933857132554,
+    "ar_noisy": [
+     0.8408299192061264,
+     0.8359145303051373,
+     0.8235924622401427,
+     0.784924568500498
+    ],
+    "evals": 0,
+    "seconds": 1.403627872467041
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.887945443218453,
+    "ar_noisy": [
+     0.886867678515296,
+     0.8770199118278648,
+     0.8573601291908406,
+     0.791780768502558
+    ],
+    "evals": 0,
+    "seconds": 1.753943681716919
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.870861132180452,
+    "ar_noisy": [
+     0.8698100932276274,
+     0.8600257455705401,
+     0.8382572442046956,
+     0.7613047660422038
+    ],
+    "evals": 0,
+    "seconds": 1.9358601570129395
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2892,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8893368703328928,
+    "ar_noisy": [
+     0.8881670883052422,
+     0.8777504522627826,
+     0.8593673871342246,
+     0.793997572762499
+    ],
+    "evals": 616,
+    "seconds": 3.2280986309051514
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 226,
+    "nonclifford_rotations": 7,
+    "rot_depth": 3,
+    "gates": 150,
+    "ar_ideal": 0.8173343915641966,
+    "ar_noisy": [
+     0.8169474289181667,
+     0.8141271166017375,
+     0.8082518520354305,
+     0.7819381689738194
+    ],
+    "evals": 3534,
+    "seconds": 3.919712543487549
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 21,
+    "tcount": 2112,
+    "nonclifford_rotations": 66,
+    "rot_depth": 8,
+    "gates": 162,
+    "ar_ideal": 0.8753140959656673,
+    "ar_noisy": [
+     0.8748472917934227,
+     0.8707078400919841,
+     0.8621259329198294,
+     0.8348671362646439
+    ],
+    "evals": 63,
+    "seconds": 1.6022238731384277
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 55,
+    "tcount": 2904,
+    "nonclifford_rotations": 96,
+    "rot_depth": 13,
+    "gates": 390,
+    "ar_ideal": 0.999999999999889,
+    "ar_noisy": [
+     0.9984172809892478,
+     0.9860116141125647,
+     0.9537454341959972,
+     0.8858497194288635
+    ],
+    "evals": 546,
+    "seconds": 7.73039698600769
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 24,
+    "depth": 53,
+    "tcount": 2588,
+    "nonclifford_rotations": 79,
+    "rot_depth": 14,
+    "gates": 329,
+    "ar_ideal": 0.8439212059317425,
+    "ar_noisy": [
+     0.8429658373768862,
+     0.8343865300124681,
+     0.81585436889666,
+     0.7562216202174732
+    ],
+    "evals": 1039,
+    "seconds": 2.672867774963379
+   },
+   "gw": {
+    "ar_mean": 0.934375,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1715,
+     "cx_depth": 8,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1679,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1662,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1660,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 2824801206,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 5,
+    "gates": 150,
+    "ar_ideal": 0.7685691494204564,
+    "ar_noisy": [
+     0.7683094611080847,
+     0.7657800928053137,
+     0.7608320489835028,
+     0.7454226217651103
+    ],
+    "evals": 0,
+    "seconds": 0.49100375175476074
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 16,
+    "depth": 37,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 10,
+    "gates": 264,
+    "ar_ideal": 0.8414933857132554,
+    "ar_noisy": [
+     0.8408812774192941,
+     0.8352076548801298,
+     0.8250351835819222,
+     0.7853950970818332
+    ],
+    "evals": 0,
+    "seconds": 0.8307602405548096
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8879454432184528,
+    "ar_noisy": [
+     0.8868370117438505,
+     0.8769882681581986,
+     0.8577021338224964,
+     0.7920280213445824
+    ],
+    "evals": 0,
+    "seconds": 1.141397476196289
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.870861132180452,
+    "ar_noisy": [
+     0.8697690607900516,
+     0.8604374450694179,
+     0.8446550932592745,
+     0.7871669301843904
+    ],
+    "evals": 0,
+    "seconds": 1.1458158493041992
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2892,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8893368703328881,
+    "ar_noisy": [
+     0.8882413742180437,
+     0.8779768512987571,
+     0.8565346988146371,
+     0.7920927745074579
+    ],
+    "evals": 581,
+    "seconds": 1.780289888381958
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 226,
+    "nonclifford_rotations": 7,
+    "rot_depth": 4,
+    "gates": 150,
+    "ar_ideal": 0.8173343915718988,
+    "ar_noisy": [
+     0.8170011971508941,
+     0.8138126039414691,
+     0.8069801468984374,
+     0.7886434619362865
+    ],
+    "evals": 3472,
+    "seconds": 2.2564094066619873
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 21,
+    "tcount": 2112,
+    "nonclifford_rotations": 66,
+    "rot_depth": 8,
+    "gates": 162,
+    "ar_ideal": 0.8753140959656687,
+    "ar_noisy": [
+     0.8748298531167269,
+     0.8708743228129934,
+     0.8607808309638934,
+     0.8329251067303506
+    ],
+    "evals": 63,
+    "seconds": 0.882591724395752
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 55,
+    "tcount": 2832,
+    "nonclifford_rotations": 96,
+    "rot_depth": 13,
+    "gates": 390,
+    "ar_ideal": 0.9999999999999829,
+    "ar_noisy": [
+     0.9981710799280449,
+     0.9805038952854485,
+     0.9525276599186726,
+     0.8662656674296709
+    ],
+    "evals": 546,
+    "seconds": 5.231744289398193
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 26,
+    "depth": 56,
+    "tcount": 2588,
+    "nonclifford_rotations": 79,
+    "rot_depth": 15,
+    "gates": 329,
+    "ar_ideal": 0.8439212059317676,
+    "ar_noisy": [
+     0.8430098484709462,
+     0.8353445213269524,
+     0.8169174807152294,
+     0.7640000661955058
+    ],
+    "evals": 1039,
+    "seconds": 2.4924471378326416
+   },
+   "gw": {
+    "ar_mean": 0.9348125,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1693,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1725,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1717,
+     "cx_depth": 10,
+     "tcount": 986,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1727,
+     "cx_depth": 8,
+     "tcount": 948,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 1783591626,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 5,
+    "gates": 150,
+    "ar_ideal": 0.7685691494204563,
+    "ar_noisy": [
+     0.7682967952029143,
+     0.7658891589369093,
+     0.7607728362989544,
+     0.7446211078153389
+    ],
+    "evals": 0,
+    "seconds": 0.8654375076293945
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 16,
+    "depth": 37,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 10,
+    "gates": 264,
+    "ar_ideal": 0.8332307906947822,
+    "ar_noisy": [
+     0.8325810342479495,
+     0.8274816458132623,
+     0.8144893118606586,
+     0.775412805618125
+    ],
+    "evals": 0,
+    "seconds": 1.3283190727233887
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.874040514897876,
+    "ar_noisy": [
+     0.8730921955433282,
+     0.86424185769601,
+     0.8416022243596695,
+     0.7897640598382024
+    ],
+    "evals": 0,
+    "seconds": 1.7247803211212158
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8638481054767273,
+    "ar_noisy": [
+     0.8628353995478248,
+     0.8536206983290825,
+     0.8346669577055269,
+     0.7811447729802388
+    ],
+    "evals": 0,
+    "seconds": 1.7671794891357422
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2676,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8763600441452248,
+    "ar_noisy": [
+     0.8752665175548672,
+     0.8672724481611199,
+     0.8503966246271323,
+     0.7827519670450339
+    ],
+    "evals": 616,
+    "seconds": 2.8988728523254395
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 260,
+    "nonclifford_rotations": 8,
+    "rot_depth": 4,
+    "gates": 150,
+    "ar_ideal": 0.8124999999329392,
+    "ar_noisy": [
+     0.8121971348178563,
+     0.8093325756439609,
+     0.802574759427189,
+     0.7803817672634843
+    ],
+    "evals": 2914,
+    "seconds": 2.925356388092041
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 21,
+    "tcount": 2112,
+    "nonclifford_rotations": 66,
+    "rot_depth": 8,
+    "gates": 162,
+    "ar_ideal": 0.8753140959656693,
+    "ar_noisy": [
+     0.8748748008183763,
+     0.8709530508027382,
+     0.8617033712224678,
+     0.8315385972720843
+    ],
+    "evals": 63,
+    "seconds": 1.3968086242675781
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 55,
+    "tcount": 2904,
+    "nonclifford_rotations": 96,
+    "rot_depth": 13,
+    "gates": 390,
+    "ar_ideal": 0.9999999999999738,
+    "ar_noisy": [
+     0.9980039769944073,
+     0.9804693981804502,
+     0.9448197956630019,
+     0.8526272518183535
+    ],
+    "evals": 420,
+    "seconds": 5.592180490493774
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 24,
+    "depth": 53,
+    "tcount": 2552,
+    "nonclifford_rotations": 79,
+    "rot_depth": 14,
+    "gates": 329,
+    "ar_ideal": 0.8360605124757572,
+    "ar_noisy": [
+     0.8352395182379646,
+     0.8276454005226902,
+     0.810658216120143,
+     0.7582190113859896
+    ],
+    "evals": 1071,
+    "seconds": 2.4263079166412354
+   },
+   "gw": {
+    "ar_mean": 0.927375,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1656,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 0.9375,
+     "rounds": 8,
+     "evals": 1677,
+     "cx_depth": 10,
+     "tcount": 986,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1701,
+     "cx_depth": 12,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1658,
+     "cx_depth": 10,
+     "tcount": 986,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 2691095824,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 5,
+    "gates": 150,
+    "ar_ideal": 0.7685691494204564,
+    "ar_noisy": [
+     0.7682757720104643,
+     0.7656423666352881,
+     0.7602366534949159,
+     0.7421700771706178
+    ],
+    "evals": 0,
+    "seconds": 0.8767557144165039
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 16,
+    "depth": 37,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 10,
+    "gates": 264,
+    "ar_ideal": 0.8557641930846887,
+    "ar_noisy": [
+     0.8551038360378687,
+     0.8484608784600712,
+     0.8365406288844713,
+     0.7944123678851767
+    ],
+    "evals": 0,
+    "seconds": 1.2492766380310059
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.903869521149785,
+    "ar_noisy": [
+     0.9026143459248799,
+     0.89208572898587,
+     0.8726746505992691,
+     0.801802573957757
+    ],
+    "evals": 0,
+    "seconds": 1.8430368900299072
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.880982211954688,
+    "ar_noisy": [
+     0.8799529722466854,
+     0.8697709984260835,
+     0.85014655875328,
+     0.7938736838885444
+    ],
+    "evals": 0,
+    "seconds": 1.7803049087524414
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2820,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.9054907776987473,
+    "ar_noisy": [
+     0.9042167046241412,
+     0.893255754477922,
+     0.8718532396684211,
+     0.8100244065440326
+    ],
+    "evals": 644,
+    "seconds": 3.616833209991455
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 134,
+    "nonclifford_rotations": 4,
+    "rot_depth": 3,
+    "gates": 150,
+    "ar_ideal": 0.8173343905654025,
+    "ar_noisy": [
+     0.8170421942552096,
+     0.8143715314663041,
+     0.8075914098774615,
+     0.7884868761706734
+    ],
+    "evals": 3534,
+    "seconds": 3.857102394104004
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 21,
+    "tcount": 2184,
+    "nonclifford_rotations": 66,
+    "rot_depth": 8,
+    "gates": 162,
+    "ar_ideal": 0.8770230016085423,
+    "ar_noisy": [
+     0.8765609001545572,
+     0.8722274172988633,
+     0.863063157429059,
+     0.8345506996406096
+    ],
+    "evals": 69,
+    "seconds": 1.4837791919708252
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 55,
+    "tcount": 5736,
+    "nonclifford_rotations": 174,
+    "rot_depth": 22,
+    "gates": 390,
+    "ar_ideal": 0.9589305981710322,
+    "ar_noisy": [
+     0.9570923261279366,
+     0.9420322214094787,
+     0.9135574936108685,
+     0.8170659078129285
+    ],
+    "evals": 462,
+    "seconds": 6.59419846534729
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 24,
+    "depth": 53,
+    "tcount": 2512,
+    "nonclifford_rotations": 79,
+    "rot_depth": 14,
+    "gates": 329,
+    "ar_ideal": 0.8599923046956419,
+    "ar_noisy": [
+     0.8589366703784305,
+     0.8495666359610071,
+     0.8299578901968356,
+     0.7662364535658727
+    ],
+    "evals": 983,
+    "seconds": 2.434288263320923
+   },
+   "gw": {
+    "ar_mean": 0.9500625,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1733,
+     "cx_depth": 8,
+     "tcount": 1062,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1702,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1711,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1736,
+     "cx_depth": 10,
+     "tcount": 948,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 2871084360,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 5,
+    "gates": 150,
+    "ar_ideal": 0.7685691494204565,
+    "ar_noisy": [
+     0.7682744767362462,
+     0.7660086269413057,
+     0.7608977989542618,
+     0.7450544069470092
+    ],
+    "evals": 0,
+    "seconds": 0.5026004314422607
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 14,
+    "depth": 34,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 9,
+    "gates": 264,
+    "ar_ideal": 0.8637281786827785,
+    "ar_noisy": [
+     0.8630214864774554,
+     0.855908273802287,
+     0.8425011804064472,
+     0.7964331065291838
+    ],
+    "evals": 0,
+    "seconds": 0.8506677150726318
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 20,
+    "depth": 48,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 13,
+    "gates": 378,
+    "ar_ideal": 0.9222997803021977,
+    "ar_noisy": [
+     0.9209803882315452,
+     0.908848296875042,
+     0.8828459448571725,
+     0.8134172898286677
+    ],
+    "evals": 0,
+    "seconds": 1.1771409511566162
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 20,
+    "depth": 48,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 13,
+    "gates": 378,
+    "ar_ideal": 0.8889797882243413,
+    "ar_noisy": [
+     0.8878444067097393,
+     0.8771695276667891,
+     0.8520461075613395,
+     0.7989992364187326
+    ],
+    "evals": 0,
+    "seconds": 1.6489777565002441
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 20,
+    "depth": 48,
+    "tcount": 2844,
+    "nonclifford_rotations": 90,
+    "rot_depth": 13,
+    "gates": 378,
+    "ar_ideal": 0.9265404547015503,
+    "ar_noisy": [
+     0.9251966574793481,
+     0.9138945624458487,
+     0.8896846186096216,
+     0.8129193011170264
+    ],
+    "evals": 658,
+    "seconds": 2.9693474769592285
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 366,
+    "nonclifford_rotations": 11,
+    "rot_depth": 3,
+    "gates": 150,
+    "ar_ideal": 0.7909187832256512,
+    "ar_noisy": [
+     0.7906565648362083,
+     0.7878746101412936,
+     0.7826134009362917,
+     0.7633541667449323
+    ],
+    "evals": 3007,
+    "seconds": 3.023498773574829
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 21,
+    "tcount": 2112,
+    "nonclifford_rotations": 66,
+    "rot_depth": 8,
+    "gates": 162,
+    "ar_ideal": 0.8753140959656668,
+    "ar_noisy": [
+     0.8748644386521345,
+     0.8706283150375259,
+     0.8616528525356314,
+     0.8332200311173519
+    ],
+    "evals": 63,
+    "seconds": 1.4389615058898926
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 20,
+    "depth": 49,
+    "tcount": 3000,
+    "nonclifford_rotations": 96,
+    "rot_depth": 12,
+    "gates": 390,
+    "ar_ideal": 0.9999999999999947,
+    "ar_noisy": [
+     0.9979148102640112,
+     0.9801588690690984,
+     0.946282655241333,
+     0.8464660673662168
+    ],
+    "evals": 427,
+    "seconds": 4.845589876174927
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 24,
+    "depth": 53,
+    "tcount": 2504,
+    "nonclifford_rotations": 79,
+    "rot_depth": 14,
+    "gates": 329,
+    "ar_ideal": 0.8697962853249576,
+    "ar_noisy": [
+     0.8686885263576263,
+     0.859863049050643,
+     0.8403901074923629,
+     0.7813725415545584
+    ],
+    "evals": 990,
+    "seconds": 1.4806644916534424
+   },
+   "gw": {
+    "ar_mean": 0.957625,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1710,
+     "cx_depth": 8,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1710,
+     "cx_depth": 8,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1731,
+     "cx_depth": 8,
+     "tcount": 948,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1710,
+     "cx_depth": 8,
+     "tcount": 948,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 1034192426,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 5,
+    "gates": 150,
+    "ar_ideal": 0.8425811917482802,
+    "ar_noisy": [
+     0.8423337290043309,
+     0.8400340069019367,
+     0.8350878243869241,
+     0.8195792447951321
+    ],
+    "evals": 0,
+    "seconds": 0.7629528045654297
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 16,
+    "depth": 37,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 10,
+    "gates": 264,
+    "ar_ideal": 0.9088869484187176,
+    "ar_noisy": [
+     0.9083216091094791,
+     0.9026813889340731,
+     0.8929770983611893,
+     0.8646797817614091
+    ],
+    "evals": 0,
+    "seconds": 1.1690940856933594
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.9409825065087478,
+    "ar_noisy": [
+     0.9401792771163228,
+     0.9325192223237915,
+     0.9160129426409851,
+     0.8660499850546552
+    ],
+    "evals": 0,
+    "seconds": 1.7543587684631348
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.9488695633334284,
+    "ar_noisy": [
+     0.9478778491849572,
+     0.938921350937152,
+     0.91900682398522,
+     0.8669016824236655
+    ],
+    "evals": 0,
+    "seconds": 1.6730148792266846
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.9611119035660315,
+    "ar_noisy": [
+     0.9601252810679546,
+     0.9508668863775137,
+     0.9320375807531737,
+     0.8747550559985855
+    ],
+    "evals": 644,
+    "seconds": 3.073580503463745
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 0,
+    "nonclifford_rotations": 0,
+    "rot_depth": 0,
+    "gates": 150,
+    "ar_ideal": 0.9285714280731823,
+    "ar_noisy": [
+     0.9282058213312069,
+     0.9242344636263707,
+     0.9177322737900001,
+     0.891222836993459
+    ],
+    "evals": 4712,
+    "seconds": 4.18385910987854
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 21,
+    "tcount": 2160,
+    "nonclifford_rotations": 66,
+    "rot_depth": 8,
+    "gates": 162,
+    "ar_ideal": 0.8976410463221863,
+    "ar_noisy": [
+     0.8973017697541648,
+     0.8939782312495858,
+     0.887317249837236,
+     0.8647930464544428
+    ],
+    "evals": 69,
+    "seconds": 1.5980501174926758
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 55,
+    "tcount": 5688,
+    "nonclifford_rotations": 174,
+    "rot_depth": 22,
+    "gates": 390,
+    "ar_ideal": 0.9839653342759498,
+    "ar_noisy": [
+     0.9827733544640133,
+     0.9726395277112118,
+     0.9521130558741173,
+     0.8863859487406437
+    ],
+    "evals": 679,
+    "seconds": 9.103922367095947
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 26,
+    "depth": 56,
+    "tcount": 2620,
+    "nonclifford_rotations": 79,
+    "rot_depth": 15,
+    "gates": 329,
+    "ar_ideal": 0.9224731816253536,
+    "ar_noisy": [
+     0.9213974108550368,
+     0.9127466463337992,
+     0.8932097069409526,
+     0.8411041850400728
+    ],
+    "evals": 1029,
+    "seconds": 2.6676528453826904
+   },
+   "gw": {
+    "ar_mean": 0.975,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1562,
+     "cx_depth": 8,
+     "tcount": 1068,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1574,
+     "cx_depth": 10,
+     "tcount": 1068,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1541,
+     "cx_depth": 10,
+     "tcount": 1068,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1548,
+     "cx_depth": 10,
+     "tcount": 1068,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 3472465740,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 5,
+    "gates": 150,
+    "ar_ideal": 0.7975417724373143,
+    "ar_noisy": [
+     0.7973051578173148,
+     0.7951719105102877,
+     0.7905119034593924,
+     0.7745295468176168
+    ],
+    "evals": 0,
+    "seconds": 1.0765361785888672
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 16,
+    "depth": 37,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 10,
+    "gates": 264,
+    "ar_ideal": 0.8658678126986156,
+    "ar_noisy": [
+     0.8653289953710797,
+     0.8603600200896214,
+     0.8490690715002652,
+     0.8112190327652353
+    ],
+    "evals": 0,
+    "seconds": 1.7292814254760742
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.8988772303545687,
+    "ar_noisy": [
+     0.8979770982231178,
+     0.8904972125671307,
+     0.8728204933193073,
+     0.8212471377939087
+    ],
+    "evals": 0,
+    "seconds": 2.320711135864258
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.9038836565307325,
+    "ar_noisy": [
+     0.9029645823119818,
+     0.893913224080918,
+     0.8722417488374942,
+     0.8097732713449031
+    ],
+    "evals": 0,
+    "seconds": 2.278005838394165
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 54,
+    "tcount": 2904,
+    "nonclifford_rotations": 90,
+    "rot_depth": 15,
+    "gates": 378,
+    "ar_ideal": 0.9114008933532604,
+    "ar_noisy": [
+     0.9103763709702383,
+     0.9011813766132923,
+     0.8815278887091813,
+     0.8210833311347162
+    ],
+    "evals": 651,
+    "seconds": 3.9091989994049072
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 20,
+    "tcount": 96,
+    "nonclifford_rotations": 3,
+    "rot_depth": 3,
+    "gates": 150,
+    "ar_ideal": 0.8718233502625465,
+    "ar_noisy": [
+     0.871445828919537,
+     0.8679220309922201,
+     0.8616446553558874,
+     0.8341310339176196
+    ],
+    "evals": 4960,
+    "seconds": 5.201172351837158
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 8,
+    "depth": 21,
+    "tcount": 2184,
+    "nonclifford_rotations": 66,
+    "rot_depth": 8,
+    "gates": 162,
+    "ar_ideal": 0.8812005936862166,
+    "ar_noisy": [
+     0.8807926088014792,
+     0.8773350878713253,
+     0.8702139321883291,
+     0.844699548242154
+    ],
+    "evals": 63,
+    "seconds": 2.0615532398223877
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 24,
+    "depth": 55,
+    "tcount": 3744,
+    "nonclifford_rotations": 108,
+    "rot_depth": 14,
+    "gates": 390,
+    "ar_ideal": 0.9999999999999911,
+    "ar_noisy": [
+     0.9983200694267919,
+     0.9817896833767839,
+     0.9457373300646204,
+     0.8567394062249747
+    ],
+    "evals": 525,
+    "seconds": 12.817620992660522
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 26,
+    "depth": 56,
+    "tcount": 2530,
+    "nonclifford_rotations": 79,
+    "rot_depth": 15,
+    "gates": 329,
+    "ar_ideal": 0.873682215464245,
+    "ar_noisy": [
+     0.8727818995116128,
+     0.8647417389912042,
+     0.8447972140564307,
+     0.7929506921204719
+    ],
+    "evals": 986,
+    "seconds": 4.789244174957275
+   },
+   "gw": {
+    "ar_mean": 0.9384000000000001,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1581,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1609,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1645,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1681,
+     "cx_depth": 10,
+     "tcount": 1020,
+     "cx_count": 36
+    }
+   }
+  },
+  {
+   "seed": 278319085,
+   "fixed_p1": {
+    "cx_count": 36,
+    "cx_depth": 6,
+    "depth": 17,
+    "tcount": 984,
+    "nonclifford_rotations": 30,
+    "rot_depth": 4,
+    "gates": 150,
+    "ar_ideal": 0.7790060183006937,
+    "ar_noisy": [
+     0.7787011281628189,
+     0.7764248864477932,
+     0.7707507665904886,
+     0.7549698595294834
+    ],
+    "evals": 0,
+    "seconds": 1.4755785465240479
+   },
+   "fixed_p2": {
+    "cx_count": 72,
+    "cx_depth": 12,
+    "depth": 31,
+    "tcount": 2016,
+    "nonclifford_rotations": 60,
+    "rot_depth": 8,
+    "gates": 264,
+    "ar_ideal": 0.8654106088478247,
+    "ar_noisy": [
+     0.8646639958007849,
+     0.8583536193844502,
+     0.8450620580282239,
+     0.7961636985533603
+    ],
+    "evals": 0,
+    "seconds": 2.3178694248199463
+   },
+   "fixed_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 45,
+    "tcount": 2928,
+    "nonclifford_rotations": 90,
+    "rot_depth": 12,
+    "gates": 378,
+    "ar_ideal": 0.9099018602211325,
+    "ar_noisy": [
+     0.908772260736251,
+     0.8972949512465235,
+     0.8746487198393025,
+     0.8083719775808086
+    ],
+    "evals": 0,
+    "seconds": 3.2650957107543945
+   },
+   "lr_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 45,
+    "tcount": 2868,
+    "nonclifford_rotations": 90,
+    "rot_depth": 12,
+    "gates": 378,
+    "ar_ideal": 0.8875331015679162,
+    "ar_noisy": [
+     0.8863408352316009,
+     0.8769338197332139,
+     0.8556051430043451,
+     0.7871833945485575
+    ],
+    "evals": 0,
+    "seconds": 3.436976909637451
+   },
+   "opt_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 45,
+    "tcount": 2844,
+    "nonclifford_rotations": 90,
+    "rot_depth": 12,
+    "gates": 378,
+    "ar_ideal": 0.9129297999466401,
+    "ar_noisy": [
+     0.9117077774370308,
+     0.9010141650654369,
+     0.8793509856314368,
+     0.8056096325256571
+    ],
+    "evals": 623,
+    "seconds": 5.9125213623046875
+   },
+   "ma_p1": {
+    "cx_count": 36,
+    "cx_depth": 6,
+    "depth": 17,
+    "tcount": 230,
+    "nonclifford_rotations": 7,
+    "rot_depth": 3,
+    "gates": 150,
+    "ar_ideal": 0.8173343917418197,
+    "ar_noisy": [
+     0.8169706275341644,
+     0.8143500135847259,
+     0.8080200432490949,
+     0.7866890471020246
+    ],
+    "evals": 2387,
+    "seconds": 5.282440423965454
+   },
+   "ws_p1": {
+    "cx_count": 36,
+    "cx_depth": 6,
+    "depth": 18,
+    "tcount": 1872,
+    "nonclifford_rotations": 66,
+    "rot_depth": 7,
+    "gates": 162,
+    "ar_ideal": 0.880924261019476,
+    "ar_noisy": [
+     0.8804315090785031,
+     0.8758292353919594,
+     0.867461918486648,
+     0.8361324694207584
+    ],
+    "evals": 66,
+    "seconds": 2.654245138168335
+   },
+   "ws_p3": {
+    "cx_count": 108,
+    "cx_depth": 18,
+    "depth": 46,
+    "tcount": 2448,
+    "nonclifford_rotations": 78,
+    "rot_depth": 11,
+    "gates": 390,
+    "ar_ideal": 0.9999999999999145,
+    "ar_noisy": [
+     0.9980790573211964,
+     0.9782628853347689,
+     0.9435383499811126,
+     0.8219809683764457
+    ],
+    "evals": 763,
+    "seconds": 16.34561777114868
+   },
+   "adapt_l3": {
+    "cx_count": 110,
+    "cx_depth": 20,
+    "depth": 47,
+    "tcount": 2410,
+    "nonclifford_rotations": 79,
+    "rot_depth": 12,
+    "gates": 329,
+    "ar_ideal": 0.8708189915007472,
+    "ar_noisy": [
+     0.8698223991421801,
+     0.8609245635117099,
+     0.8419705636785942,
+     0.7784406657326747
+    ],
+    "evals": 1040,
+    "seconds": 4.516575574874878
+   },
+   "gw": {
+    "ar_mean": 0.974375,
+    "ar_best": 1.0
+   },
+   "rqaoa": {
+    "0.0001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1724,
+     "cx_depth": 8,
+     "tcount": 1140,
+     "cx_count": 36
+    },
+    "0.001": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1702,
+     "cx_depth": 10,
+     "tcount": 1140,
+     "cx_count": 36
+    },
+    "0.003": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1737,
+     "cx_depth": 10,
+     "tcount": 1140,
+     "cx_count": 36
+    },
+    "0.01": {
+     "ar": 1.0,
+     "rounds": 8,
+     "evals": 1737,
+     "cx_depth": 10,
+     "tcount": 1140,
+     "cx_count": 36
+    }
+   }
+  }
+ ]
+}

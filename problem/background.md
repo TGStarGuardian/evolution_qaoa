@@ -42,3 +42,10 @@ idea that is genuinely new (publishable), not a re-implementation of a known met
   Anything that gets more AR per cx layer wins on both depth and noise.
 - Under noise, AR decays roughly like (1 - p2)^(cx count); fewer cx gates trades against
   expressivity. Single-qubit gates (except sx/x) are nearly free in noise.
+
+# Already explored (do not repeat; build on it instead)
+- Re-tuning the three p=3 fixed angles for n=12 gains at most ~+0.002 AR; snapping one gamma to pi/4
+  cuts T-count ~19% at ~no AR cost. Small angle tweaks are cheap wins but saturate quickly: structural
+  ideas (what gates the templates emit, how layers are arranged, how angles are generated) matter more.
+- ma-QAOA p=1 optimised per instance converges to Clifford angles (AR ~0.86, T ~60): Clifford-only
+  circuits are cheap but classically simulable and weak; a good algorithm should beat that point.

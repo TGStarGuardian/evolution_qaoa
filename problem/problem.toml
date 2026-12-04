@@ -46,9 +46,9 @@ reevaluate = true
 
 [islands]
 count = 4
-migration_interval = 30
+migration_interval = 50
 migrants = 2
-reset_interval = 80
+reset_interval = 200
 
 [sampling]
 exploit = 0.6
@@ -81,7 +81,7 @@ input_usd_per_mtok = 0.0
 output_usd_per_mtok = 0.0
 
 [llm]
-max_concurrent_calls = 5
+max_concurrent_calls = 8
 max_output_tokens = 16000
 temperature = 1.0
 

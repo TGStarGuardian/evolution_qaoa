@@ -1,0 +1,23 @@
+Triangle-aware phase separator: an edge lying in t triangles sees frustrated, partly redundant ZZ correlations, so its cost angle is mildly damped by 1/(1+0.08 t). Triangle-free edges (the majority in random 3-regular graphs) keep the exact fixed-angle value, so the change is neutral where the optimum is known and only adapts locally non-tree neighbourhoods. Depth and T-count are unchanged (rotation count identical).
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    t = edge.get("triangles", 0)
+    scale = 1.0 / (1.0 + 0.08 * t)
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * scale * edge["w"])]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> BLOCK

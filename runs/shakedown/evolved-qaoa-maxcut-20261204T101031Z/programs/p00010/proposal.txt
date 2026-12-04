@@ -1,0 +1,42 @@
+Idea: fuse a pair-flip (XX) mixer into the phase separator at no extra cx cost, and pay for its extra T gates by choosing Clifford+T-aware angles. The circuit identity behind it is CX(u,v) [RX_u(c) x RZ_v(a)] CX(u,v) = exp(-i c/2 X_uX_v) exp(-i a/2 Z_uZ_v). So the same two CNOTs that build the MaxCut RZZ also give a commuting XX rotation for free, just by putting one single-qubit rotation on the control between them. XX flips both ends of an edge together. That keeps the edge's own cut status but moves its four neighbouring edges, a correlated two-spin cluster move that the single-spin RX mixer cannot make in one layer. This differs from QAOA+ and ADAPT/XY mixers, which pay for extra entangling gates. Here the cx count and cx depth stay exactly those of p=3 QAOA (108 cx, depth 24) and only sx/rz gates are added. Exact statevector tuning on random n=12 cubic graphs showed that the extra freedom matters most in the last layer: ideal AR was 0.9005 vs 0.8961 for Wurtz-Lykov and 0.8988 for re-tuned plain QAOA on fresh graphs. The T cost of 18 extra arbitrary rotations is covered in two ways. First, gamma_2 is snapped to pi/4 (0.798 -> 0.785), so 18 cost rotations become single T gates. Second, every other angle is moved by less than 0.004 rad to a nearby value whose gridsynth T-count is low (for example gamma_3 = 0.9605 costs 26 T instead of 34). The T-count drops to about 2690 against the reference 2928, so a gain in AR comes with lower T-count.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+def cost_edge(layer, theta, edge):
+    k, p = layer["index"], layer["p"]
+    gamma = theta[k]
+    c = theta[2 * p + k] if len(theta) >= 3 * p else 0.0
+    if abs(c) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # Fused phase separator + pair-flip mixer with the same 2 cx:
+    # CX (RX_0(c) x RZ_1(a)) CX = exp(-i c/2 X0 X1) exp(-i a/2 Z0 Z1)
+    return [("cx", 0, 1), ("rx", 0, c), ("rz", 1, -gamma * edge["w"]), ("cx", 0, 1)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# p = 3 angles re-optimised (exact statevector, random n = 12 cubic graphs) for the fused
+# ZZ+XX ansatz with the pair-flip term only in the last layer, then snapped to Clifford+T-cheap
+# values: gamma_2 = pi/4 (single T per edge); the other angles are moved by < 0.004 rad to
+# nearby values with low gridsynth T-count. Layout: gammas, betas, xx-angles.
+FUSED = {
+    3: ([0.4055, math.pi / 4, 0.9605], [1.1229 / 2, 0.8214 / 2, 0.4279 / 2], [0.0, 0.0, 0.052]),
+}
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p in FUSED:
+        gammas, betas, xx = FUSED[p]
+        return list(gammas) + list(betas) + list(xx)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p
+>>>>>>> REPLACE

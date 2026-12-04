@@ -12,8 +12,9 @@ You were given a request id `RID`. Root directory: /home/claude/evolution_qaoa. 
 3. Write your answer (one-paragraph explanation, then the SEARCH/REPLACE edits or BLOCK rewrite in
    the exact required format) to /home/claude/evolution_qaoa/work/RID.txt
 4. Sanity-check it: `cd /home/claude/evolution_qaoa && python3 orchestrator/check_answer.py RID work/RID.txt`
-   If it fails, fix and re-check (at most 4 tries). You may run small numerical experiments
-   (a few seconds each) but nothing heavy: the machine has 2 shared cores. No web access.
+   If it fails, fix and re-check (at most 4 tries). You may run small numerical experiments, but
+   each must finish in under 20 seconds and use at most a few graphs: the machine has only 2 cores,
+   shared with the evaluator. Never start background processes. No web access.
 5. Publish: `cd /home/claude/evolution_qaoa && cp work/RID.txt queue/done/RID.txt.tmp && mv queue/done/RID.txt.tmp queue/done/RID.txt`
 
 Reply with ONE line only: your idea in at most 20 words, plus the check result (OK/FAILED).
