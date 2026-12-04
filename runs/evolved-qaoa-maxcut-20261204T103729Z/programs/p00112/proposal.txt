@@ -1,0 +1,140 @@
+Idea: a 'fully used cx pair' ansatz. Every two-qubit slot carries the richest generator it can hold for free: the first cost layer emits ZZ AND a small YY pair-flip term inside the same two cx (cx (rx x rz) cx in the S frame), followed by rx slices interleaved between edge-colour classes (which, commuted through later edges, act as neighbour-conditioned mixing, i.e. a Trotterised cost/mixer blend at zero cx cost); layer 2 is ZZ+YY with a Clifford+T YY angle pi/4; layer 3 is a one-cx Clifford CZ (gamma = pi/2) local-search layer whose interleaved rx is applied to ONE endpoint only (a directed, conditional bit-flip), which halves its rotation count and pays the T-cost of the layer-1 YY term. This differs from QAOA+/ADAPT (which add extra entangling gates) and from ma-QAOA (more angles, same gates): the number and placement of cx is fixed at 90 (depth ~20 vs 24 for p=3) and all extra expressivity comes from Weyl-chamber directions and single-qubit slices that the 2-cx/1-cx blocks already afford. All 9 angles were re-optimised jointly by exact n=12 simulation (ideal AR ~0.910 on 5 random n=12 graphs, same cx count and depth as the two-sided-interleave variant, T-neutral); it trades expressivity between layers rather than adding gates.
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    alpha = theta[3 * p + k] if len(theta) > 3 * p + k else 0.0
+    if alpha != 0.0:
+        # Clifford "local-search" layer: gamma = pi/2 exactly, where the phase separator
+        # exp(+i (pi/4) ZZ) == CZ . (Sdg x Sdg) costs ONE cx and zero T (instead of 2 cx + 1 rotation).
+        # The mixer is interleaved: each endpoint gets rx(2 alpha) right after its edge, i.e. between
+        # the edge-colour classes. Commuted through the later CZs of the layer these slices are
+        # exp(-i alpha X_v Z_{later neighbours}): bit flips conditioned on the neighbours.
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1),
+                ("rx", 0, 2.0 * alpha), ("rx", 1, 2.0 * alpha)]
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+    # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+    # cx (rx_c(kappa) x rz_t(-gamma)) cx = exp(-i kappa XX/2) exp(+i gamma ZZ/2);
+    # conjugating with S on both qubits maps XX -> YY and leaves ZZ unchanged.
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1),
+            ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    if beta == 0.0:
+        return []
+    return [("rx", 0, 2.0 * beta)]
+=======
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    # theta = (m_1, m_2, m_3, zz_1, yy_1, d_1, zz_2, yy_2, d_3)
+    # Every layer spends its cx budget on a full two-body generator plus interleaved
+    # single-qubit "Trotter-mixing" slices placed BETWEEN edge-colour classes (no extra cx):
+    #   layer 1: ZZ + YY sharing ONE cx pair, then rx(d_1) on both endpoints after each edge;
+    #   layer 2: ZZ + YY sharing ONE cx pair (Clifford+T YY angle pi/4);
+    #   layer 3: Clifford CZ phase (1 cx, gamma = pi/2) with a ONE-SIDED interleaved rx(d_3)
+    #   (only local qubit 0), whose saved T-count pays for the layer-1 YY rotations.
+    # cx (rx(a) x rz(b)) cx = exp(-i a XX/2) exp(-i b ZZ/2); the S frame turns XX into YY.
+    k = layer["index"]
+    w = edge["w"]
+    if k == 0:
+        d = theta[5]
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[4] * w),
+                ("rz", 1, theta[3] * w), ("cx", 0, 1), ("s", 0), ("s", 1),
+                ("rx", 0, d), ("rx", 1, d)]
+    if k == 1:
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[7]),
+                ("rz", 1, theta[6] * w), ("cx", 0, 1), ("s", 0), ("s", 1)]
+    d = theta[8]
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    return [("rx", 0, theta[layer["index"]])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+}
+
+# p = 3 with a YY pair-flip term in the middle layer (kappa_2), whose extra T cost is paid by
+# snapping gamma_2 = pi/4 and beta_2 = pi/8 onto the Clifford+T grid (1 T per rotation).
+# Free angles re-optimised by exact simulation on random n = 12 cubic graphs.
+# Island-funded version: YY term in layers 2 AND 3. Every free angle sits at the centre of a
+# low-T "island" of the eps = 1e-3 gridsynth cost of its compiled rz (islands are ~1e-3 rad wide,
+# the AR landscape is flat on ~1e-2 rad), which pays for the 18 extra kappa_3 rotations:
+#   rz(-gamma):      gamma_1 = 0.4565 (24 T), gamma_3 = 1.0555 (28 T)
+#   rz(kappa - pi):  kappa_2 -> rz(-2.94465) (22 T), kappa_3 -> rz(-3.0520) (28 T)
+#   rz(pi - 2 beta): beta_1 -> rz(2.0272) (24 T), beta_3 -> rz(2.75695) (22 T)
+YY3 = ([0.4565, math.pi / 4, 1.0555],
+       [(math.pi - 2.0272) / 2.0, math.pi / 8, (math.pi - 2.75695) / 2.0],
+       [0.0, math.pi - 2.94465, math.pi - 3.0520])
+
+
+# Two QAOA layers + one Clifford "local-search" layer (theta = gammas, betas, kappas, alphas):
+#   layer 1: plain cost layer gamma_1 + X mixer beta_1
+#   layer 2: gamma_2 = pi/4, beta_2 = pi/8 (1 T per rotation) + YY pair-flip term kappa_2
+#   layer 3: gamma_3 = pi/2 done as CZ (ONE cx per edge, no rotation) with interleaved mixer alpha_3
+# 90 cx instead of 108 (cx depth 20 instead of 24) and 84 synthesised rotations instead of 96.
+# Angles: exact-simulation optimum on 14 random n = 12 cubic graphs, then moved (<= 0.025 rad,
+# ideal AR -0.0006) to the centres of low-T islands of the eps = 1e-3 gridsynth cost:
+#   rz(-gamma_1) = rz(-0.5025) (22 T);  rz(2 beta_1 - pi) = rz(-2.02725) (24 T)
+#   rz(pi + kappa_2) = rz(3.318875) (22 T)
+#   rz(2 alpha_3 - pi) = rz(-2.8785), rz(pi/2 -+ 2 alpha_3) (22 T each)
+CZLS = ([0.5025, math.pi / 4, math.pi / 2],
+        [(math.pi - 2.02725) / 2.0, math.pi / 8, 0.0],
+        [0.0, 3.318875 - math.pi, 0.0],
+        [0.0, 0.0, (math.pi - 2.8785) / 2.0])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k, a = CZLS
+        return list(g) + list(b) + list(k) + list(a)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p
+=======
+# Fully-interleaved 3-layer ansatz (90 cx, cx depth ~20): node mixers m_k, then
+# zz_1, yy_1, d_1 (layer 1), zz_2, yy_2 = pi/4 (layer 2), d_3 (CZ layer 3).
+# Jointly optimised by exact statevector simulation on random n = 12 cubic graphs, then each
+# angle moved (<= 0.02 rad) to the centre of a low-T gridsynth island of its compiled rz.
+M = [1.07555, -1.95583, 0.29488]
+L1 = [0.50248, -0.04649, -0.26332]
+L2 = [-0.29532, math.pi / 4]
+D3 = 0.07903
+
+
+def schedule(info, oracle):
+    return list(M) + list(L1) + list(L2) + [D3]
+>>>>>>> REPLACE

@@ -52,3 +52,9 @@ idea that is genuinely new (publishable), not a re-implementation of a known met
   angles at once, local-context rules, or a cheap principled use of the oracle.
 - ma-QAOA p=1 optimised per instance converges to Clifford angles (AR ~0.82, T ~200): Clifford-only
   circuits are cheap but classically simulable and weak; a good algorithm should beat that point.
+- Triangle-aware damping/rescaling of gamma or beta (by triangle count, many variants) has been tried
+  >20 times with gains <= 0.001: it is exhausted. Also exhausted: snapping beta2 to pi/8, dropping or
+  re-adding small YY terms one layer at a time, and copying an inspiration program unchanged.
+- Current best family (fitness ~+0.02): colour-interleaved rx kicks between edge-colour passes, a
+  1-cx Clifford CZ (gamma = pi/2) closing layer, ZZ+YY sharing one cx pair, angles on low-T islands.
+  Improvements should be NEW mechanisms on top of it, or a different family that beats it.

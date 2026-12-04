@@ -1,0 +1,21 @@
+Idea: a depth-16 "one T-word + two kicked graph-state layers" circuit. I tested (exact simulation, n=12) every way of spending the parent's spare depth (4th CZ layer with interleaved kicks: +0.011 ideal AR but ~+800 T, over the limit; cheaper 4th-layer mixers, a T-word third layer, kick-free word layers: all worse), so T-count, i.e. the number of synthesised kick rotations (~36 per layer), is the binding resource, not depth. This variant therefore moves the other way along the cost axes: it drops the second T-word layer (2 cx/edge) and replaces it by a second Clifford CZ layer (gamma = pi/2, 1 cx/edge) with its own interleaved X kicks, giving 4 cx per edge (72 instead of 90 cx, cx depth 16 instead of 20, T ~2650) -- 20% fewer noisy two-qubit gates. Unlike the kicked graph-state QAOA with a synthesised RZZ first layer, the only non-Clifford two-qubit resource is a single 3-T word (non-lattice g = 0.548) and there is no separate mixer layer; all kick angles stay on the parent's 22-T gridsynth islands (0.5025 for the first CZ pass, 0.2630 for the closing one), so no rotation becomes more expensive. It should populate the low-depth / low-cx niche and is the natural base for re-adding one more kicked CZ pass later.
+
+<<<<<<< SEARCH
+    k = min(layer["index"], 2)
+=======
+    # layer 0: T-word separator (g = 0.548); layers 1, 2: Clifford CZ passes with interleaved kicks
+    k = 0 if layer["index"] == 0 else 2
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    kick = theta[6]
+    if w > 0:
+=======
+    kick = theta[6] if layer["index"] >= 2 else theta[3]
+    if w > 0:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# theta[3] = kick of the middle CZ pass, theta[6] = kick of the closing CZ pass; theta[4:6] unused.
+ANGLES = (0.5025, 2.3825, 1.8245, 0.5025, 0.0, 0.0, 0.2630)
+>>>>>>> REPLACE

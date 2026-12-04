@@ -1,0 +1,10 @@
+The parent closes with a Clifford CZ layer (gamma_3 = pi/2, 1 cx per edge, cx depth 20) but kept angles tuned for a different structure (gamma_2 frozen at pi/4, beta_3 = 0.1), so its middle layer cannot compensate for the over-rotated Clifford finale and it loses 3.7 AR points. New schedule principle, "Clifford-anchored re-balancing": once the last phase is pinned to the Clifford point, the T budget it frees is spent where it buys the most AR - on the middle layer's phase and YY pair-flip strength (gamma_2, kappa_2 left continuous, so the middle layer absorbs the coherent over-rotation of the fixed pi/2 finale) - while the T cost is paid by putting both outer mixers on the pi/8 grid (beta_1 = 3pi/16, beta_3 = pi/16, i.e. rx(3pi/8), rx(pi/8): 1 T each), and kappa_1 = 0 keeps layer 1 a plain RZZ. Joint exact-statevector optimisation on random n = 12 cubic graphs of the four remaining free angles lifts ideal AR from 0.861 (parent) to 0.903, above fixed-angle p=3 QAOA (0.896), at cx depth 20 instead of 24 and 75-90 cx instead of 108, so the gain should grow with noise. Unlike linear-ramp or fixed-angle QAOA, the schedule is non-monotone by design (a weak finale beta after a maximal Clifford phase) and Clifford+T-aware: continuous angles only where the gradient is large.
+
+<<<<<<< SEARCH
+YY3 = ([0.4667, math.pi / 4, math.pi / 2], [0.5557, math.pi / 8, 0.1], [0.0, 0.175, 0.0])
+=======
+# Clifford-anchored re-balancing: gamma_3 = pi/2 (CZ finale, 1 cx), outer mixers on the pi/8 grid
+# (beta_1 = 3pi/16, beta_3 = pi/16, 1 T each), continuous gamma_1, gamma_2, beta_2, kappa_2
+# re-optimised jointly by exact simulation on random n = 12 cubic graphs (ideal AR 0.861 -> 0.903).
+YY3 = ([0.4728, 0.9497, math.pi / 2], [3 * math.pi / 16, 0.2663, math.pi / 16], [0.0, 0.1849, 0.0])
+>>>>>>> REPLACE

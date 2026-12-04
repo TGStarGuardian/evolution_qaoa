@@ -1,0 +1,56 @@
+The parent's p=3 YY circuit pays 2 cx on every edge in all three layers. I transplant two structural ideas from p00052 into it: (i) the last layer's phase separator is fixed at gamma = pi/2, a Clifford CZ costing 1 cx and no T instead of 2 cx, which removes about 18 cx and a full RZZ layer of noise; (ii) every edge gate is followed by a small rx(eps_k) on both endpoints (colour-interleaved mixing), which restores the expressivity lost by freezing gamma_3, while the middle layer keeps the YY pair-flip gadget (kappa_2) at gamma_2 near pi/4. Schedule values combine p00052's tuned eps/a angles with the parent's kappa_2.
+
+<<<<<<< SEARCH
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+=======
+    gamma = theta[k]
+    kappa = theta[3 * p + k] if len(theta) > 3 * p + k else 0.0
+    eps = theta[p + k]
+    mix = [("rx", 0, eps), ("rx", 1, eps)]
+    if k == p - 1 and w == 1.0:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg): 1 cx, Clifford
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)] + mix
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)] + mix
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+=======
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)] + mix
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    p = layer["p"]
+    k = layer["index"]
+    return [("rx", 0, theta[2 * p + k] - theta[p + k])]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+YY3 = ([0.4667, math.pi / 4, 1.074], [0.5557, math.pi / 8, 0.2083], [0.0, 0.175, 0.0])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k)
+=======
+# theta = [gamma(3), eps(3), a(3), kappa(3)]; last gamma is unused (CZ at pi/2).
+YY3 = ([0.4559, math.pi / 4, 0.0], [0.3517, 0.385, 0.3279],
+       [math.pi / 4, 0.6283, 0.0], [0.0, 0.175, 0.0])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, e, a, k = YY3
+        return list(g) + list(e) + list(a) + list(k)
+>>>>>>> REPLACE

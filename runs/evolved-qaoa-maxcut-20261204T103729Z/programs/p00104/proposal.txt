@@ -1,0 +1,85 @@
+Idea: "spend the idle depth on a second Clifford conditional-flip sweep". The parent's three layers are rewritten as (1) an RZZ cost layer with edge-interleaved endpoint X kicks, (2) a single-cx-pair ZZ+YY layer (YY angle pi/4, near-Clifford), (3) a CZ.(S^dag x S^dag) = exp(i pi/4 ZZ) Clifford phase layer (1 cx per edge) whose endpoint rx kicks are interleaved between colour classes, and then (4) a SECOND bare CZ.(S^dag x S^dag) sweep with its own interleaved endpoint kicks and no node mixer. Layers 1-3 cost 8+8+4 cx layers, so the fourth sweep (4 cx layers, 1 cx/edge, no rotation inside the entangler) fits exactly inside the p=3 depth budget of 24. Physically, an interleaved rx kick commuted through the later CZs of the same sweep becomes exp(-i d X_v Z_N(v)), a bit flip conditioned on the neighbour spins: the gamma=pi/2 Clifford sweep acts as a coherent, parallel local-search step (flip v if it agrees with its neighbours), and repeating it gives a second round of greedy-like improvement at the cheapest possible entangling cost. This differs from QAOA+/CD-QAOA (no extra parametrised 2-qubit rotations) and from standard p=4 QAOA (the extra layer has no non-Clifford phase): it is a hybrid "QAOA warm-up + Clifford-entangler local-search tail". Exact simulation on random n=12 cubic graphs: ideal AR rises 0.925 -> 0.931 with all angles re-optimised (kick4 placed on a low-T gridsynth island).
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # triangle edges: shorter loops, damp the phase (local, label-free rule)
+    t = edge.get("triangles", 0)
+    if t:
+        gamma = gamma * (1.0 - 0.08 * min(t, 2))
+    w = edge["w"]
+    k = layer["index"]
+    if k == layer["p"] - 1 and len(theta) > 2 * layer["p"]:
+        # Final layer: ZZ phase and a YY rotation sharing ONE cx pair.
+        # cx (rx(a) x rz(b)) cx = exp(-i a XX/2) exp(-i b ZZ/2); the S frame turns XX into YY.
+        a = theta[2 * layer["p"]] * w
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, a), ("rz", 1, -gamma * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * w)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+def structure(info):
+    # 3 QAOA-type layers (8 + 8 + 4 cx layers) + one Clifford CZ local-search sweep (4 cx layers)
+    return {"p": 4}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    if k == 0:
+        # RZZ cost layer with endpoint X kicks interleaved between colour classes
+        d = theta[4]
+        return [("rzz", 0, 1, theta[3] * w), ("rx", 0, d), ("rx", 1, d)]
+    if k == 1:
+        # ZZ + YY in one cx pair: cx (rx_c(a) x rz_t(b)) cx = exp(-i a XX/2) exp(-i b ZZ/2), S frame -> YY
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[6]), ("rz", 1, theta[5] * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    # k = 2, 3: Clifford phase exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg) (ONE cx, no rotation), followed by
+    # endpoint kicks; commuted through later CZs they become neighbour-conditioned bit flips.
+    ph = "sdg" if w >= 0 else "s"
+    d = theta[7] if k == 2 else theta[8]
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    k = layer["index"]
+    if k >= 3:
+        return []   # tail sweep: the interleaved kicks are the only mixing
+    return [("rx", 0, theta[k])]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+FIXED = {
+    1: ([0.616], [0.393], 0.0),
+    2: ([0.488, 0.898], [0.555, 0.293], 0.0),
+    3: ([0.4062, 0.8118, 0.93355], [0.5931, 0.4383, 0.22805], 0.07935),
+}
+
+
+def schedule(info, oracle):
+    gammas, betas, a_yy = FIXED[info["p"]]
+    return list(gammas) + list(betas) + [a_yy]
+=======
+# theta = [node-mixer rx angles of layers 1-3, ZZ1, kick1, ZZ2, YY2, kick3, kick4]
+# Re-optimised by exact statevector simulation on random n = 12 cubic graphs (4-layer structure).
+CZ2 = [0.9742, -1.9369, 0.2936, 0.5045, -0.2573, -0.2314, math.pi / 4, 0.1236, 0.0895]
+
+
+def schedule(info, oracle):
+    return list(CZ2)
+>>>>>>> REPLACE

@@ -1,0 +1,15 @@
+Transplant the local, label-free triangle rule into the plain first cost layer of the current CZ-local-search program: edges lying on triangles (short frustrated loops) get their phase damped by 8% per common neighbour (capped at 2), as in the inspirations, while the Clifford+T-snapped layers 2 and 3 are untouched. Extra T cost is small (only triangle edges leave the low-T island, and T-count is at 0.65 of the limit), and cx count/depth are unchanged.
+
+<<<<<<< SEARCH
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+=======
+    if kappa == 0.0:
+        # triangle edges: shorter frustrated loops, damp the phase (local, label-free rule)
+        t = edge.get("triangles", 0)
+        if t:
+            gamma = gamma * (1.0 - 0.08 * min(t, 2))
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+>>>>>>> REPLACE

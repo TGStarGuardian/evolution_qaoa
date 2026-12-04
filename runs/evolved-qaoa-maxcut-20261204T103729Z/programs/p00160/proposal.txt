@@ -1,0 +1,7 @@
+Closing-layer kick made one-sided: the CZ layer's RX kick is applied only to the edge's control endpoint with doubled angle (2d), halving the kick rotations (fewer non-Clifford rz/sx per edge, lower T and single-qubit noise) while keeping the same total rotation budget per edge.
+
+<<<<<<< SEARCH
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+=======
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, 2.0 * d)]
+>>>>>>> REPLACE

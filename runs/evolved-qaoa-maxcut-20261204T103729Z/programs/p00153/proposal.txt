@@ -1,0 +1,6 @@
+Replace the symmetric layer-1 kick (rx on both edge endpoints) by an asymmetric one: rx(d) on the first endpoint and rx(d) with opposite-sign Clifford-shifted partner... in practice the second endpoint is dropped from the kick, halving the interleaved single-qubit rotations in layer 1 (fewer T and noisy sx gates) and making the kick a one-sided neighbour-conditioned flip.
+<<<<<<< SEARCH
+        return [("rzz", 0, 1, (theta[3] + t * theta[8]) * w), ("rx", 0, d), ("rx", 1, d)]
+=======
+        return [("rzz", 0, 1, (theta[3] + t * theta[8]) * w), ("rx", 0, 2.0 * d)]
+>>>>>>> REPLACE

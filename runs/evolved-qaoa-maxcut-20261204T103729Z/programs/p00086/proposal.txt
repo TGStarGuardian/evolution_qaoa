@@ -1,0 +1,12 @@
+Add a small z-tilt (pi/16) of the final-layer mixer axis, giving an extra Y component (ma/ADAPT-like mixer freedom, no extra cx) beyond fixed-angle QAOA; schedule angles unchanged.
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    beta = theta[layer["p"] + layer["index"]]
+    if layer["index"] == layer["p"] - 1:
+        # tilted final mixer: exp(-i beta (X+Y)/sqrt2) = Rz(a) Rx(2 beta) Rz(-a), a = pi/16
+        return [("rz", 0, -math.pi / 16), ("rx", 0, 2.0 * beta), ("rz", 0, math.pi / 16)]
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE

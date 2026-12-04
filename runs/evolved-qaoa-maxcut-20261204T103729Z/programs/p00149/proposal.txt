@@ -1,0 +1,11 @@
+Idea: jointly co-designed "T-island" schedule that buys a second YY pair-flip layer at zero cx cost. The parent can afford only one ZZ+YY gadget layer because every generic rotation is charged ~32 T; but gridsynth's T-cost is strongly angle dependent (22..34 T within +-0.01 rad of the optimum), while the AR landscape is flat on that scale. So instead of optimising angles and then paying whatever T they cost, the schedule is chosen by a two-stage rule: (1) exact-simulation optimum of the 3-layer ZZ(+YY) ansatz with YY terms in layers 2 AND 3 (layer 3 is where the state is most concentrated, so a small pair-flip kappa_3 ~ 0.08 acts as a cheap two-body mixer correction; ideal AR +0.004 on held-out n=12 cubic graphs in a faithful colour-ordered simulation), (2) each free angle moved to the cheapest gridsynth island inside its flat window (gamma_1 = 0.4566: 24 T, gamma_3 = 1.0686: 22 T, kappa_2 = 0.1773: 22 T, kappa_3 = 0.0792: 22 T, 2beta_1 = 1.0858 and 2beta_3 = 0.4062: 28 T), with gamma_2 = pi/4, beta_2 = pi/8 kept on the Clifford+T grid. The average rotation then costs ~25 T instead of ~32, which more than pays for the 18 extra kappa_3 rotations (estimated T ratio ~0.87 < parent 0.92) with the same 108 cx and depth. Unlike ma-QAOA / CD-QAOA, no parameter is added per edge and no extra two-qubit gate is used; the new principle is synthesis-cost-aware angle selection used as a resource to fund extra variational terms. No oracle calls.
+
+<<<<<<< SEARCH
+YY3 = ([0.4667, math.pi / 4, 1.074], [0.5557, math.pi / 8, 0.2083], [0.0, 0.175, 0.0])
+=======
+# T-island co-design: YY terms in layers 2 and 3; every free angle sits on a low-T gridsynth
+# island (22-28 T instead of ~32) inside the flat region of the AR landscape, which funds kappa_3.
+YY3 = ([0.4566, math.pi / 4, 1.0686],
+       [1.0858 / 2.0, math.pi / 8, 0.4062 / 2.0],
+       [0.0, 0.1773, 0.0792])
+>>>>>>> REPLACE

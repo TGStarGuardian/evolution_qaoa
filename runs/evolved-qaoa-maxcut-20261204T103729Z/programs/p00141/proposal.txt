@@ -1,0 +1,31 @@
+Triangle edges get a dedicated slot (theta[9]) for the layer-1 ZZ+XX (shared cx pair) angle instead of the layer-0 kick, decoupling the triangle correction from the first-layer kick; defaults keep it at zero so T-count stays on the low-T islands and the XX term can be tuned per triangle edge later.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    t = 1.0 if edge["triangles"] > 0 else 0.0
+    if k == 0:
+        d = theta[4]
+        return [("rzz", 0, 1, (theta[3] + t * theta[8]) * w), ("rx", 0, d), ("rx", 1, d)]
+    if k == 1:
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[6] + t * theta[9]),
+                ("rz", 1, (theta[5] + t * theta[10]) * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    d = theta[7] + t * theta[11]
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    t = 1.0 if node["triangles"] > 0 else 0.0
+    return [("rx", 0, theta[layer["index"]] + t * theta[12 + layer["index"]])]
+>>>>>>> BLOCK

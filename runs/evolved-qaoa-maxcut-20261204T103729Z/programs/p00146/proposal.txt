@@ -1,0 +1,16 @@
+Idea: in the closing Clifford CZ layer, spend the kick budget locally. Triangle-free edges (locally tree-like) get the usual symmetric X kick on both endpoints, while edges inside a triangle kick only one endpoint with a doubled angle (the triangle's other edges supply the remaining mixing on the neighbours); this removes synthesised rx rotations (T-count) and single-qubit noise on triangle edges with the same mean mixing per edge, at unchanged cx depth.
+<<<<<<< SEARCH
+    kick = theta[6]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    kick = theta[6]
+    if edge.get("triangles", 0):
+        ks = [("rx", 0, 2.0 * kick)]
+    else:
+        ks = [("rx", 0, kick), ("rx", 1, kick)]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)] + ks
+    return [("cz", 0, 1), ("s", 0), ("s", 1)] + ks
+>>>>>>> REPLACE

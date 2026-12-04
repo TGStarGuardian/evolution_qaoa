@@ -1,0 +1,18 @@
+Idea: a triangle-aware, Clifford+T-exact choice of the closing phase-separator GATE (not a continuous rescaling of gamma or beta). The closing layer uses gamma = pi/2 (one CZ per edge), which is right for locally tree-like edges, but on an edge lying in a triangle the three ZZ terms are algebraically dependent (their product is the identity, the triangle is frustrated), so a full pi/2 phase over-rotates: the triangle's contribution to the neighbouring qubits' kick interference partly cancels, as known from the p=1 closed form where the optimal gamma shrinks with the number of common neighbours. Instead of a synthesised fractional angle (expensive in T, and continuous triangle rescalings are exhausted), each triangle edge of the closing layer swaps its Clifford CZ for the already-available lattice T-word (a, b) = (3, 2), whose effective angle is exactly g = pi/3 at 2 cx + 3 T; its RX by-products are cancelled with the same pre/post corrections as in layer 1 and merge into the neighbouring kicks. Tree-like edges keep the 1-cx CZ, so on triangle-free graphs the circuit is unchanged, and on graphs with triangles only the few triangle edges pay one extra cx (cx depth stays <= 24). This is a discrete local-context gate-selection rule over a Clifford+T angle lattice {pi/2, pi/3}, which differs from ma-QAOA or triangle-damped angles: no new continuous parameter and almost no T-count.
+
+<<<<<<< SEARCH
+    kick = theta[6]
+    if w > 0:
+=======
+    kick = theta[6]
+    if (edge.get("triangles", 0) or 0) >= 1:
+        # frustrated (triangle) edge: lattice word with g = pi/3 instead of the Clifford pi/2
+        a, b = WORDS[1]
+        s = 1.0 if w > 0 else -1.0
+        pre = theta[5]
+        post = kick + (theta[4] - theta[3])
+        return [("rx", 1, pre), ("cx", 0, 1),
+                ("rz", 1, s * a * Q), ("rx", 1, b * Q), ("rz", 1, s * a * Q),
+                ("cx", 0, 1), ("rx", 1, post), ("rx", 0, kick)]
+    if w > 0:
+>>>>>>> REPLACE

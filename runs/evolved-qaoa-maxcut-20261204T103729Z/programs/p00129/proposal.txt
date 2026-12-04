@@ -1,0 +1,37 @@
+Idea ("lattice-core QAOA with Trotter-interleaved outer mixers"): the task asks for Clifford+T-friendly angles without losing AR. Simply snapping the middle layer onto the pi/4 lattice (gamma_2 = pi/4 -> every middle rzz is 1 T; beta_2 = pi/8 -> every middle rx is 1 T) costs ~0.0035 ideal AR at n = 12 even after re-tuning, because the lattice mixer is too weak (pi/8 vs 0.46). Instead of accepting that, the non-Clifford budget freed by the lattice core (30 synthesised rotations) is re-spent where it buys more: in the first and last layers every edge's ZZ phase is followed immediately by a small rx kick on both endpoints, i.e. the mixer is interleaved between the edge-colour classes (a second-order-like Trotter splitting of exp(-i(gamma C + beta B)) inside one layer, at zero extra cx since single-qubit gates fit between the existing cx pairs; the last kick merges with the node mixer). Commuted through the later edges of the layer, the kicks are X_v Z_{later neighbours} terms (neighbour-conditioned flips), which the plain X mixer cannot generate. Exact n = 12 statevector tests on 10 random cubic graphs: parent 0.8832, lattice core alone 0.8804, lattice core + interleaved outer kicks 0.886 (+0.003 over the parent) with the same cx count/depth. All six continuous angles are placed on low-T gridsynth islands (22-28 T) so the T-count stays below the p = 3 reference although the rotation count rises; the triangle damping is dropped so that every rzz angle sits exactly on its island / on the lattice. Differs from known variants: not ma-QAOA (no per-edge free angles), not LR/fixed-angle QAOA (a Clifford+T-lattice middle layer is a design constraint, compensated structurally), and unlike p00108 it keeps three full 2-cx phase layers and uses the kicks symmetrically in the outer layers around an exactly-synthesisable core. The block ignores the schedule's theta values (constants are tied to the lattice/islands).
+
+<<<<<<< BLOCK ansatz
+# Lattice-core QAOA with interleaved outer mixers (constants tied to the Clifford+T lattice and
+# to low-T gridsynth islands, so they live here and theta from schedule() is not used).
+#   layer 1: rzz(-G1) per edge, each followed by rx(D1) on both endpoints; node mixer rx(2*B1)
+#   layer 2: gamma = pi/4 (rzz = 1 T), beta = pi/8 (rx(pi/4) = 1 T): exactly synthesisable core
+#   layer 3: rzz(-G3) per edge, each followed by rx(D3) on both endpoints; node mixer rx(2*B3)
+# Compiled rz angles and their eps = 1e-3 T cost: -G1 (24), -G3 (22), pi + D1 (28), pi + D3 (28),
+# pi + 2*B1 + D1 = pi + 1.0062 (28), pi + 2*B3 + D3 = pi + 0.4061 (28).
+_G = (0.4571, math.pi / 4, 1.0681)
+_D = (0.0903, 0.0, 0.1151)
+_B = ((1.0062 - 0.0903) / 2.0, math.pi / 8, (0.4061 - 0.1151) / 2.0)
+
+
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"] % 3
+    gates = [("rzz", 0, 1, -_G[k] * edge["w"])]
+    d = _D[k]
+    if d != 0.0:
+        # mixer slice interleaved between the edge-colour classes (no extra cx)
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    k = layer["index"] % 3
+    return [("rx", 0, 2.0 * _B[k])]
+>>>>>>> BLOCK

@@ -1,0 +1,14 @@
+Transplant the triangle-aware phase damping (a local, label-free frustration rule) into the current CZ-local-search program: edges lying on a triangle sit on a short odd cycle where the full gamma over-rotates (the ZZ correlations on those edges are less tree-like), so their cost phase in the two rotation layers (the plain layer 1 and the YY layer 2) is scaled by 1 - 0.08*min(triangles, 2). The Clifford CZ layer 3 is left untouched so cx depth and T-count are unchanged on triangle-free graphs; on graphs with triangles only a few extra rotations lose their low-T island, well inside the T budget (about 1900 vs 2900 allowed).
+
+<<<<<<< SEARCH
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+=======
+    gamma = theta[k]
+    # triangle edges: shorter odd loops, damp the phase (local, label-free rule); the CZ layer
+    # (alpha != 0, gamma = pi/2 exactly) is left Clifford and does not use gamma.
+    tri = edge.get("triangles", 0)
+    if tri:
+        gamma = gamma * (1.0 - 0.08 * min(tri, 2))
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+>>>>>>> REPLACE

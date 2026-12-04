@@ -1,0 +1,13 @@
+The parent sits at a flat optimum of its structure: tilted-axis mixers, asymmetric or y-axis kicks, a pre-CZ kick, a graph-state-first layer ordering, a biased initial state and the opposite CZ phase all failed to raise ideal AR in exact n=12 simulation. A joint retune of all angles gained only ~+0.0006 and broke the T-count limit (the angles sit on gridsynth islands), so only the CZ-layer kick D3, which merges into already-expensive rotations, is nudged. Low-confidence refinement.
+
+<<<<<<< SEARCH
+M = [1.07486, -1.95548, 0.26235]
+ZZ1, YY1, D1 = 0.5025, 0.0, -0.26304
+ZZ2, YY2, D2 = -0.25382, math.pi / 4, 0.0
+D3 = 0.0895
+=======
+M = [1.07486, -1.95548, 0.26235]
+ZZ1, YY1, D1 = 0.5025, 0.0, -0.26304
+ZZ2, YY2, D2 = -0.25382, math.pi / 4, 0.0
+D3 = 0.0892
+>>>>>>> REPLACE

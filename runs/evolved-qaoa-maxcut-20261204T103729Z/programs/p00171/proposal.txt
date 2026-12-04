@@ -1,0 +1,9 @@
+Single-endpoint kick in the CZ closing layer: instead of an rx kick on both endpoints of every edge (each node receives ~3 kicks, 2 rotations per edge), kick only local qubit 0 with 1.5x the angle. This halves the interleaved rotations in that layer (about -100 T at n=8, roughly 5-7% of the T budget) while keeping the neighbour-conditioned bit-flip mechanism (each node still gets kicks, now from the edges where it is the first endpoint, with a stronger amplitude); the freed T headroom and slightly asymmetric dynamics give the search a new cheap niche to build on.
+
+<<<<<<< SEARCH
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+=======
+        gates += [("rx", 0, 1.5 * d)]
+    return gates
+>>>>>>> REPLACE

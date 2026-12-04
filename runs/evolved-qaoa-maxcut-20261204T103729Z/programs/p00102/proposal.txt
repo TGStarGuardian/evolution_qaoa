@@ -1,0 +1,37 @@
+Transplant the local-context triangle correction (edges/nodes in triangles get shrunk gamma/beta, since short cycles change the effective light-cone) from the best inspiration onto the current in-pair counterdiabatic p=3 program; the CD term costs no extra cx and triangle-free edges stay exactly on the Clifford+T-cheap angles (pi/4, pi/8), so T-count is unchanged for them.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    k, p = layer["index"], layer["p"]
+    gamma = theta[k]
+=======
+TRI_EDGE_SLOPE = (-0.17, 0.0, -0.10)
+TRI_NODE_SLOPE = (-0.09, 0.0, 0.12)
+
+
+def _slope(table, layer):
+    k, p = layer["index"], layer["p"]
+    if p == len(table):
+        return table[k]
+    s = (k + 0.5) / p * len(table) - 0.5
+    i = min(max(int(math.floor(s)), 0), len(table) - 2)
+    f = min(max(s - i, 0.0), 1.0)
+    return (1.0 - f) * table[i] + f * table[i + 1]
+
+
+def cost_edge(layer, theta, edge):
+    k, p = layer["index"], layer["p"]
+    gamma = theta[k]
+    t = edge.get("triangles", 0) or 0
+    gamma = gamma * max(0.0, 1.0 + _slope(TRI_EDGE_SLOPE, layer) * t)
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    beta = theta[layer["p"] + layer["index"]]
+    t = node.get("triangles", 0) or 0
+    beta = beta * max(0.0, 1.0 + _slope(TRI_NODE_SLOPE, layer) * t)
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE

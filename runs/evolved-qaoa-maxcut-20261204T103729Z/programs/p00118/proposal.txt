@@ -1,0 +1,42 @@
+Transplant the in-pair counterdiabatic ZY term (cx-rz-ry-cx, no extra cx) into the first cost layer only, gated to edges that sit in no triangle so the extra non-Clifford ry rotations stay few; the CD angle is a 7th schedule entry (oracle-adjusted base kept), and the middle beta is moved to pi/8 (Clifford+T) to repay T-count.
+<<<<<<< SEARCH
+    gamma = gamma * max(0.0, 1.0 + _slope(TRI_EDGE_SLOPE, layer) * t)
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+    gamma = gamma * max(0.0, 1.0 + _slope(TRI_EDGE_SLOPE, layer) * t)
+    p = layer["p"]
+    c = theta[2 * p + layer["index"]] if len(theta) >= 3 * p else 0.0
+    if abs(c) < 1e-12 or t > 0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # ZZ phase + first-order CD (ZY) term inside the same two cx gates
+    return [("cx", 0, 1), ("rz", 1, -gamma * edge["w"]), ("ry", 1, c), ("cx", 0, 1)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+MU = (0.4284, 0.8410, 1.0108, 0.5651, 0.4189, 0.2259)
+=======
+MU = (0.4284, 0.8410, 1.0108, 0.5651, 0.4189, 0.2259)
+CD = (-0.05, 0.0, 0.0)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        return base
+    try:
+        y = float(oracle(tuple(base)))
+    except Exception:
+        return base
+    if not math.isfinite(y):
+        return base
+    t = min(T_MAX, max(T_MIN, SLOPE * (y - Y0)))
+    return [m + t * d for m, d in zip(MU, DIR)]
+=======
+        return base + list(CD)
+    try:
+        y = float(oracle(tuple(base)))
+    except Exception:
+        return base + list(CD)
+    if not math.isfinite(y):
+        return base + list(CD)
+    t = min(T_MAX, max(T_MIN, SLOPE * (y - Y0)))
+    return [m + t * d for m, d in zip(MU, DIR)] + list(CD)
+>>>>>>> REPLACE

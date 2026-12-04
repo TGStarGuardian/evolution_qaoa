@@ -1,0 +1,77 @@
+Idea: the current last layer pays 2 cx + a rotation per edge for a gamma~0.93 phase separator; I replace it by the Clifford "local-search" layer (gamma = pi/2 realised as CZ . Sdg x Sdg: ONE cx, zero T) with a small rx(2*alpha) interleaved on both endpoints of every edge (conditional bit-flips, a mixer fused into the phase separator), and keep a YY pair-flip term sharing the cx pair of the second-layer phase separator (ma-QAOA/Y-mixer flavour, free in cx). Exact n=12 simulation of the template (3 random cubic graphs) gives ideal AR 0.8931 vs 0.8936 for plain p=3 at 90 instead of 108 cx (depth ~20 vs 24), fewer rotations, so less noise damage; angles tuned jointly (free beta_3 = 0, so the third mixer is dropped).
+
+<<<<<<< SEARCH
+    gamma = theta[layer["index"]]
+    # triangle edges: shorter loops, damp the phase (local, label-free rule)
+    t = edge.get("triangles", 0)
+    if t:
+        gamma = gamma * (1.0 - 0.08 * min(t, 2))
+    w = edge["w"]
+    k = layer["index"]
+    if k == layer["p"] - 1 and len(theta) > 2 * layer["p"]:
+        # Final layer: ZZ phase and a YY rotation sharing ONE cx pair.
+        # cx (rx(a) x rz(b)) cx = exp(-i a XX/2) exp(-i b ZZ/2); the S frame turns XX into YY.
+        a = theta[2 * layer["p"]] * w
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, a), ("rz", 1, -gamma * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * w)]
+=======
+    gamma = theta[layer["index"]]
+    # triangle edges: shorter loops, damp the phase (local, label-free rule)
+    t = edge.get("triangles", 0)
+    if t:
+        gamma = gamma * (1.0 - 0.08 * min(t, 2))
+    w = edge["w"]
+    k = layer["index"]
+    p = layer["p"]
+    if k == p - 1 and len(theta) > 2 * p + 2:
+        # Final layer: gamma = pi/2 exactly, exp(+i (pi/4) ZZ) == CZ . (Sdg x Sdg): ONE cx, zero T.
+        # rx(2 alpha) on both endpoints interleaved after each edge (conditional bit flips).
+        d = theta[2 * p + 2]
+        ph = "sdg" if w >= 0 else "s"
+        return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, 2.0 * d), ("rx", 1, 2.0 * d)]
+    kap = theta[2 * p + k] * w if len(theta) > 2 * p + k else 0.0
+    if kap != 0.0:
+        # RZZ and a YY pair-flip sharing ONE cx pair.
+        # cx (rx(a) x rz(b)) cx = exp(-i a XX/2) exp(-i b ZZ/2); the S frame turns XX into YY.
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, kap), ("rz", 1, -gamma * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * w)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    beta = theta[layer["p"] + layer["index"]]
+    if beta == 0.0:
+        return []
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    3: ([0.4062, 0.8118, 0.93355], [0.5931, 0.4383, 0.22805], 0.07935),
+}
+
+
+def schedule(info, oracle):
+    gammas, betas, a_yy = FIXED[info["p"]]
+    return list(gammas) + list(betas) + [a_yy]
+=======
+    3: ([0.503, 0.7083, math.pi / 2], [0.5499, 0.3694, 0.0], 0.0),
+}
+
+# p = 3 with a YY term in layer 2 (kappa) and a CZ local-search final layer (alpha = d3);
+# layout: gammas, betas, kappa_1, kappa_2, alpha_3. Tuned by exact n = 12 simulation.
+CZLS = ([0.503, 0.7083, math.pi / 2], [0.5499, 0.3694, 0.0], [0.0, 0.2361, 0.0], 0.1351)
+
+
+def schedule(info, oracle):
+    if info["p"] == 3:
+        g, b, k, d = CZLS
+        return list(g) + list(b) + list(k) + [d]
+    gammas, betas, a_yy = FIXED[info["p"]]
+    return list(gammas) + list(betas) + [a_yy]
+>>>>>>> REPLACE

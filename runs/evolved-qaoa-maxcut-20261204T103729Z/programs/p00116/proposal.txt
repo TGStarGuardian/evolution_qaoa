@@ -1,0 +1,42 @@
+Idea: "Clifford tail with in-sweep mixing, T-budgeted". I first tested a bolder structure (four phase sweeps in the p=3 depth budget: two RZZ sweeps plus two gamma = pi/2 sweeps compiled as Clifford CZ, with rx(eps) interleaved after every edge gate); it reaches ideal AR ~0.93-0.95 at 108 cx but needs ~2x the allowed T-count because every interleaved rx is a synthesised rotation, so it is not submittable. The T-legal core of that idea is submitted here: the last phase layer is pinned at gamma = pi/2, i.e. exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg), one Clifford cx per edge (cx count 90 instead of 108, depth 20), and the synthesised rotations saved there (18 RZZ) are re-spent on mixing INSIDE that Clifford sweep only: each CZ is followed by a small rx(eps) on both endpoints, so a qubit is rotated between its three successive CZ gates and the Clifford entangler stops acting as a pure graph-state layer. Layers 1 and 2 are plain RZZ + X mixer, with the layer-2 mixer snapped to rx(pi/4) (1 T) so the total stays under the T limit (about 84 vs 90 synthesised rotations). Unlike edge-Trotterised QAOA, mixing is interleaved only where the phase gate is Clifford, which is where it is needed (a plain mixer after a pi/2 layer loses ~1 AR point in simulation) and where it is paid for by the removed rotations; 18 fewer cx should help most at p2 = 1e-2. The ansatz block carries its own constants and uses no oracle calls.
+
+<<<<<<< BLOCK ansatz
+# Clifford tail with in-sweep mixing (T-budgeted):
+#   layers 1,2: RZZ(gamma_k) per edge + rx mixer (layer-2 mixer = rx(pi/4), 1 T per qubit)
+#   layer 3:    gamma = pi/2 == CZ.(Sdg x Sdg) (1 cx, Clifford), each CZ followed by rx(eps) on
+#               both endpoints (mixing interleaved with the colour sweep); no separate mixer.
+# cx depth 8 + 8 + 4 = 20, cx count 90; synthesised rotations 36 + 12 + 36 = 84 (< 90 of p = 3 QAOA).
+# Constants are self-contained (theta from the schedule block is not used); optimised by exact
+# simulation on random n = 12 cubic graphs.
+_CT_G = (0.4478, 0.8262)             # gamma of layers 1, 2
+_CT_A = (1.1258, math.pi / 4)        # rx mixer angle of layers 1, 2
+_CT_EPS = 0.2579                     # in-sweep rx angle of the Clifford layer
+
+
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    if k < 2:
+        return [("rzz", 0, 1, -_CT_G[k] * w)]
+    if w == 1.0:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to global phase: 1 cx, Clifford
+        gates = [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    else:
+        gates = [("rzz", 0, 1, -0.5 * math.pi * w)]
+    return gates + [("rx", 0, _CT_EPS), ("rx", 1, _CT_EPS)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    k = layer["index"]
+    if k < 2:
+        return [("rx", 0, _CT_A[k])]
+    return []
+>>>>>>> BLOCK

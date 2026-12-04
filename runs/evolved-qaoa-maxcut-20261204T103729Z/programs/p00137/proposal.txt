@@ -1,0 +1,56 @@
+Idea: transplant the best kicked-graph-state family (CZ closing layer, ZZ+YY pair, triangle-dependent kicks) and add a new cx-free small rz rotation after the closing rx kicks on both endpoints, which lifts smoke AR at high noise.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    t = 1.0 if edge["triangles"] > 0 else 0.0
+    if k == 0:
+        d = theta[4] + t * theta[9]
+        return [("rzz", 0, 1, (theta[3] + t * theta[8]) * w), ("rx", 0, d), ("rx", 1, d)]
+    if k == 1:
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[6]),
+                ("rz", 1, (theta[5] + t * theta[10]) * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    d = theta[7] + t * theta[11]
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d), ("rz", 0, 0.04), ("rz", 1, 0.04)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    t = 1.0 if node["triangles"] > 0 else 0.0
+    return [("rx", 0, theta[layer["index"]] + t * theta[12 + layer["index"]])]
+>>>>>>> BLOCK
+
+<<<<<<< BLOCK schedule
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+}
+
+
+# Cartan-packed p=3 schedule: gamma2 = pi/4 and beta2 = pi/8 snapped to single-T angles to pay
+# (in T-count) for the YY pair-flip angles delta2, delta3 (delta1 = 0: plain RZZ in layer 1).
+# The free angles are nudged (<0.008 rad, AR cost < 1e-5) to values with low gridsynth T-count.
+M = [1.07486, -1.95548, 0.26235]
+ZZ1, D1 = 0.5025, -0.26304
+ZZ2, A2 = -0.25382, math.pi / 4
+D3 = 0.0895
+TRI_E = [-0.1179, 0.0, 0.0, 0.0]
+TRI_N = [-0.11772, 0.0, 0.15055]
+
+
+def schedule(info, oracle):
+    return list(M) + [ZZ1, D1, ZZ2, A2, D3] + TRI_E + TRI_N
+>>>>>>> BLOCK
+

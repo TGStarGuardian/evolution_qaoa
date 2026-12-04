@@ -1,0 +1,9 @@
+The last QAOA layer already ends with a CZ local-search layer whose per-edge interleaved rx(d) rotations act as a conditional-flip mixer, so the separate global final-layer X mixer is largely redundant; this variant drops the final node mixer (only layers 0 and 1 keep a global rx), letting the interleaved rx carry the final mixing, removing 12 rotations of T-cost and one single-qubit layer of noise while testing how much of the last-layer mixing the conditional flips already supply.
+
+<<<<<<< SEARCH
+    return [("rx", 0, theta[layer["index"]])]
+=======
+    if layer["index"] == layer["p"] - 1:
+        return []
+    return [("rx", 0, theta[layer["index"]])]
+>>>>>>> REPLACE

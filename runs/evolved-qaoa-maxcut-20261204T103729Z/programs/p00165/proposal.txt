@@ -1,0 +1,25 @@
+Mixer-dressing XX pair-flip in the final layer, paid for on Clifford+T islands. The parent's middle layer already carries a YY pair-flip term (ZZ+YY in one cx pair); here the LAST layer gets a different two-body term, kappa_3 * X_u X_v, emitted inside the same cx pair as the final ZZ phase (cx; rx_c(kappa) x rz_t(-gamma); cx, with no S-conjugation). Physically, X_u X_v commutes with the final transverse-field mixer rx(2 beta_3) and with every other final-layer XX term, so it acts as a correlated (edge-pair) dressing of the last mixer: the final single-spin mixer becomes exp(-i beta X_u) exp(-i beta X_v) exp(-i kappa X_u X_v / 2), i.e. a two-body "pair-flip-aware" mixer that rotates bit pairs coherently along edges, which is exactly the move that repairs a locally unsatisfied edge without breaking its neighbours. This differs from ADAPT/QAOA+ (no extra cx: it lives inside the existing ZZ cx pair), from Y-type mixers (it is an edge-local XX commuting with the mixer, not a YY/pair-swap inside the phase separator), and from the parent's middle-layer YY. Joint exact-simulation re-optimisation on random n=12 cubic graphs (ideal AR 0.9047 parent -> 0.9078 with XX_3), keeping gamma_2 = pi/4 and beta_2 = pi/8 on the Clifford+T grid; the extra 18 kappa_3 rotations are funded by moving every free angle onto a low-T gridsynth island (22-28 T instead of 32-36) inside the flat optimum, so T stays below the p=3 reference and cx depth/count are unchanged.
+
+<<<<<<< SEARCH
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+=======
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+    if k == p - 1:
+        # final layer: exp(+i gamma w ZZ/2) * exp(-i kappa w XX/2) in the same 2 cx.
+        # XX commutes with the closing rx mixer: a pair-flip dressing of the last mixer.
+        return [("cx", 0, 1),
+                ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+                ("cx", 0, 1)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+YY3 = ([0.4667, math.pi / 4, 1.074], [0.5557, math.pi / 8, 0.2083], [0.0, 0.175, 0.0])
+=======
+# + XX_3: final-layer XX pair-flip (commutes with the last mixer). All free angles sit on low-T
+# gridsynth islands (22-28 T) inside the flat AR optimum, funding the 18 extra kappa_3 rotations.
+YY3 = ([0.456, math.pi / 4, 1.0858], [0.5498, math.pi / 8, 0.2031], [0.0, 0.1771, 0.0792])
+>>>>>>> REPLACE

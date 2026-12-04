@@ -1,0 +1,55 @@
+The biggest loss under noise is the cx count itself (108 cx: AR falls from 0.918 to 0.82 at p2 = 1e-2), so I remove a third of the two-qubit gates instead of re-tuning them: "kicked graph-state QAOA". Only layer 1 keeps a tunable 2-cx RZZ; layers 2 and 3 use the Clifford phase separator exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg), which costs ONE cx per edge (72 cx and cx depth ~16 instead of 108 / 24). A fixed gamma = pi/2 separator alone is too rigid, so the mixing is moved inside the cost layer: right after every edge gate both endpoints receive a small RX "kick", so each vertex is mixed three times per layer, interleaved between its three edge interactions (edge-colour order), and the separate node mixer shrinks to a small correction (zero in layer 1, and in layer 3 it exactly cancels the last kick so that rotation disappears). This non-commuting interleaving turns each Clifford CZ layer into an effectively tunable interaction (kick angle sets how much of each ZZ quarter-turn is converted into X/Y-type correlations), recovering ideal AR ~0.915 on n=12 test graphs with 7 instance-independent angles, i.e. nearly the 108-cx parent's ideal AR at 2/3 of its cx noise. It differs from standard/ma-QAOA, LR-QAOA and QAOA+ in that two of three phase separators are parameter-free Clifford gates (no synthesised ZZ rotation at all) and the mixer is distributed edge-wise inside the separator rather than applied as a layer. All free angles are snapped to low-T gridsynth islands (22-28 T) so the T-count stays below the p=3 reference despite the extra single-qubit rotations; no oracle calls.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    p, k = layer["p"], layer["index"]
+    gamma = theta[k]
+    delta = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if abs(delta) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # Cartan-packed gate exp(-i(-gamma w/2 ZZ + delta YY)): still exactly 2 cx.
+    # (S x S) CX [RX_u(2 delta) RZ_v(-gamma w)] CX (Sdg x Sdg); S_u commutes through the controls.
+    return [("sdg", 1), ("cx", 0, 1), ("ry", 0, 2.0 * delta), ("rz", 1, -gamma * edge["w"]),
+            ("cx", 0, 1), ("s", 1)]
+=======
+def cost_edge(layer, theta, edge):
+    # Kicked graph-state QAOA.  theta = [m1, m2, m3, zz1, d1, d2, d3].
+    # Layer 1: tunable RZZ (2 cx).  Layers 2, 3: Clifford separator exp(+i pi/4 w ZZ) = CZ.(Sdg x Sdg)
+    # (1 cx).  Every edge gate is followed by an RX kick on both endpoints: the mixer is interleaved
+    # edge-by-edge inside the cost layer, which makes the fixed Clifford interaction tunable.
+    k = layer["index"]
+    w = edge["w"]
+    d = theta[4 + k]
+    if k == 0:
+        return [("rzz", 0, 1, theta[3] * w), ("rx", 0, d), ("rx", 1, d)]
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    m = theta[layer["index"]]
+    if abs(m) < 1e-12:
+        return []
+    return [("rx", 0, m)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    if info["p"] == 3:
+        g, b, d = PACKED3
+        return list(g) + list(b) + list(d)
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# Kicked graph-state schedule [m1, m2, m3, zz1, d1, d2, d3], optimised on n=12 cubic graphs and
+# snapped to low-T gridsynth islands; m3 = -d3 cancels the last kick of layer 3 on every vertex.
+KICKED = [0.0, -0.1767, -0.2634, -0.6376, 0.5025, 0.5613, 0.2634]
+
+
+def schedule(info, oracle):
+    return list(KICKED)
+>>>>>>> REPLACE

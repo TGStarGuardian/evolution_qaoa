@@ -1,0 +1,83 @@
+Idea: a "Clifford echo" fourth round that buys an extra QAOA layer for ONE cx per edge, paid for in T-count by moving the expensive edge-interleaved X kicks out of layer 3. Layers 1-2 keep the strongest known structure (RZZ + in-layer X kicks; Cartan-packed ZZ+YY in 2 cx) and layer 3 becomes a bare Clifford phase separator CZ+Sdg Sdg = exp(i pi/4 ZZ) (gamma = pi/2, 1 cx) followed only by a merged per-vertex mixer. Layer 4 repeats the 1-cx Clifford ZZ(pi/2) separator, now with small X kicks applied on both endpoints right after each edge's CZ, so the kicks interleave with the CZs of the other incident edges. Two consecutive Clifford ZZ(pi/2) rounds would cancel (CZ^2 = I); the mixer between them plus the interleaved kicks turn the pair into an effective, edge-ordered, non-Clifford correlated mixer: each kick is conjugated by the remaining CZs of its vertex into X_v Z_N(v)-type terms, i.e. a degree-weighted 'flip-if-neighbours-disagree' move that ordinary transverse-field mixers cannot express at this depth. Cost: cx depth 18 -> 21 (still below the p=3 limit of 24), and since the 36 interleaved kicks now live in layer 4 instead of layer 3 (snapped to a 22-T gridsynth island, 0.0795, with the layer-3 mixer snapped to the 22-T island 0.3515 and the echo mixer set to 0), the T-count stays at ~0.998 of standard p=3 on n=12 graphs. This differs from known QAOA variants (QAOA+, CD-QAOA, ma-QAOA) in using pure-Clifford 1-cx phase rounds as a scaffold that makes cheap local single-qubit rotations act as multi-body mixers. Quick checks: n=12 ideal AR ~0.904 vs 0.905 for the 3-round structure with these angles un-reoptimised; n=8 smoke +0.019 noisy AR vs fixed-angle p=3 at T ratio 1.00.
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+def structure(info):
+    # 3 main rounds + 1 single-cx Clifford "echo" round (cx depth ~21 <= p=3 limit of 24)
+    return {"p": 4}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    # odd-cycle flag: an edge inside a triangle uses its own angle offsets theta[8:12]
+    t = 1.0 if edge["triangles"] > 0 else 0.0
+    if k == 0:
+        d = theta[4] + t * theta[9]
+        return [("rzz", 0, 1, (theta[3] + t * theta[8]) * w), ("rx", 0, d), ("rx", 1, d)]
+    if k == 1:
+        # Cartan-packed ZZ + YY in 2 cx
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[6]),
+                ("rz", 1, (theta[5] + t * theta[10]) * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    if k == 2:
+        d = theta[7] + t * theta[11]
+    else:
+        # Clifford echo round: the edge-interleaved X kicks move here from layer 3
+        d = theta[16]
+    # CZ + Sdg Sdg == exp(+i pi/4 ZZ): Clifford MaxCut phase separator at gamma = pi/2, 1 cx
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    k = layer["index"]
+    if k >= 3:
+        return [("rx", 0, theta[15])] if abs(theta[15]) > 1e-12 else []
+    # triangle vertices get their own mixer angles (offsets theta[12:15])
+    t = 1.0 if node["triangles"] > 0 else 0.0
+    return [("rx", 0, theta[k] + t * theta[12 + k])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    if info["p"] == 3:
+        q = math.pi / 4.0
+        return [0.442, q, q, 0.578, 0.438, 0.240]
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# Clifford-echo schedule (layers 1-2 keep T-tuned angles; layer-3 kick/mixer re-optimised with the echo, n = 12).
+M = [1.07486, -1.95548, 0.3515]           # mixer rx angles of layers 1-3
+ZZ1, D1 = 0.5025, -0.26304               # layer-1 RZZ angle and X kick
+ZZ2, A2 = -0.25382, math.pi / 4           # layer-2 packed ZZ angle and YY angle
+D3 = 0.0                                  # layer-3 X kick after the CZ
+TRI_E = [-0.1179, 0.0, 0.0, 0.0]          # triangle-edge offsets
+TRI_N = [-0.11772, 0.0, 0.15055]          # triangle-vertex mixer offsets
+ECHO = [0.0, 0.0795]                     # echo layer: no mixer (saves T), per-edge kick
+
+
+def schedule(info, oracle):
+    return list(M) + [ZZ1, D1, ZZ2, A2, D3] + TRI_E + TRI_N + ECHO
+>>>>>>> REPLACE

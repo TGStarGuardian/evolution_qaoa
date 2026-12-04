@@ -1,0 +1,39 @@
+Combine two cheap structural ideas on the Clifford+T-snapped p=3 parent: (1) an in-pair first-order counterdiabatic ZY term inside the two cx of each layer-0 phase separator (ry on the target between the cx, no extra two-qubit cost, T paid by the pi/4 and pi/8 snap of the middle layer), and (2) triangle-aware local rescaling of gamma/beta only in layers 0 and 2 (layer 1 stays exactly on the Clifford+T lattice so T-count is not broken), since triangles shift the optimal angles of local light cones.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+TRI_EDGE_SLOPE = (-0.17, 0.0, -0.10)
+TRI_NODE_SLOPE = (-0.09, 0.0, 0.12)
+CD = (-0.0513, 0.0, 0.0)  # in-pair ZY counterdiabatic angle, layer 0 only
+
+
+def cost_edge(layer, theta, edge):
+    k, p = layer["index"], layer["p"]
+    gamma = theta[k]
+    t = edge.get("triangles", 0) or 0
+    if k < len(TRI_EDGE_SLOPE) and p == 3:
+        gamma = gamma * max(0.0, 1.0 + TRI_EDGE_SLOPE[k] * t)
+    c = CD[k] if p == 3 else 0.0
+    if abs(c) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # cx . [rz(-gamma w) ; ry(c)] on target . cx = ZZ phase + first-order CD (ZY) term,
+    # both inside the same two cx gates.
+    return [("cx", 0, 1), ("rz", 1, -gamma * edge["w"]), ("ry", 1, c), ("cx", 0, 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    k, p = layer["index"], layer["p"]
+    beta = theta[p + k]
+    t = node.get("triangles", 0) or 0
+    if k < len(TRI_NODE_SLOPE) and p == 3:
+        beta = beta * max(0.0, 1.0 + TRI_NODE_SLOPE[k] * t)
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> BLOCK

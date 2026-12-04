@@ -1,0 +1,16 @@
+Idea: add a first-layer "edge-Trotterised" interleaved mixing kick, rx(eps) on one endpoint after each layer-1 RZZ, so each qubit is mixed between its successive colour passes (transplanting the colour-interleaved idea from p00052 into the YY parent). Only one endpoint gets the kick and only in layer 1, which keeps T-count under the p=3 limit; the end-of-layer-1 rx is reduced by 1.5*eps (about the mean kicks per qubit) so the total mixing stays near beta_1.
+
+<<<<<<< SEARCH
+        return [("rzz", 0, 1, -gamma * w)]
+=======
+        gates = [("rzz", 0, 1, -gamma * w)]
+        if k == 0:
+            gates.append(("rx", 0, 0.12))
+        return gates
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    return [("rx", 0, 2.0 * beta)]
+=======
+    shift = 1.5 * 0.12 if layer["index"] == 0 else 0.0
+    return [("rx", 0, 2.0 * beta - shift)]
+>>>>>>> REPLACE

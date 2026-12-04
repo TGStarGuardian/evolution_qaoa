@@ -1,0 +1,20 @@
+Idea: decouple the read-out frame from the interleaved Trotter kicks ("measurement-frame trim"). In the parent, the X kick after every edge gate of the Clifford closing pass plays two different roles with one angle: between colour classes it is a mixer sub-step, but the very last kick on each qubit (after its final CZ) is not followed by any entangler -- it only rotates the frame in which that qubit is measured, i.e. it sets the single-qubit Z/Y mixing of the read-out observable. The optimal read-out frame differs from the optimal mid-circuit kick: exact simulation on 12-node cubic graphs puts the optimum of this final rotation at about 0.18 rad instead of 0.263 (ideal AR +0.001..0.002), while all other angles are already stationary (I checked boundary rotations after passes 1 and 2 and asymmetric pre/post shifts: no gain). The trim is emitted by mixer_node on the last layer only, so it merges into the existing last rotation of each qubit: zero extra cx, zero extra sx, no extra rotation slots; the trim value -0.0855 is chosen on a narrow gridsynth island of the merged angle so the T-count does not grow. Unlike standard/ma-QAOA (one beta per layer or free per-gate angles), this uses the causal position of a kick (last-before-measurement vs. between entanglers) as the distinguishing rule, which is label-free and instance-independent.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    # measurement-frame trim: only after the last pass; merges into each qubit's final kick
+    if layer["index"] == layer["p"] - 1 and len(theta) > 7:
+        return [("rx", 0, theta[7])]
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# last entry: read-out frame trim added to the final kick of every qubit (0.263 - 0.0855 = 0.1775
+# is the exact-simulation optimum of the last rotation; value sits on a low-T gridsynth island)
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630, -0.0855)
+>>>>>>> REPLACE

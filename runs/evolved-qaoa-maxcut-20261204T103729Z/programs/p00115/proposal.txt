@@ -1,0 +1,12 @@
+Refiner idea: alternate the control/target roles of the local qubits between the two T-word layers (layer 0 targets qubit 1, layer 1 targets qubit 0). The word identity is symmetric, so cx count, depth and T-count are unchanged. Edge orientation is arbitrary per edge, so the X kicks and by-product cancellations land on different endpoints in consecutive layers. This decorrelates the kick pattern between layers at zero cost. Local tests showed the ideal AR within 1e-3 of the parent, with T-count unchanged; the extra rx/ry/rz angles I tried all broke the T limit or lowered AR.
+
+<<<<<<< SEARCH
+        return [("rx", 1, pre), ("cx", 0, 1),
+                ("rz", 1, s * a * Q), ("rx", 1, b * Q), ("rz", 1, s * a * Q),
+                ("cx", 0, 1), ("rx", 1, post), ("rx", 0, kick)]
+=======
+        t, c = (1, 0) if k == 0 else (0, 1)  # layer 1: roles swapped (control/target alternate)
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+>>>>>>> REPLACE

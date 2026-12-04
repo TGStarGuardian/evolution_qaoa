@@ -1,0 +1,54 @@
+Transplant the mixed-layer structure of the best inspiration (p00108) onto the plain p=3 program: layer 1 RZZ plus per-edge X kick, layer 2 ZZ+YY pair sharing one cx pair, layer 3 a CZ (one cx, no T) with an X kick, triangle-aware node mixers and first-layer ZZ offset, all angles placed on low-T gridsynth islands (90 cx vs 108, depth 20).
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # triangle edges: shorter loops, damp the phase (local, label-free rule)
+    t = edge.get("triangles", 0)
+    if t:
+        gamma = gamma * (1.0 - 0.08 * min(t, 2))
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    if k == 0:
+        d = theta[4]
+        zz = theta[3] + (theta[11] if edge.get("triangles", 0) and len(theta) > 11 else 0.0)
+        return [("rzz", 0, 1, zz * w), ("rx", 0, d), ("rx", 1, d)]
+    if k == 1:
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[6]), ("rz", 1, theta[5] * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    d = theta[7]
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    k = layer["index"]
+    beta = theta[k]
+    if node.get("triangles", 0) and len(theta) > 8 + k:
+        beta += theta[8 + k]
+    return [("rx", 0, beta)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+M = [1.07486, -1.95548, 0.26235]
+ZZ1, D1 = 0.5025, -0.26304
+ZZ2, A2 = -0.25382, math.pi / 4
+D3 = 0.0895
+M_TRI = [-0.1837, -0.0717, 0.1505]
+ZZ1_TRI = -0.118
+
+
+def schedule(info, oracle):
+    return list(M) + [ZZ1, D1, ZZ2, A2, D3] + list(M_TRI) + [ZZ1_TRI]
+>>>>>>> REPLACE

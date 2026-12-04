@@ -1,0 +1,13 @@
+The schedule keeps the T-count-cheap islands of the parent for gamma_1, eps_2, eps_3 and a_1 = pi/4 (the parent's T is 2796 of 2928, and almost any perturbation of those angles costs 100-300 T), but spends the remaining ~48 T of slack with a T-aware joint search: gamma_2, eps_1 and a_2 were moved together to a new low-T island found by hill-climbing exact ideal AR on random n=12 cubic graphs under the hard constraint T <= 2925 (measured with the real compiler and gridsynth cost). This raises the ideal AR by about +0.0016 on the test graphs at T = 2880 (ratio 0.984), with the same cx structure and no oracle calls.
+
+<<<<<<< BLOCK schedule
+# theta = [gamma_1, gamma_2, (unused), eps_1, eps_2, eps_3, a_1, a_2, a_3]
+# a_1 = pi/4 (1 T), a_3 = 0 (Clifford). gamma_1, eps_2, eps_3 sit on low-T islands; gamma_2, eps_1, a_2
+# were re-optimised jointly under the exact compiled T-count constraint (T <= 2925 vs the p=3 limit 2928).
+CI3 = ([0.4559, 1.042200360263455, 0.0], [0.32780074802412795, 0.385, 0.3279], [math.pi / 4, 0.6103483968462166, 0.0])
+
+
+def schedule(info, oracle):
+    g, e, a = CI3
+    return list(g) + list(e) + list(a)
+>>>>>>> BLOCK

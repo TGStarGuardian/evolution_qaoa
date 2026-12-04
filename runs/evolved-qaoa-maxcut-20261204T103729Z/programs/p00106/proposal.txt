@@ -1,0 +1,7 @@
+The parent leaves the layer-3 pair-flip (YY) term at zero, so its third layer is a plain RZZ; the inspiration p00031 shows that the same 2-cx Cartan-packed gate with a small nonzero delta3 (~0.057) adds expressivity for free in cx depth and costs only a few Ts, since both layers 2 and 3 then use the YY-extended cost gate (a commuting-free counterdiabatic-like correction on the last, highest-gamma layer where the state is closest to the cut basis). The change fills the delta3 slot of PACKED3 with a low-T-count value, leaving all other angles unchanged and keeping T-count well below the p=3 limit.
+
+<<<<<<< SEARCH
+PACKED3 = ([0.4562, math.pi / 4, 1.0491], [0.5428, math.pi / 8, 0.2033], [0.0, 0.1096, 0.0])
+=======
+PACKED3 = ([0.4562, math.pi / 4, 1.0491], [0.5428, math.pi / 8, 0.2033], [0.0, 0.1096, 0.0573])
+>>>>>>> REPLACE

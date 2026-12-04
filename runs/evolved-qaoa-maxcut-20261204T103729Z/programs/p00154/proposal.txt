@@ -1,0 +1,32 @@
+Idea: an antithetic two-call "mixer-strength servo". Exact simulation on random 12-node cubic graphs shows that, with the T-cheap Clifford+T phase skeleton (gamma2 = pi/4) kept fixed, almost all the instance-to-instance variation of the optimal angles lies along ONE direction: a common rescaling of the mixer angles (beta -> beta*(1+t)); rescaling the gammas or beta1/beta3 alone gains nothing. Instead of mapping one absolute energy to a shift (which confounds the unknown Cmax of the hidden instance and the hardware-noise offset with the signal), the schedule measures the oracle at the two mirrored points t = +0.15 and t = -0.15 and uses only the DIFFERENCE D = y(+) - y(-): the instance's Cmax normalisation, the depolarising offset and any readout bias cancel exactly, and D is a pure estimate of the slope along the soft direction. One proportional step t* = clip(4*D, +-0.25) (gain fixed from the instance-averaged curvature, so no third call is needed) then sets the final betas. Cost: 2 of 32 calls (0.0006 fitness); simulated gain with 1024-shot noise about +0.0013 AR, and the T-count stays ~0.8 of the reference because gamma2 stays Clifford+T. This differs from parameter-transfer/fixed-angle QAOA (no adaptation), from full variational optimisation (tens of calls) and from single-energy regression (not offset-free): it is a one-dimensional, offset-free, differential feedback on the mixer strength only.
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+PROBE_DELTA = 0.15   # mirrored relative change of all mixer angles in the two probe calls
+SERVO_GAIN = 4.0     # t* = SERVO_GAIN * (y(+delta) - y(-delta)), from the mean curvature
+SERVO_CLIP = 0.25
+
+
+def _scaled(gammas, betas, t):
+    return list(gammas) + [b * (1.0 + t) for b in betas]
+
+
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    base = list(gammas) + list(betas)
+    if info.get("oracle_budget", 0) < 2 or info.get("weighted"):
+        return base
+    try:
+        y_plus = float(oracle(tuple(_scaled(gammas, betas, PROBE_DELTA))))
+        y_minus = float(oracle(tuple(_scaled(gammas, betas, -PROBE_DELTA))))
+    except Exception:
+        return base
+    diff = y_plus - y_minus
+    if not math.isfinite(diff):
+        return base
+    t = min(SERVO_CLIP, max(-SERVO_CLIP, SERVO_GAIN * diff))
+    return _scaled(gammas, betas, t)
+>>>>>>> REPLACE

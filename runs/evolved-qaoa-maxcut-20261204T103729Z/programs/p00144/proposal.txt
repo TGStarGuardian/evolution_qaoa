@@ -1,0 +1,7 @@
+Idea: extend the triangle (odd-cycle) rule to the middle mixer layer, which previously had no triangle-specific angle. Triangle vertices get their own layer-2 mixer offset (-0.06), costing no extra rotations beyond the generic merged one; small tests on triangle-bearing n=12 graphs showed a slight ideal-AR gain at T-count still under the p=3 limit. Bolder structural variants (extra Clifford graph-state layer, Clifford kicks in layer 2, Cartan terms in layer 1) were tested and were worse or exceeded the T/depth limits.
+
+<<<<<<< SEARCH
+TRI_N = [-0.11772, 0.0, 0.15055]
+=======
+TRI_N = [-0.11772, -0.06, 0.15055]
+>>>>>>> REPLACE

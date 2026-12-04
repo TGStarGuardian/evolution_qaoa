@@ -1,0 +1,44 @@
+Transplant the colour-interleaved-mixing family (rx kicks between edge-colour passes, plus a 1-cx Clifford CZ closing layer at gamma = pi/2) onto the parent, and make its angles Clifford+T friendly: a_2 = pi/4 and a_1 = pi/4 (1 T each), a_3 = 0 (Clifford), eps_2 snapped to pi/8 (a low-T island) while gamma_1, gamma_2 and eps_1, eps_3 stay at their tuned values. This keeps the cx depth near 20 and the cx count near 90, and the T-count should fall below the parent's.
+
+<<<<<<< SEARCH
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+    # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+    # cx (rx_c(kappa) x rz_t(-gamma)) cx = exp(-i kappa XX/2) exp(+i gamma ZZ/2);
+    # conjugating with S on both qubits maps XX -> YY and leaves ZZ unchanged.
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1),
+            ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+=======
+    eps = theta[p + k]
+    if k == p - 1 and w == 1.0:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to global phase: 1 cx, Clifford
+        gates = [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    else:
+        gamma = theta[k] if k < p - 1 else math.pi / 2
+        gates = [("rzz", 0, 1, -gamma * w)]
+    # colour-interleaved mixing: small rx kick on both endpoints after every edge gate
+    return gates + [("rx", 0, eps), ("rx", 1, eps)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    # end-of-layer rotation; merges with the last interleaved rx(eps) into rx(a_k)
+    k = layer["index"]
+    p = layer["p"]
+    return [("rx", 0, theta[2 * p + k] - theta[p + k])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+YY3 = ([0.4667, math.pi / 4, 1.074], [0.5557, math.pi / 8, 0.2083], [0.0, 0.175, 0.0])
+=======
+# theta = [gamma_1, gamma_2, (unused), eps_1, eps_2, eps_3, a_1, a_2, a_3]
+YY3 = ([0.4559, 0.995, 0.0], [0.3517, math.pi / 8, 0.3279], [math.pi / 4, math.pi / 4, 0.0])
+>>>>>>> REPLACE

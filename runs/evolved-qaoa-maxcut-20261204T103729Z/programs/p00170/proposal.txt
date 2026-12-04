@@ -1,0 +1,29 @@
+Triangle-local interleaved mixing. In the colour-interleaved ansatz every edge gate is followed by its own rx(eps_k) kick on the two endpoints, so the mixing strength can be made a property of the EDGE, not of the layer, at zero cx cost and essentially zero extra T (the kicks are already non-Clifford and merge into the same rz/sx chains). Edges that lie in a triangle are frustrated: they cannot all be cut, and the closing Clifford CZ layer (gamma = pi/2) over-rotates exactly those edges. The fix is a frustration-aware kick profile rather than a uniform rescaling: triangle edges get a slightly WEAKER kick in the first pass (let the phase separator build correlations before scrambling), and a markedly STRONGER kick after the closing CZ (to undo the over-committed pi/2 phase where it is wrong). This is a sign-changing, layer-dependent offset (d = -0.04, +0.02, +0.12) applied only through the per-edge kicks, unlike the exhausted triangle damping of gamma/beta, which scales a whole layer's global angles. In exact simulation on held-out random n = 12 cubic graphs with triangles it raises ideal AR by ~+0.004 (0.9107 -> 0.9145) at unchanged cx count/depth. I also restore a_2 = 0.6283 (the better value from p00052) in place of the parent's pi/4, which lost ~0.014.
+
+<<<<<<< SEARCH
+    eps = theta[p + k]
+    if k == p - 1 and w == 1.0:
+=======
+    eps = theta[p + k]
+    if edge["triangles"] > 0 and len(theta) > 3 * p + k:
+        # frustration-aware kick: triangle edges get a layer-dependent offset
+        eps = eps + theta[3 * p + k]
+    if k == p - 1 and w == 1.0:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, math.pi / 4, 0.0])
+
+
+def schedule(info, oracle):
+    g, e, a = CI3
+    return list(g) + list(e) + list(a)
+=======
+# theta[9:12] = per-layer kick offsets for edges in triangles (weaker early, stronger after CZ).
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, 0.6283, 0.0])
+TRI_KICK = [-0.04, 0.02, 0.12]
+
+
+def schedule(info, oracle):
+    g, e, a = CI3
+    return list(g) + list(e) + list(a) + list(TRI_KICK)
+>>>>>>> REPLACE

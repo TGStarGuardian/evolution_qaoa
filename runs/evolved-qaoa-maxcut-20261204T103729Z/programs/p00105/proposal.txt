@@ -1,0 +1,30 @@
+The current program is stuck at p=2 (AR ~0.82), far below the p=3 programs. This edit restores p=3 with the triangle-aware angle scaling and the oracle-guided one-parameter tilt, and adds the in-pair counterdiabatic term from p00080 to the first cost layer, implemented as cx-rz-ry-cx so it adds no cx. This combines two structural ideas that have not been combined yet. The middle angles stay at pi/4 and pi/8-like values wherever possible, so T-count stays low. The extra CD angle is a 7th parameter that the schedule appends after the oracle tilt, and it is zero in layers 1 and 2.
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 2}
+=======
+def structure(info):
+    return {"p": 3}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+
+
+def mixer_edge(layer, theta, edge):
+=======
+    k, p = layer["index"], layer["p"]
+    c = theta[2 * p + k] if len(theta) >= 3 * p else 0.0
+    if abs(c) < 1e-12:
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # cx rz ry cx: ZZ phase plus first-order CD (Z0 Y1) term inside the same two cx
+    return [("cx", 0, 1), ("rz", 1, -gamma * edge["w"]), ("ry", 1, c), ("cx", 0, 1)]
+
+
+def mixer_edge(layer, theta, edge):
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    return [m + t * d for m, d in zip(MU, DIR)]
+=======
+    return [m + t * d for m, d in zip(MU, DIR)] + [-0.05, 0.0, 0.0]
+>>>>>>> REPLACE

@@ -1,0 +1,37 @@
+Idea: transplant the in-pair counterdiabatic term (cx-rz-ry-cx, a Z0Y1 rotation hidden inside the two cx of the phase separator) into layer 0 of the oracle-tuned p=3 program, and pay for its extra rotation T-cost by snapping the middle gamma to pi/4 and middle beta to pi/8 (Clifford+T angles, both within ~0.05 of the fitted values); the oracle-guided shift along DIR is kept for the other four angles.
+
+<<<<<<< SEARCH
+    gamma = gamma * max(0.0, 1.0 + _slope(TRI_EDGE_SLOPE, layer) * t)
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+    gamma = gamma * max(0.0, 1.0 + _slope(TRI_EDGE_SLOPE, layer) * t)
+    c = theta[2 * layer["p"] + layer["index"]] if len(theta) >= 3 * layer["p"] else 0.0
+    if abs(c) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # ZZ phase plus first-order CD (Z0 Y1) term inside the same two cx
+    return [("cx", 0, 1), ("rz", 1, -gamma * edge["w"]), ("ry", 1, c), ("cx", 0, 1)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    base = list(MU)
+    if info.get("oracle_budget", 0) < 1:
+        return base
+=======
+    base = list(MU)
+    base[1] = math.pi / 4
+    base[4] = math.pi / 8
+    base = base + [-0.05, 0.0, 0.0]
+    if info.get("oracle_budget", 0) < 1:
+        return base
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    return [m + t * d for m, d in zip(MU, DIR)]
+=======
+    out = [m + t * d for m, d in zip(MU, DIR)]
+    out[1] = math.pi / 4
+    out[4] = math.pi / 8
+    return out + [-0.05, 0.0, 0.0]
+>>>>>>> REPLACE

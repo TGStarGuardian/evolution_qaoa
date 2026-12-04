@@ -1,0 +1,43 @@
+Idea: "XX-dressed phase separator" -- a free two-qubit mixer hidden inside the cost layer's own cx pair. The RZZ of every edge is compiled as cx . rz(target) . cx; the control wire is idle between the two cx gates. An rx(a) placed there is conjugated by the cx pair into exp(-i a/2 X_u X_v), which commutes with the edge's own ZZ phase, so each edge template emits exp(+i gamma ZZ/2) * exp(-i a/2 XX) with exactly the same 2 cx and the same cx depth as plain QAOA: fewer entangling gates do more work (two independent two-qubit generators per cx pair). Physically the XX term is a Z2-symmetric, edge-local pair-flip that does not commute with the ZZ phases of the neighbouring edges, so it acts as a correlated (two-spin) mixer interleaved with the phase separator, giving the state second-order (commutator-like) corrections that a product rx mixer needs an extra layer for. Unlike QAOA+ / XY / entangling-mixer variants it costs no extra cx, and unlike the in-pair counterdiabatic ZY term (rotation on the target) it is symmetric in the two endpoints (label-free), preserves the global spin-flip symmetry and uses the otherwise idle control wire. Clifford+T-aware placement: the dressing is switched on only in the middle layer, whose gamma = pi/4 phase is already a free Clifford+T rotation, so the T-count rises by one synthesised rotation per edge (ratio ~0.70 -> ~0.91, still under the limit). A quick noiseless n=12 statevector test with the parent angles gave +0.004 AR on both a fitting set and held-out graphs for a = 0.10 in the middle layer alone (+0.009..0.012 with all three layers dressed, which would exceed the T limit without further snapping).
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+# XX-dressing angle per layer (fraction of the layer index range for p != 3 is interpolated).
+# Only the middle layer is dressed: its ZZ phase (gamma = pi/4) is Clifford+T-free, which pays
+# for the one extra synthesised rotation per edge.
+XX_DRESS = (0.0, 0.10, 0.0)
+
+
+def _dress(layer):
+    k, p = layer["index"], layer["p"]
+    if p == len(XX_DRESS):
+        return XX_DRESS[k]
+    if p < 2:
+        return 0.0
+    # same idea for other depths: dress interior layers only
+    return XX_DRESS[1] if 0 < k < p - 1 else 0.0
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    a = _dress(layer)
+    if abs(a) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # cx . [rx(a) on control ; rz(-gamma w) on target] . cx
+    #   = exp(+i gamma w ZZ/2) * exp(-i a/2 X0 X1)   (the two factors commute)
+    # ZZ phase + symmetric XX pair-flip inside the same two cx gates: no extra two-qubit cost.
+    return [("cx", 0, 1), ("rz", 1, -gamma * edge["w"]), ("rx", 0, a), ("cx", 0, 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> BLOCK

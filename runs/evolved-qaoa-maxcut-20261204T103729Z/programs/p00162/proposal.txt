@@ -1,0 +1,12 @@
+Simplification probe: drop the interleaved rx kick of the closing CZ layer (D3 = 0) and re-purpose its budget; each removed kick saves two synthesised rotations per edge, cutting T-count and single-qubit noise, testing whether the kick's AR gain exceeds its cost, with beta3 retuned slightly upward to compensate.
+
+<<<<<<< SEARCH
+D3 = 0.0895
+=======
+D3 = 0.0
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+M = [1.07486, -1.95548, 0.26235]
+=======
+M = [1.07486, -1.95548, 0.2]
+>>>>>>> REPLACE

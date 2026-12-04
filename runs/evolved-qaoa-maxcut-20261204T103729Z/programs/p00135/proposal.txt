@@ -1,0 +1,8 @@
+Layer 2 (the Clifford CZ closing layer) applies an X kick to both endpoints after each of its 6 colour sub-steps. Here only the control endpoint is kicked: a sparser, asymmetric transverse field with half the synthesised rotations, cutting T-count to about 0.81 of the reference and removing sx noise from the tail, at some loss of mixing; it opens a cheaper niche that other terms can later refill.
+<<<<<<< SEARCH
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick)]
+>>>>>>> REPLACE

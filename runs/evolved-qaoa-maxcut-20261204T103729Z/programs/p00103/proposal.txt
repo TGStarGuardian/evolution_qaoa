@@ -1,0 +1,18 @@
+Idea: put the last cost layer at gamma = pi/2, where exp(+i pi/4 ZZ) is Clifford (CZ with Sdg on both qubits), so the last layer costs 1 cx per edge instead of 2 and no T gates; this cuts cx count by about 18 and the depth by 4, so noise drops. The remaining free angles (gamma_1, kappa_2, the three betas) were re-optimised by exact simulation with the middle layer still at gamma_2 = pi/4 plus a YY term. Ideal AR rose by about 0.014 on test graphs (from 0.872 to 0.886 in E[cut]/Cmax), with cx depth about 20 and lower T-count.
+
+<<<<<<< SEARCH
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+=======
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if k == p - 1 and kappa == 0.0 and w == 1.0 and abs(gamma - math.pi / 2) < 1e-9:
+        # last layer at gamma = pi/2: exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg), 1 cx and Clifford
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    if kappa == 0.0:
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+YY3 = ([0.4667, math.pi / 4, 1.074], [0.5557, math.pi / 8, 0.2083], [0.0, 0.175, 0.0])
+=======
+YY3 = ([0.3489, math.pi / 4, math.pi / 2], [0.5103, 0.3348, 0.1982], [0.0, 0.2553, 0.0])
+>>>>>>> REPLACE

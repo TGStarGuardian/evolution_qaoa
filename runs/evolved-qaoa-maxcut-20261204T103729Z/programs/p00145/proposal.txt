@@ -1,0 +1,7 @@
+The dominant loss is under-mixing in the middle layer: a_2 = pi/4 was snapped for T-cost, but the T budget (ratio 0.87) leaves headroom, so the middle end-of-layer rotation is moved to a free value 0.6283 (merged with the colour-interleaved kicks, no extra cx). Same cx depth 20, T kept under the p=3 limit.
+
+<<<<<<< SEARCH
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, math.pi / 4, 0.0])
+=======
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, 0.6283, 0.0])
+>>>>>>> REPLACE

@@ -1,0 +1,22 @@
+Transplant two structural ideas from the better inspirations (p00140/p00147) onto the current program: the closing Clifford CZ layer now kicks BOTH endpoints (a symmetric Trotter sub-step of the mixer instead of one-sided), and frustrated (triangle) edges get the lattice T-word with g = pi/3 instead of the hard Clifford pi/2 phase, since pi/2 overrotates on frustrated edges; the extra cost is 3 T per such edge and no extra cx depth.
+
+<<<<<<< SEARCH
+    kick = theta[6]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick)]
+=======
+    kick = theta[6]
+    if (edge.get("triangles", 0) or 0) >= 1:
+        # frustrated (triangle) edge: lattice word with g = pi/3 instead of the Clifford pi/2
+        a, b = WORDS[1]
+        s = 1.0 if w > 0 else -1.0
+        pre = theta[5]
+        post = kick + (theta[4] - theta[3])
+        return [("rx", 1, pre), ("cx", 0, 1),
+                ("rz", 1, s * a * Q), ("rx", 1, b * Q), ("rz", 1, s * a * Q),
+                ("cx", 0, 1), ("rx", 1, post), ("rx", 0, kick)]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+>>>>>>> REPLACE

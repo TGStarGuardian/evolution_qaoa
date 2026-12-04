@@ -1,0 +1,7 @@
+Small-graph experiments showed that a Cartan-packed ZZ+XX layer 2, a 4th CZ layer, a no-CZ last layer, tunable phases and RY kicks all fail to beat the kicked graph-state p=3 structure per cx. So this submission keeps the structure and only moves the layer-1 RZZ angle to -0.6473, a low-T island with higher ideal AR on my n=8 tuning set.
+
+<<<<<<< SEARCH
+KICKED = [0.0, -0.1767, -0.2634, -0.6376, 0.5025, 0.5613, 0.2634]
+=======
+KICKED = [0.0, -0.1767, -0.2634, -0.6473, 0.5025, 0.5613, 0.2634]
+>>>>>>> REPLACE

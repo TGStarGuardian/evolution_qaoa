@@ -1,0 +1,7 @@
+Layer 1 (the middle ZZ+XX-style pair gate) lacks the colour-interleaved rx kick that layers 0 and 2 apply; adding an rx(-pi/4) kick on its first endpoint (reusing theta[6]) adds a pair-flip tuning term at zero extra cx.
+
+<<<<<<< SEARCH
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+=======
+                ("cx", 0, 1), ("s", 0), ("s", 1), ("rx", 0, -theta[6])]
+>>>>>>> REPLACE

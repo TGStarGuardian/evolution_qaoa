@@ -1,0 +1,50 @@
+Triangle-local angle renormalisation ("frustration-aware QAOA"). On a 3-regular graph an edge that lies in a triangle can never be cut together with both of its triangle partners, and a node in a triangle has one fewer independent neighbourhood than a tree-like node; the fixed-angle / YY-pair-flip schedule is tuned for the locally tree-like (girth-large) case, which is exactly why graphs with triangles score lower. Light-cone analysis says the optimal phase for a frustrated edge is smaller (over-rotating it pushes amplitude into the unreachable all-cut triangle configuration) while the mixer on triangle vertices should be slightly stronger. So the templates now read the label-free local context (edge["triangles"], node["triangles"]) and give triangle edges / triangle vertices their own angles in the non-Clifford layers 1 and 3: gamma_1 x0.90, gamma_3 x1.01, kappa_3 (YY pair-flip) x0.89, beta_1 x1.04, beta_3 x1.08, each snapped to a nearby low-gridsynth-T island (layer 2 stays on the pi/4, pi/8 grid untouched). This is not ma-QAOA (no per-instance optimisation, no oracle, 5 extra universal parameters selected by a local graph invariant) and costs zero extra cx and only a few T. Quick exact simulation (n=12, triangle-containing cubic graphs, held-out set): ideal AR 0.9034 -> 0.9044; tree-like graphs are unchanged by construction.
+
+<<<<<<< SEARCH
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+=======
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    # frustration-aware renormalisation: triangle edges get their own angles in layers 1 and 3
+    if p == 3 and k != 1 and edge.get("triangles", 0) > 0 and len(theta) >= 14:
+        if k == 0:
+            gamma = theta[9]
+        else:
+            gamma = theta[10]
+            kappa = theta[11]
+    if kappa == 0.0:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+def mixer_node(layer, theta, node):
+    k = layer["index"]
+    p = layer["p"]
+    beta = theta[p + k]
+    # vertices in a triangle get a slightly stronger mixer in layers 1 and 3
+    if p == 3 and k != 1 and node.get("triangles", 0) > 0 and len(theta) >= 14:
+        beta = theta[12] if k == 0 else theta[13]
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k)
+=======
+# Triangle-local angles [gamma_1, gamma_3, kappa_3, beta_1, beta_3] for edges / vertices in a
+# triangle: ~(x0.90, x1.01, x0.89, x1.04, x1.08) of the tree-like ones, snapped to low-T islands.
+TRI3 = [0.41085, 1.06851, math.pi - 3.06216, (math.pi - 1.98172) / 2.0, (math.pi - 2.73038) / 2.0]
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k) + list(TRI3)
+>>>>>>> REPLACE

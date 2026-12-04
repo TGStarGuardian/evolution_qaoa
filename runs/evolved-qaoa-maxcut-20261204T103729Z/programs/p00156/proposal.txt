@@ -1,0 +1,26 @@
+Idea: put a YY pair-flip term inside the cx pair of the middle cost layer (ZZ+YY sharing one cx pair, so cx count and depth are unchanged), and pay its extra Clifford+T cost by snapping the middle gamma to pi/4 (1 T per edge instead of ~30). This transplants the ZZ+YY mechanism of p00017/p00142 onto the colour-interleaved rx-kick, CZ-closing-layer family; kappa_2 = 0.2 is an untuned starting point and the other angles are left as in the parent.
+
+<<<<<<< SEARCH
+        gamma = theta[k] if k < p - 1 else math.pi / 2
+        gates = [("rzz", 0, 1, -gamma * w)]
+=======
+        gamma = theta[k] if k < p - 1 else math.pi / 2
+        kap = theta[3 * p + k] if len(theta) > 3 * p + k else 0.0
+        if kap == 0.0:
+            gates = [("rzz", 0, 1, -gamma * w)]
+        else:
+            # ZZ + YY sharing one cx pair (same 2 cx as RZZ)
+            gates = [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, kap * w),
+                     ("rz", 1, -gamma * w), ("cx", 0, 1), ("s", 0), ("s", 1)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, 0.6283, 0.0])
+=======
+CI3 = ([0.4559, math.pi / 4, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, 0.6283, 0.0])
+KAPPA = [0.0, 0.2, 0.0]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    return list(g) + list(e) + list(a)
+=======
+    return list(g) + list(e) + list(a) + list(KAPPA)
+>>>>>>> REPLACE

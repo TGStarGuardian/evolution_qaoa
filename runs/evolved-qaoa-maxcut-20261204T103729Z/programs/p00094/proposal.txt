@@ -1,0 +1,21 @@
+Lattice-pinned oracle correction. The parent moves all six p=3 angles along a single regression direction DIR driven by one noisy oracle reading, which keeps every angle off the Clifford+T lattice (each generic rz costs ~30-35 T after gridsynth). The idea here is to treat the Clifford+T lattice as a constraint in the adaptive schedule itself: the middle phase angle gamma_1 sits near the lattice point pi/4 (MU=0.841, and its corrected value stays close for the typical, negative-to-small corrections), and pinning it there turns every triangle-free edge's rz in layer 2 into a single T gate. In quick ideal-state tests on 4 random 12-node 3-regular graphs, pinning gamma_1=pi/4 after the correction was neutral to slightly better in AR (+0.0005..+0.003) for corrections t<=0, with a small loss (~0.002-0.004) only for large positive t, while T-count dropped by ~450 (about -16%). So the rule pins gamma_1 only when the corrected value lies inside a trust window |gamma_1 - pi/4| <= 0.06 (this window corresponds to corrections -0.245 <= t <= 0.008, exactly the regime where pinning was measured not to hurt); outside it the parent's correction is kept unchanged. This differs from fixed-angle snapping (already in the population) because the snap is applied adaptively, after the instance-specific oracle correction, and is gated by distance to the lattice: the schedule becomes a projection of the oracle-corrected angle vector onto the nearest cheap Clifford+T point where the AR landscape is flat, rather than a fixed rounded schedule. It keeps the one-call oracle budget, cx depth unchanged, and should improve both AR (slightly) and T-count niche.
+
+<<<<<<< SEARCH
+    t = min(T_MAX, max(T_MIN, SLOPE * (y - Y0)))
+    return [m + t * d for m, d in zip(MU, DIR)]
+=======
+    t = min(T_MAX, max(T_MIN, SLOPE * (y - Y0)))
+    theta = [m + t * d for m, d in zip(MU, DIR)]
+    # Lattice pinning: project gamma_1 onto the Clifford+T point pi/4 when the
+    # oracle-corrected value lies inside the trust window where AR is flat.
+    if abs(theta[1] - LATTICE_G1) <= PIN_WINDOW:
+        theta[1] = LATTICE_G1
+    return theta
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+SLOPE, Y0, T_MIN, T_MAX = -6.3975, 0.7680, -0.25, 0.30
+=======
+SLOPE, Y0, T_MIN, T_MAX = -6.3975, 0.7680, -0.25, 0.30
+LATTICE_G1, PIN_WINDOW = math.pi / 4, 0.06
+>>>>>>> REPLACE

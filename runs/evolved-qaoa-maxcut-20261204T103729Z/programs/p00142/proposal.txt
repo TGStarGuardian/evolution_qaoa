@@ -1,0 +1,23 @@
+The schedule keeps the p=3 plain-RZZ / YY-pair-flip structure but strengthens the middle-layer YY pair-flip coefficient (kappa_2 0.175 -> 0.20) while gamma_2 = pi/4 and beta_2 = pi/8 stay on the Clifford+T grid. This increases the counter-diabatic-like XX+YY coupling that mixes the one-flip sector at no change in cx or T cost. Tests showed adding YY to layers 1 or 3 breaks the T budget (ratio >1.1) and Clifford-snapping gamma_3 to pi/2 destroys AR, so this is the best T-feasible tweak found.
+
+<<<<<<< BLOCK schedule
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+}
+
+# p = 3 with a stronger YY pair-flip term in the middle layer (kappa_2 = 0.20); gamma_2 = pi/4 and
+# beta_2 = pi/8 sit on the Clifford+T grid (1 T per rotation).
+YY3 = ([0.4667, math.pi / 4, 1.074], [0.5557, math.pi / 8, 0.2083], [0.0, 0.20, 0.0])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p
+>>>>>>> BLOCK

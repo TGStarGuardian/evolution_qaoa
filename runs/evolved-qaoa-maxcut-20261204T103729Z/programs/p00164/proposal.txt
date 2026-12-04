@@ -1,0 +1,26 @@
+One-sided ("directed") neighbour-conditioned kicks in the Clifford CZ closing layer. In the parent, every CZ of the last layer is followed by an rx kick on BOTH endpoints, so each qubit carries three separately synthesised rotations in that layer (72 kick rotations dominate the T-count, which is the binding hard limit). Commuted through the later CZs, a kick on v is exp(-i d X_v Z_{later neighbours}); kicking both endpoints of the same edge is largely redundant because the two conditioned flips act on the same domain wall. Here each edge of the CZ layer kicks only its local qubit 1 (the cx-target endpoint, a purely local rule): the conditioned flips form an orientation of the graph, each bond is corrected once, and about a third of the non-Clifford rotations of the layer disappear (lower T-count, fewer sx gates, hence less single-qubit noise). The kick and the final node mixer are re-tuned for the directed version by exact simulation on n = 12 cubic graphs (ideal AR within ~0.002 of the two-sided version). This differs from standard/ma-QAOA and from the parent's symmetric interleaving: the mixer of the last layer is a directed, edge-oriented local-search sweep rather than a symmetric sum of X terms.
+
+<<<<<<< SEARCH
+    gates = [("cz", 0, 1), (ph, 0), (ph, 1)]
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+=======
+    gates = [("cz", 0, 1), (ph, 0), (ph, 1)]
+    if d != 0.0:
+        # directed kick: only the cx-target endpoint of each edge (one conditioned flip per bond)
+        gates += [("rx", 1, d)]
+    return gates
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+M = [1.07486, -1.95548, 0.26235]
+=======
+M = [1.07486, -1.95548, 0.3216]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+D3 = 0.0895
+=======
+D3 = 0.0696
+>>>>>>> REPLACE

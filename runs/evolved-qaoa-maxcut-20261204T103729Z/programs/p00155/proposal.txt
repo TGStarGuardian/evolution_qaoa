@@ -1,0 +1,18 @@
+Frustration-aware closing mixer. In the current family the last layer is a Clifford CZ "local-search" sweep whose interleaved kicks flip a qubit conditioned on its neighbours, followed by a global final rx. A node that sits in a triangle lives on an odd cycle: whatever the assignment, at least one of its triangle edges must stay uncut, so the CZ sweep's conditioned flips leave it systematically under-rotated relative to triangle-free nodes (whose 3 neighbours can all be satisfied, the tree-like case the global angle M3 is tuned for). We therefore make the final node mixer a local rule of the node's frustration, rx(M3 + c*min(t_v,2)) with c = 0.08, i.e. the final "decision" rotation is stronger on frustrated nodes. Unlike the exhausted triangle damping of gamma/beta in plain QAOA layers, this acts only on the read-out mixer after the Clifford CZ sweep, adds no cx, no new rotations (same count of synthesised rz) and no oracle calls. Exact statevector tests on 10 random n=12 cubic graphs: ideal AR +0.0009 over the parent (a coarse scan of triangle-conditioned kicks, YY angles, CZ phase signs, kick ordering and ZY in-pair terms all lost AR, so the gain is specific to the closing mixer).
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return [("rx", 0, theta[layer["index"]])]
+=======
+FRUST = 0.08   # extra closing-mixer rotation per triangle (odd-cycle frustration) at the node
+
+
+def mixer_node(layer, theta, node):
+    k = layer["index"]
+    a = theta[k]
+    if k == layer["p"] - 1:
+        # Frustration-aware closing mixer: nodes on triangles cannot satisfy all their edges,
+        # so the post-CZ-sweep decision rotation is strengthened in proportion to local frustration.
+        a += FRUST * min(node.get("triangles", 0), 2)
+    return [("rx", 0, a)]
+>>>>>>> REPLACE

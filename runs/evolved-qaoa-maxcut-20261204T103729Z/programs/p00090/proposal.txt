@@ -1,0 +1,17 @@
+Idea: transplant the Clifford last layer (gamma_3 = pi/2 on unit-weight edges is a single CZ with Sdg, 1 cx instead of 2) into the YY-pair-flip p=3 program; this cuts cx depth to ~20 and cx count by ~1/6, and the freed noise budget plus retuned beta_3 = 0.1 raises noisy AR (smoke 0.924 vs 0.895 at p2=1e-4) while keeping T-count well below the limit.
+
+<<<<<<< SEARCH
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+=======
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if k == p - 1 and kappa == 0.0 and w == 1.0 and abs(gamma - math.pi / 2) < 1e-9:
+        # last layer at gamma = pi/2: exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg), 1 cx and Clifford
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    if kappa == 0.0:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+YY3 = ([0.4667, math.pi / 4, 1.074], [0.5557, math.pi / 8, 0.2083], [0.0, 0.175, 0.0])
+=======
+YY3 = ([0.4667, math.pi / 4, math.pi / 2], [0.5557, math.pi / 8, 0.1], [0.0, 0.175, 0.0])
+>>>>>>> REPLACE

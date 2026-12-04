@@ -1,0 +1,39 @@
+Triangle-conditioned angles ("frustration-aware" QAOA): a triangle is the smallest frustrated unit of MaxCut (at most 2 of its 3 edges can be cut), so the light-cone of a triangle node/edge is a different local subgraph from the tree-like neighbourhood for which the shared fixed angles were tuned; yet standard, fixed-angle and transfer QAOA use one angle per layer for all sites, and ma-QAOA needs per-instance optimisation of every angle. Here the label-free local context alone selects between two instance-independent angle sets: nodes that sit in a triangle get their own mixer angle in each of the three layers (theta[8..10], offsets to M) and triangle edges get a weaker first-layer ZZ phase (theta[11]); everything else (kicks, the pi/4 XX-YY term, the CZ layer) is unchanged, so the cx count and depth are identical to the parent and no oracle call is used. The four offsets were optimised by exact statevector simulation on 32 random n = 12 cubic graphs containing triangles (ideal AR +0.003 on those, +0.0015 on 30 held-out random graphs, about 80 % of which contain a triangle; triangle-free graphs are untouched), and then moved by < 0.025 rad onto low-T gridsynth islands of the compiled rz angles (M1+D1-pi+o1: 22 T; -M2-pi-o2 and M2+pi/2+o2: 24 T each; M3+D3-pi+o3 and pi/2-M3-D3-o3: 22 T each; ZZ1+oz: 22 T), so the mean T-count ratio only moves from 0.957 to about 0.960. Physically the optimiser makes triangle nodes mix less in the first two layers and more in the last one and phases triangle edges ~25 % less, consistent with the shorter-loop interference on frustrated cycles.
+
+<<<<<<< SEARCH
+        d = theta[4]
+        return [("rzz", 0, 1, theta[3] * w), ("rx", 0, d), ("rx", 1, d)]
+=======
+        d = theta[4]
+        # frustrated (triangle) edges get their own, weaker, first-layer phase
+        zz = theta[3] + (theta[11] if edge.get("triangles", 0) and len(theta) > 11 else 0.0)
+        return [("rzz", 0, 1, zz * w), ("rx", 0, d), ("rx", 1, d)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    return [("rx", 0, theta[layer["index"]])]
+=======
+    k = layer["index"]
+    beta = theta[k]
+    # nodes on a triangle (smallest frustrated cycle) use their own mixer angle in every layer
+    if node.get("triangles", 0) and len(theta) > 8 + k:
+        beta += theta[8 + k]
+    return [("rx", 0, beta)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+D3 = 0.0895
+=======
+D3 = 0.0895
+# Triangle-conditioned offsets (local, label-free rule): mixer-angle offsets for nodes that lie on a
+# triangle (one per layer) and the first-layer ZZ offset for triangle edges. Optimised by exact
+# simulation on random n = 12 cubic graphs with triangles, then moved onto low-T gridsynth islands.
+M_TRI = [-0.1837, -0.0717, 0.1505]
+ZZ1_TRI = -0.118
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    return list(M) + [ZZ1, D1, ZZ2, A2, D3]
+=======
+    return list(M) + [ZZ1, D1, ZZ2, A2, D3] + list(M_TRI) + [ZZ1_TRI]
+>>>>>>> REPLACE

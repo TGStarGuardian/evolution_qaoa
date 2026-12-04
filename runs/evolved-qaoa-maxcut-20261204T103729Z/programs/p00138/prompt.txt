@@ -1,0 +1,607 @@
+=== SYSTEM ===
+You are an expert in quantum algorithms (QAOA, variational and adiabatic methods, fault-tolerant compilation) taking part in an automated evolutionary search for a better QAOA algorithm.
+Each answer you give is applied to a program, run by a fixed automated Evaluator on hidden MaxCut instances under simulated hardware noise, and scored.
+
+Rules:
+- You may change only the code inside the Evolve blocks (between the EVOLVE-BLOCK-START and EVOLVE-BLOCK-END marker lines). Everything else is fixed, including the marker lines.
+- The program must keep the fixed contract in its docstring: a change that crashes, breaks the contract or violates the hard limits (cx depth, T-count) is discarded.
+- Fitness is derived from the Evaluator's Scores; higher Fitness is better.
+- Prefer one coherent, well-motivated idea per answer over many unrelated tweaks.
+
+Output format:
+Answer with one or more SEARCH/REPLACE edits, exactly in this form:
+
+<<<<<<< SEARCH
+exact lines copied from the current program (inside one Evolve block)
+=======
+the lines that replace them
+>>>>>>> REPLACE
+
+Each SEARCH text must appear exactly once in the program, lie entirely inside one Evolve block
+and must not include the EVOLVE-BLOCK marker lines. Edits are applied in order.
+
+# Problem: evolved-qaoa-maxcut
+Design a QAOA-family quantum algorithm for MaxCut on 3-regular graphs (n = 12 in evaluation).
+You edit three Evolve blocks of a Python program: the initial state, the ansatz (layer structure,
+phase separator, mixers) and the angle schedule (may use a budgeted noisy oracle).
+Higher score = higher approximation ratio averaged over four hardware-noise levels, under hard
+limits on cx depth and T-count (both <= standard p=3 QAOA). See the program docstring for the
+exact contract and the background for scoring details.
+
+# Background
+## background.md
+# Goal
+Find a QAOA-family algorithm for MaxCut that beats the state of the art at matched or lower
+quantum cost. A good program has: low two-qubit depth, low Clifford+T cost (T-count), high
+approximation ratio (AR) under hardware noise, little classical work (few oracle calls), and an
+idea that is genuinely new (publishable), not a re-implementation of a known method.
+
+# How you are scored (the evaluator is fixed; you cannot change it)
+- 6 fresh random 3-regular graphs, n = 12 qubits, each time. You never see the graph: the harness
+  calls your template functions with local, label-free contexts (see the program's docstring), so
+  instance-specific classical solving is impossible by construction. The only window on the
+  instance is the oracle (noisy, 1024 shots, at most 32 calls; each call costs 0.01/32 fitness).
+- Your circuit is compiled to {cx, rz, sx, x} with all-to-all connectivity (Qiskit, opt. level 1),
+  then simulated exactly under depolarizing noise p2 in {1e-4, 1e-3, 3e-3, 1e-2} (cx error p2,
+  sx/x error p2/10, rz error-free/virtual, readout error p2).
+- AR = (E[cut] - Cmin)/(Cmax - Cmin). score = mean over the 6 graphs of
+  [your AR averaged over the 4 noise levels  -  the same for fixed-angle p=3 QAOA on the same graph]
+  minus 0.01 * oracle_calls / 32. So score 0 = the seed; +0.01 = one AR point better than the seed.
+- HARD LIMITS (program rejected otherwise): cx depth and T-count must not exceed those of
+  standard p=3 QAOA on the same graph (about 24 cx layers and ~2900 T for n = 12).
+- T-count: every compiled rz angle that is a multiple of pi/2 is free (Clifford), an odd
+  multiple of pi/4 costs 1 T, any other angle costs ~30-35 T (gridsynth, eps = 1e-3).
+  Rotation angles that land on multiples of pi/4 are therefore almost free in T-count.
+  Note that the transpiler merges adjacent single-qubit gates, so what counts is the final rz angles.
+- cx cost of templates: rzz/rxx/ryy/rzx = 2 cx each; cx/cz = 1; swap = 3.
+- MAP-Elites keeps diversity along T-count and cx depth, so a cheaper program with slightly lower
+  AR can still survive in its own niche.
+
+# Seed / baselines (n = 12, 3-regular, this evaluator)
+- Seed = fixed-angle QAOA p = 3 (Wurtz-Lykov angles, no oracle): ideal AR ~0.896,
+  noisy AR ~0.895 / 0.885 / 0.865 / 0.803 at p2 = 1e-4 / 1e-3 / 3e-3 / 1e-2; cx depth 24; T ~2930.
+- Known methods you should beat rather than copy: standard/optimised QAOA, fixed-angle and
+  parameter-transfer QAOA, linear-ramp QAOA (LR-QAOA, gamma and beta ramps), warm-start QAOA
+  (Egger et al.; needs a classical solution, unavailable here), ADAPT-QAOA (operator pools incl.
+  Y-type mixers), multi-angle QAOA (ma-QAOA), recursive QAOA, XY/Grover mixers, counterdiabatic
+  (CD-QAOA) terms, QAOA+ with extra entangling mixers. Re-using one of these unchanged is not
+  novel; combining ideas in a new, well-motivated way, or a new structure, is.
+
+# Useful facts
+- RZZ(-gamma*w) on an edge implements exp(+i gamma w ZZ/2), i.e. the MaxCut phase separator.
+- For depth: edge templates run in ~4 parallel colour classes; each 2-qubit rotation is 2 cx,
+  so one standard QAOA layer costs ~8 cx layers and 3 layers hit the depth limit (24).
+  Anything that gets more AR per cx layer wins on both depth and noise.
+- Under noise, AR decays roughly like (1 - p2)^(cx count); fewer cx gates trades against
+  expressivity. Single-qubit gates (except sx/x) are nearly free in noise.
+
+# Already in the population (copying these produces a DUPLICATE and is wasted)
+- Snapping the middle gamma of p=3 QAOA to pi/4 (T-count x0.81) and re-tuning the three p=3 angles for
+  n=12 (+0.001..0.002) are already done. Do NOT submit them again, in any form.
+- Gains now have to come from STRUCTURE: what gates the templates emit (e.g. extra single-qubit or
+  two-qubit terms that fit inside existing cx pairs), how layers are arranged (fewer, richer layers;
+  different first/last layers), mixers, initial states, Clifford+T-aware parametrisations of many
+  angles at once, local-context rules, or a cheap principled use of the oracle.
+- ma-QAOA p=1 optimised per instance converges to Clifford angles (AR ~0.82, T ~200): Clifford-only
+  circuits are cheap but classically simulable and weak; a good algorithm should beat that point.
+- Triangle-aware damping/rescaling of gamma or beta (by triangle count, many variants) has been tried
+  >20 times with gains <= 0.001: it is exhausted. Also exhausted: snapping beta2 to pi/8, dropping or
+  re-adding small YY terms one layer at a time, and copying an inspiration program unchanged.
+- Current best family (fitness ~+0.02): colour-interleaved rx kicks between edge-colour passes, a
+  1-cx Clifford CZ (gamma = pi/2) closing layer, ZZ+YY sharing one cx pair, angles on low-T islands.
+  Improvements should be NEW mechanisms on top of it, or a different family that beats it.
+
+=== USER ===
+# Current program (the one to improve)
+Fitness: 0.0216328 (-11.7× vs the Seed, score = 0.0216328)
+
+Scores:
+- ar_ideal = 0.928124 ± 0.00506393
+- ar_noisy_mean = 0.894635 ± 0.00576037
+- ar_p2_0.0001 = 0.927058 ± 0.00509393
+- ar_p2_0.001 = 0.917122 ± 0.00505783
+- ar_p2_0.003 = 0.899361 ± 0.00697723
+- ar_p2_0.01 = 0.835001 ± 0.0059711
+- classical_cpu_s = 0.457573 ± 0.0228091
+- cx_count = 82.5 ± 7.5
+- cx_depth = 19.875 ± 0.125
+- cx_depth_ratio = 0.834222 ± 0.000655786
+- delta_ar_vs_fixed_qaoa = 0.0216328 ± 0.000565613
+- eval_seconds = 17.0878 ± 5.26719
+- layers_p = 3 ± 0
+- oracle_calls = 0 ± 0
+- p_opt_ideal = 0.46202 ± 0.0755014
+- rot_depth = 12.9167 ± 0.0833333
+- score = 0.0216328 ± 0.000565613
+- tcount = 2524.67 ± 229.556
+- tcount_ratio = 0.940631 ± 5.69217e-05
+
+Evaluator feedback:
+- [smoke] delta noisy AR vs fixed-angle p=3 QAOA on the same graphs: +0.0233 +- 0.0000; noisy AR by p2 [0.0001, 0.001, 0.003, 0.01]: 0.9417, 0.9314, 0.9197, 0.8520; ideal AR 0.9427; P(opt) 0.683; cx 60 (depth 20.0, ratio 0.83); T-count 1836 (ratio 0.94); oracle calls 0.0/4; layers p=3.0
+- [full] delta noisy AR vs fixed-angle p=3 QAOA on the same graphs: +0.0210 +- 0.0026; noisy AR by p2 [0.0001, 0.001, 0.003, 0.01]: 0.9260, 0.9167, 0.8968, 0.8347; ideal AR 0.9271; P(opt) 0.409; cx 90 (depth 20.0, ratio 0.83); T-count 2754 (ratio 0.94); oracle calls 0.0/32; layers p=3.0
+- [full] delta noisy AR vs fixed-angle p=3 QAOA on the same graphs: +0.0208 +- 0.0019; noisy AR by p2 [0.0001, 0.001, 0.003, 0.01]: 0.9187, 0.9083, 0.8886, 0.8266; ideal AR 0.9199; P(opt) 0.414; cx 90 (depth 20.0, ratio 0.83); T-count 2754 (ratio 0.94); oracle calls 0.0/32; layers p=3.0
+- [full] delta noisy AR vs fixed-angle p=3 QAOA on the same graphs: +0.0215 +- 0.0019; noisy AR by p2 [0.0001, 0.001, 0.003, 0.01]: 0.9218, 0.9121, 0.8923, 0.8267; ideal AR 0.9228; P(opt) 0.342; cx 90 (depth 19.5, ratio 0.84); T-count 2755 (ratio 0.94); oracle calls 0.0/32; layers p=3.0
+
+Evolve blocks: initial_state, ansatz, schedule
+
+```python
+"""Evolved QAOA-family algorithm for MaxCut (seed: fixed-angle QAOA, p = 3).
+
+CONTRACT (fixed; enforced by the evaluator):
+- Allowed imports: math, cmath, numpy, scipy, random, itertools, functools, collections.
+  No file, OS or environment access.
+- The program never sees the graph. The harness builds the circuit by calling the template
+  functions below once per node / edge, passing only LOCAL, label-free contexts:
+      node ctx: {"degree", "w_abs_sum", "triangles"}
+      edge ctx: {"w", "deg_min", "deg_max", "triangles"}   (triangles = common neighbours)
+  and a global summary `info`:
+      {"kind", "n", "num_edges", "weighted", "degree_min", "degree_max", "degree_mean",
+       "w_abs_mean", "p", "oracle_budget", "shots"}   (p, oracle_budget, shots only in schedule)
+- Circuit = initial_node (every qubit) -> initial_edge (every edge)
+            -> for layer in range(p): cost_edge (every edge) -> mixer_edge (every edge)
+                                       -> mixer_node (every qubit)
+  Edges are applied in edge-colour classes (parallel layers). Edge templates act on local
+  qubits 0 and 1 (the two endpoints); node templates act on local qubit 0.
+- A gate is a tuple: ("h"|"x"|"y"|"z"|"s"|"sdg"|"t"|"tdg"|"sx"|"sxdg", q)
+                     ("rx"|"ry"|"rz", q, angle)
+                     ("cx"|"cz"|"swap"|"iswap", q0, q1)
+                     ("rzz"|"rxx"|"ryy"|"rzx", q0, q1, angle)   with R_PP(a) = exp(-i a/2 P⊗P)
+- layer = {"index": k, "p": p}; theta = tuple of floats returned by schedule().
+- schedule(info, oracle) returns theta. oracle(theta) returns a shot-noisy estimate (1024 shots,
+  depolarizing p2 = 1e-3 hardware) of E[cut] / sum|w| for the circuit built with that theta.
+  At most info["oracle_budget"] calls; each call costs fitness (classical overhead).
+- The objective is to maximise cut weight sum_e w_e * [z_u != z_v].
+"""
+import math
+
+import numpy as np
+
+# EVOLVE-BLOCK-START initial_state
+def initial_node(theta, node):
+    return [("h", 0)]
+
+
+def initial_edge(theta, edge):
+    return []
+# EVOLVE-BLOCK-END
+
+
+# EVOLVE-BLOCK-START ansatz
+def structure(info):
+    return {"p": 3}
+
+
+Q = math.pi / 4
+# Layers 0 and 1: "T-word" phase separators. Exact identity (target = local qubit 1):
+#   CX . [RZ(a Q) RX(b Q) RZ(a Q)]_t . CX  =  RX_t(x) . exp(-i g ZZ/2) . RX_t(x)
+# with a NON-lattice effective angle g although every gate of the word is Clifford+T:
+#   (a, b) = (1, 3): g = 0.5480, x = 1.2859      (a, b) = (3, 2): g = pi/3, x = 2.1863
+# The RX_t(x) by-products (and the sign of g) are cancelled by X rotations on the target,
+# c = pi - x before and after the cx pair; these merge into the neighbouring kicks, so each
+# edge gate costs 2 cx + 3 T and no synthesised rotation.
+# Layer 2: gamma = pi/2 exactly, exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg): one cx per edge, Clifford.
+# After EVERY edge gate both endpoints get a small X kick (mixer interleaved between the
+# colour classes: 12 Trotter sub-steps instead of 3 layers); there is no separate mixer layer.
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2)
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        # weighted edge: generic fractional phase with the same interleaved kicks
+        a = theta[6] if k == 2 else theta[3 * k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        t, c = (1, 0) if k == 0 else (0, 1)  # layer 1: roles swapped (control/target alternate)
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+    kick = theta[6]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    return []
+# EVOLVE-BLOCK-END
+
+
+# EVOLVE-BLOCK-START schedule
+# Fixed, instance-independent angles (no oracle calls), order
+#   (kick1, post1, pre1,  kick2, post2, pre2,  kick3).
+# kick = X kick on the control after a word gate; post = kick + c on the target (c cancels the
+# word's RX by-product); pre = c on the target before the gate; kick3 = kick after each CZ.
+# Ideal values: kicks (0.499, 0.390, 0.261), c1 = 1.8557, c2 = 0.9553 (exact-simulation optimum
+# on random 12-node cubic graphs). The AR landscape is flat to ~1e-3 within +-0.03 rad, so each
+# angle sits on the nearest 22-T gridsynth island (eps = 1e-3) of its compiled rz angle.
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+
+
+def schedule(info, oracle):
+    return list(ANGLES)
+# EVOLVE-BLOCK-END
+```
+
+# Other programs, for inspiration (do not copy blindly)
+
+## Program p00080
+Fitness: 0.0027033 (-1.46× vs the Seed, score = 0.0027033)
+
+Key scores: ar_ideal = 0.903204 ± 0.00932707; ar_noisy_mean = 0.870031 ± 0.00913925; ar_p2_0.0001 = 0.902108 ± 0.00930144; ar_p2_0.001 = 0.892161 ± 0.00882522; ar_p2_0.003 = 0.871864 ± 0.00851645; ar_p2_0.01 = 0.813991 ± 0.00993446
+
+```python
+# EVOLVE-BLOCK-START initial_state
+def initial_node(theta, node):
+    return [("h", 0)]
+
+
+def initial_edge(theta, edge):
+    return []
+# EVOLVE-BLOCK-END
+
+# EVOLVE-BLOCK-START ansatz
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k, p = layer["index"], layer["p"]
+    gamma = theta[k]
+    # optional in-pair counterdiabatic angle (theta[2p + k]); 0 -> plain RZZ
+    c = theta[2 * p + k] if len(theta) >= 3 * p else 0.0
+    if abs(c) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # cx . [rz(-gamma w) ; ry(c)] on target . cx
+    #   = exp(+i gamma w ZZ/2) followed by exp(-i c/2 Z0 Y1): ZZ phase + first-order CD (ZY) term,
+    #   both inside the same two cx gates (no extra two-qubit cost).
+    return [("cx", 0, 1), ("rz", 1, -gamma * edge["w"]), ("ry", 1, c), ("cx", 0, 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+# EVOLVE-BLOCK-END
+
+# EVOLVE-BLOCK-START schedule
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, math.pi / 4, 0.937], [0.609, 0.459, 0.235]),
+}
+
+
+# p = 3 with in-pair CD term in layer 0 only; gamma2 = pi/4 and beta2 = pi/8 are Clifford+T
+# (repaying the T-count of the extra first-layer rotation).
+CD3 = ([0.4153, math.pi / 4, 0.933], [0.563, math.pi / 8, 0.211], [-0.0513, 0.0, 0.0])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3 and not info.get("weighted"):
+        g, b, c = CD3
+        return list(g) + list(b) + list(c)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas)
+# EVOLVE-BLOCK-END
+
+```
+
+## Program p00035
+Fitness: 0.00579824 (-3.14× vs the Seed, score = 0.00579824)
+
+Key scores: ar_ideal = 0.908593 ± 0.00792392; ar_noisy_mean = 0.875703 ± 0.00932789; ar_p2_0.0001 = 0.90746 ± 0.00793193; ar_p2_0.001 = 0.897662 ± 0.00761414; ar_p2_0.003 = 0.876989 ± 0.0080318; ar_p2_0.01 = 0.8207 ± 0.0140705
+
+```python
+# EVOLVE-BLOCK-START initial_state
+def initial_node(theta, node):
+    return [("h", 0)]
+
+
+def initial_edge(theta, edge):
+    return []
+# EVOLVE-BLOCK-END
+
+# EVOLVE-BLOCK-START ansatz
+def structure(info):
+    return {"p": 3}
+
+
+TRI_EDGE_SLOPE = (-0.17, -0.10, -0.10)
+TRI_NODE_SLOPE = (-0.09, -0.07, 0.12)
+
+
+def _slope(table, layer):
+    k, p = layer["index"], layer["p"]
+    if p == len(table):
+        return table[k]
+    s = (k + 0.5) / p * len(table) - 0.5
+    i = min(max(int(math.floor(s)), 0), len(table) - 2)
+    f = min(max(s - i, 0.0), 1.0)
+    return (1.0 - f) * table[i] + f * table[i + 1]
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    t = edge.get("triangles", 0) or 0
+    gamma = gamma * max(0.0, 1.0 + _slope(TRI_EDGE_SLOPE, layer) * t)
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    t = node.get("triangles", 0) or 0
+    beta = beta * max(0.0, 1.0 + _slope(TRI_NODE_SLOPE, layer) * t)
+    return [("rx", 0, 2.0 * beta)]
+# EVOLVE-BLOCK-END
+
+# EVOLVE-BLOCK-START schedule
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, math.pi / 4, 0.937], [0.609, 0.459, 0.235]),
+}
+
+MU = (0.4284, 0.8410, 1.0108, 0.5651, 0.4189, 0.2259)
+DIR = (0.0187, 0.4735, 0.7036, -0.2088, -0.4344, -0.2193)
+SLOPE, Y0, T_MIN, T_MAX = -6.3975, 0.7680, -0.25, 0.30
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p != 3 or info.get("n") != 12 or info.get("weighted") or info.get("degree_max") != 3:
+        gammas, betas = FIXED[p]
+        return list(gammas) + list(betas)
+    base = list(MU)
+    if info.get("oracle_budget", 0) < 1:
+        return base
+    try:
+        y = float(oracle(tuple(base)))
+    except Exception:
+        return base
+    if not math.isfinite(y):
+        return base
+    t = min(T_MAX, max(T_MIN, SLOPE * (y - Y0)))
+    return [m + t * d for m, d in zip(MU, DIR)]
+# EVOLVE-BLOCK-END
+
+```
+
+## Program p00024
+Fitness: -0.00240726 (1.3× vs the Seed, score = -0.00240726)
+
+Key scores: ar_ideal = 0.896737 ± 0.0109003; ar_noisy_mean = 0.86177 ± 0.0100356; ar_p2_0.0001 = 0.895579 ± 0.0108437; ar_p2_0.001 = 0.885584 ± 0.0106784; ar_p2_0.003 = 0.867022 ± 0.0119542; ar_p2_0.01 = 0.798894 ± 0.00670401
+
+```python
+# EVOLVE-BLOCK-START initial_state
+def initial_node(theta, node):
+    return [("h", 0)]
+
+
+def initial_edge(theta, edge):
+    return []
+# EVOLVE-BLOCK-END
+
+# EVOLVE-BLOCK-START ansatz
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+# EVOLVE-BLOCK-END
+
+# EVOLVE-BLOCK-START schedule
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.435, math.pi / 4, 0.913], [0.554, math.pi / 8, 0.223]),
+}
+
+
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+# EVOLVE-BLOCK-END
+
+```
+
+## Program p00082
+Fitness: -0.0434692 (23.5× vs the Seed, score = -0.0434692)
+
+Key scores: ar_ideal = 0.836112 ± 0.0142458; ar_noisy_mean = 0.817716 ± 0.0111584; ar_p2_0.0001 = 0.835544 ± 0.0141245; ar_p2_0.001 = 0.830281 ± 0.0131974; ar_p2_0.003 = 0.819835 ± 0.0108793; ar_p2_0.01 = 0.785203 ± 0.00643236
+
+```python
+# EVOLVE-BLOCK-START initial_state
+def initial_node(theta, node):
+    return [("h", 0)]
+
+
+def initial_edge(theta, edge):
+    return []
+# EVOLVE-BLOCK-END
+
+# EVOLVE-BLOCK-START ansatz
+def structure(info):
+    return {"p": 2}
+
+
+TRI_EDGE_SLOPE = (-0.17, -0.10, -0.10)
+TRI_NODE_SLOPE = (-0.09, -0.07, 0.12)
+
+
+def _slope(table, layer):
+    k, p = layer["index"], layer["p"]
+    if p == len(table):
+        return table[k]
+    s = (k + 0.5) / p * len(table) - 0.5
+    i = min(max(int(math.floor(s)), 0), len(table) - 2)
+    f = min(max(s - i, 0.0), 1.0)
+    return (1.0 - f) * table[i] + f * table[i + 1]
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    t = edge.get("triangles", 0) or 0
+    gamma = gamma * max(0.0, 1.0 + _slope(TRI_EDGE_SLOPE, layer) * t)
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    t = node.get("triangles", 0) or 0
+    beta = beta * max(0.0, 1.0 + _slope(TRI_NODE_SLOPE, layer) * t)
+    return [("rx", 0, 2.0 * beta)]
+# EVOLVE-BLOCK-END
+
+# EVOLVE-BLOCK-START schedule
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, math.pi / 4, 0.937], [0.609, 0.459, 0.235]),
+}
+
+MU = (0.4284, 0.8410, 1.0108, 0.5651, 0.4189, 0.2259)
+DIR = (0.0187, 0.4735, 0.7036, -0.2088, -0.4344, -0.2193)
+SLOPE, Y0, T_MIN, T_MAX = -6.3975, 0.7680, -0.25, 0.30
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p != 3 or info.get("n") != 12 or info.get("weighted") or info.get("degree_max") != 3:
+        gammas, betas = FIXED[p]
+        return list(gammas) + list(betas)
+    base = list(MU)
+    if info.get("oracle_budget", 0) < 1:
+        return base
+    try:
+        y = float(oracle(tuple(base)))
+    except Exception:
+        return base
+    if not math.isfinite(y):
+        return base
+    t = min(T_MAX, max(T_MIN, SLOPE * (y - Y0)))
+    return [m + t * d for m, d in zip(MU, DIR)]
+# EVOLVE-BLOCK-END
+
+```
+
+## Program p00126 (an earlier change to this same program)
+This attempt FAILED at stage `smoke`. Feedback:
+HARD LIMIT VIOLATED: T-count 2796 exceeds the p=3 QAOA reference (ratio 1.43 > 1). delta noisy AR vs fixed-angle p=3 QAOA on the same graphs: +0.0133 +- 0.0000; noisy AR by p2 [0.0001, 0.001, 0.003, 0.01]: 0.9359, 0.9233, 0.9090, 0.8364; ideal AR 0.9371; P(opt) 0.666; cx 60 (depth 20.0, ratio 0.83); T-count 2796 (ratio 1.43); oracle calls 0.0/4; layers p=3.0
+
+```python
+# EVOLVE-BLOCK-START initial_state
+def initial_node(theta, node):
+    return [("h", 0)]
+
+
+def initial_edge(theta, edge):
+    return []
+# EVOLVE-BLOCK-END
+
+# EVOLVE-BLOCK-START ansatz
+def structure(info):
+    return {"p": 3}
+
+
+Q = math.pi / 4
+# Layers 0 and 1: "T-word" phase separators. Exact identity (target = local qubit 1):
+#   CX . [RZ(a Q) RX(b Q) RZ(a Q)]_t . CX  =  RX_t(x) . exp(-i g ZZ/2) . RX_t(x)
+# with a NON-lattice effective angle g although every gate of the word is Clifford+T:
+#   (a, b) = (1, 3): g = 0.5480, x = 1.2859      (a, b) = (3, 2): g = pi/3, x = 2.1863
+# The RX_t(x) by-products (and the sign of g) are cancelled by X rotations on the target,
+# c = pi - x before and after the cx pair; these merge into the neighbouring kicks, so each
+# edge gate costs 2 cx + 3 T and no synthesised rotation.
+# Layer 2: gamma = pi/2 exactly, exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg): one cx per edge, Clifford.
+# After EVERY edge gate both endpoints get a small X kick (mixer interleaved between the
+# colour classes: 12 Trotter sub-steps instead of 3 layers); there is no separate mixer layer.
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2)
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        # weighted edge: generic fractional phase with the same interleaved kicks
+        a = theta[6] if k == 2 else theta[3 * k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        t, c = (1, 0) if k == 0 else (0, 1)  # layer 1: roles swapped (control/target alternate)
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+    kick = theta[6]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick), ("ry", 0, 0.08)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick), ("ry", 0, 0.08)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    return []
+# EVOLVE-BLOCK-END
+
+# EVOLVE-BLOCK-START schedule
+# Fixed, instance-independent angles (no oracle calls), order
+#   (kick1, post1, pre1,  kick2, post2, pre2,  kick3).
+# kick = X kick on the control after a word gate; post = kick + c on the target (c cancels the
+# word's RX by-product); pre = c on the target before the gate; kick3 = kick after each CZ.
+# Ideal values: kicks (0.499, 0.390, 0.261), c1 = 1.8557, c2 = 0.9553 (exact-simulation optimum
+# on random 12-node cubic graphs). The AR landscape is flat to ~1e-3 within +-0.03 rad, so each
+# angle sits on the nearest 22-T gridsynth island (eps = 1e-3) of its compiled rz angle.
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+
+
+def schedule(info, oracle):
+    return list(ANGLES)
+# EVOLVE-BLOCK-END
+
+```
+
+# Task
+Make the rotation angles Clifford+T friendly (multiples of pi/4 where possible) without losing approximation ratio.
+
+Propose one change that improves Fitness (and, ideally, is a genuinely new idea). Explain the idea in one paragraph, then give the edits in the required format.

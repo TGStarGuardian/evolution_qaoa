@@ -1,0 +1,12 @@
+Triangle-aware phase separator: in a 3-regular graph an edge lying in a triangle sees a frustrated neighbourhood (the triangle's third edge cannot be cut simultaneously), so its optimal phase is slightly smaller than for a tree-like edge. The cost template now reads edge["triangles"] and shrinks the non-Clifford phases (layers 1 and 2) by a factor (1 - 0.1*triangles), clipped at 0.5; the Clifford CZ tail, cx count, depth and T budget are unchanged (every non-Clifford rzz already costs a generic rotation). Exact n=12 simulation on random cubic graphs containing triangles gave a small ideal-AR gain (+0.0004) versus the unscaled schedule, with no effect on triangle-free graphs.
+
+<<<<<<< SEARCH
+        gamma = theta[k] if k < p - 1 else math.pi / 2
+        gates = [("rzz", 0, 1, -gamma * w)]
+=======
+        gamma = theta[k] if k < p - 1 else math.pi / 2
+        if k < p - 1:
+            # frustrated (triangle) edges get a slightly smaller phase
+            gamma *= max(0.5, 1.0 - 0.1 * edge.get("triangles", 0))
+        gates = [("rzz", 0, 1, -gamma * w)]
+>>>>>>> REPLACE

@@ -1,0 +1,36 @@
+The Clifford-capped program dropped the closing-layer kicks, but the layer-3 CZ separator is only a fixed graph-state entangler; an RX kick on both endpoints after each CZ (edge-interleaved mixing, shifted on triangle edges) makes that cx-cheap Clifford layer tunable again at the price of a few single-qubit angles, and the first-layer kick also gets a triangle-edge shift. Angles are re-optimised jointly (low-T islands), so the extra expressivity per cx layer lifts AR at essentially unchanged cx depth.
+
+<<<<<<< SEARCH
+    if k == 0:
+        # tunable RZZ (2 cx) with edge-interleaved RX kicks on both endpoints
+        d = theta[4]
+        return
+=======
+    if k == 0:
+        # tunable RZZ (2 cx) with edge-interleaved RX kicks on both endpoints
+        d = theta[4] + t * theta[9]
+        return
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1)]
+=======
+    ph = "sdg" if w >= 0 else "s"
+    d = theta[7] + t * theta[11]
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+CAPPED = [1.16439, -1.9819, 0.26271,              # node mixers m1, m2, m3
+          0.56423, -0.29537,                       # layer-1 zz, kick
+          -0.26276, math.pi / 4,                   # layer-2 zz, control rotation (1 T)
+          0.0,                                     # (unused: no layer-3 kick)
+          -0.21223, 0.0, 0.0, 0.0,                 # triangle-edge shifts
+          -0.05688, 0.0, 0.20863]                  # triangle-node mixer shifts
+=======
+CAPPED = [1.07486, -1.95548, 0.26235,             # node mixers m1, m2, m3
+          0.5025, -0.26304,                        # layer-1 zz, kick
+          -0.25382, math.pi / 4,                   # layer-2 zz, control rotation (1 T)
+          0.0895,                                  # layer-3 closing kick
+          -0.1179, 0.0, 0.0, 0.0,                  # triangle-edge shifts
+          -0.11772, 0.0, 0.15055]                  # triangle-node mixer shifts
+>>>>>>> REPLACE

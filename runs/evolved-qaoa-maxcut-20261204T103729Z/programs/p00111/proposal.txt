@@ -1,0 +1,64 @@
+Idea: "free two-qubit mixer inside the phase-separator cx pair, paid for by a Clifford+T middle layer". An RZZ is compiled as cx.rz(target).cx; the control qubit is idle between the two cx, and an rx(a) placed there is conjugated by the cx into exp(-i a/2 X_u X_v), which commutes with the ZZ phase. So a cost layer can also carry an edge-local XX (QAOA+/XY-like entangling) mixer at ZERO extra cx count and depth (only two sx per edge, ~p2/10 noise): it moves amplitude between the two endpoint configurations of an edge directly (correlated pair flips the product RX mixer only reaches at second order). Ideal-state scans on n=12 3-regular graphs show it helps mainly in the final layer (a ~ +0.085); in-pair CD-style ZY terms tested ~useless. The price is T-count (~36 T per edge), so the whole middle layer is made exactly Clifford+T (gamma1 = pi/4 with no triangle slope -> T-cheap RZZ, beta1 = pi/8 -> rx(pi/4), 1 T each) and the other four angles plus the XX angle are re-optimised jointly (gamma0 0.435, gamma2 0.967, beta0 0.575, beta2 0.194, a2 0.085); the oracle is dropped (saves its fitness cost). Ideal sim on 3 n=12 graphs: 0.894 vs 0.891 for the parent's base angles (a two-layer XX version reached 0.900 but broke the T limit); smoke: T ratio 0.87, cx depth unchanged. Unlike QAOA+ (extra entangling mixer layers costing cx) or CD-QAOA, this hides a genuine two-body mixer inside existing cx pairs and spends T-budget freed by Clifford+T snapping of a whole layer.
+
+<<<<<<< SEARCH
+TRI_EDGE_SLOPE = (-0.17, -0.10, -0.10)
+TRI_NODE_SLOPE = (-0.09, -0.07, 0.12)
+=======
+# middle layer is kept exactly Clifford+T (gamma1 = pi/4, beta1 = pi/8): no triangle slope there
+TRI_EDGE_SLOPE = (-0.17, 0.0, -0.10)
+TRI_NODE_SLOPE = (-0.09, 0.0, 0.12)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    t = edge.get("triangles", 0) or 0
+    gamma = gamma * max(0.0, 1.0 + _slope(TRI_EDGE_SLOPE, layer) * t)
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+def cost_edge(layer, theta, edge):
+    k, p = layer["index"], layer["p"]
+    gamma = theta[k]
+    t = edge.get("triangles", 0) or 0
+    gamma = gamma * max(0.0, 1.0 + _slope(TRI_EDGE_SLOPE, layer) * t)
+    # in-pair XX mixer angle for this layer (theta[2p + k]); 0 -> plain RZZ
+    a = theta[2 * p + k] if len(theta) >= 3 * p else 0.0
+    if abs(a) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # cx . [rx(a) on control ; rz(-gamma w) on target] . cx
+    #   = exp(-i a/2 X0 X1) * exp(+i gamma w Z0 Z1 / 2)  (commuting): ZZ phase + XX mixer
+    #   inside the same two cx gates.
+    return [("cx", 0, 1), ("rx", 0, a * edge["w"]), ("rz", 1, -gamma * edge["w"]), ("cx", 0, 1)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    p = info["p"]
+    if p != 3 or info.get("n") != 12 or info.get("weighted") or info.get("degree_max") != 3:
+        gammas, betas = FIXED[p]
+        return list(gammas) + list(betas)
+    base = list(MU)
+    if info.get("oracle_budget", 0) < 1:
+        return base
+    try:
+        y = float(oracle(tuple(base)))
+    except Exception:
+        return base
+    if not math.isfinite(y):
+        return base
+    t = min(T_MAX, max(T_MIN, SLOPE * (y - Y0)))
+    return [m + t * d for m, d in zip(MU, DIR)]
+=======
+# p = 3 with Clifford+T middle layer (gamma1 = pi/4, beta1 = pi/8) and in-pair XX mixers in
+# layers 1 and 2; angles jointly optimised (ideal sim, n = 12 3-regular).
+XX3 = ([0.4348, math.pi / 4, 0.9673], [0.5752, math.pi / 8, 0.1937], [0.0, 0.0, 0.0849])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p != 3 or info.get("weighted") or info.get("degree_max") != 3:
+        gammas, betas = FIXED[p]
+        return list(gammas) + list(betas)
+    g, b, a = XX3
+    return list(g) + list(b) + list(a)
+>>>>>>> REPLACE

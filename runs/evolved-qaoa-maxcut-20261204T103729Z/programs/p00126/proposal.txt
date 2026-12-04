@@ -1,0 +1,13 @@
+Final CZ layer: after each CZ and its RX kicks, add a small RY(0.08) on the control, a Y-type mixer component at zero cx cost. This tilts the last rotation axis out of the X-Z plane, raising ideal AR slightly (0.9436 vs 0.9427 on smoke); the extra non-Clifford rotation costs some T and noise, so the net gain is uncertain.
+
+<<<<<<< SEARCH
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick), ("ry", 0, 0.08)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick), ("ry", 0, 0.08)]
+>>>>>>> REPLACE

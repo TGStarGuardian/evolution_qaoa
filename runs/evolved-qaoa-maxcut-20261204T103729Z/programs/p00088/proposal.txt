@@ -1,0 +1,10 @@
+T-island Cartan schedule: instead of buying T-budget for the YY pair-flip angles by snapping the middle phase angle gamma2 to pi/4 (which costs ~0.006 AR because the jointly optimal gamma2 of the packed ansatz is ~0.68, not 0.785), I re-optimised all free angles of the Cartan-packed p=3 ansatz jointly (exact n=12 simulation, harness gate conventions; delta1 -> 0 and beta2 = pi/8 stay because the optimiser keeps them there anyway) and then placed every one of the seven remaining continuous parameters on a low-T "island" of the eps=1e-3 gridsynth cost landscape in its *compiled* form (the transpiler emits exactly gamma_k, pi - 2 delta_k, 2 beta_1 + pi and pi -+ 2 beta_3 as rz angles; cost is invariant under a -> -a, a -> a + pi/2). gamma2 = 0.6941, 2 delta2 = 0.2629, 2 beta3 = 0.3846 sit on 22-T islands, gamma1 = 0.4565 and 2 beta1 = 1.1146 on 24-T islands, gamma3 and 2 delta3 on 28-T points, all within ~0.01 rad of the joint optimum (gamma1 0.034, AR cost 7e-4). This frees enough T budget to run gamma2 unsnapped AND a second, substantial YY pair-flip layer (delta3 = 0.063): 114 synthesised rotations at average 24.5 T give T = 2796 (ratio 0.955 < 1, checked on two n=12 graphs), same cx (2 per edge per layer, depth 24). Ideal AR on 3 test graphs: 0.9177 vs 0.9091 (parent) and 0.9145 (p00031). The principle - optimise in the continuous ansatz, then quantise every angle to the T-cost lattice of the compiled circuit rather than to Clifford+T multiples of pi/4 - is a Clifford+T-aware parameter schedule distinct from fixed-angle/transfer QAOA.
+
+<<<<<<< SEARCH
+PACKED3 = ([0.4439, math.pi / 4, 1.0854], [0.5429, math.pi / 8, 0.2153], [0.0, 0.0798, 0.0])
+=======
+# T-island version: all compiled rz angles (gamma_k, pi - 2 delta_k, 2 beta_k +- pi) on low-T
+# gridsynth islands (22/24/28 T) next to the joint optimum; gamma2 is free again and delta3 is on.
+# 18*(24 + 22 + 28) + 18*(22 + 28) + 12*(24 + 22) = 2796 T <= 2928.
+PACKED3 = ([0.4565, 0.6941, 0.9984], [0.5573, math.pi / 8, 0.1923], [0.0, 0.13145, 0.0633])
+>>>>>>> REPLACE

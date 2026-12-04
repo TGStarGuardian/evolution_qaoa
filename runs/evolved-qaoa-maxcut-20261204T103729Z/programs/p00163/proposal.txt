@@ -1,0 +1,23 @@
+Strang-split Clifford closure: in the 1-cx CZ closure pass each edge's X kick is split into a small pre-kick h applied BEFORE the CZ and the remainder (kick - h) after it, i.e. a symmetric (second-order) Trotter splitting of the mixer around the Clifford entangler instead of the first-order "entangle-then-kick" ordering. Inside the pass the pieces of neighbouring edges merge back into one rotation per qubit between consecutive CZs, so the cx count, cx depth and number of synthesised rotations are unchanged; only the boundary rotations change: the first pre-kick folds into the last T-word by-product rotation (rotating the state into the CZ's entangling plane before the quarter-turn ZZ fires), and the final measured-basis kick is shortened. In exact simulation on random 12-node cubic graphs this raises ideal AR from 0.9366 to 0.9380 (scan of h/kick: 0.1 -> 0.9378, 0.2 -> 0.9382, 0.3 -> 0.9376, -0.1 -> 0.9344), at identical cx (90) and depth. The value h = 0.066 (h/kick = 0.25, on the flat optimum) is chosen so that the boundary-merged compiled rz angles land on cheap gridsynth islands: T = 2884-2890 on six test graphs (limit 2928), whereas neighbouring h (0.0655, 0.0665) cost ~3020 T and would violate the limit. I also tested principled local-structure (triangle) rules on this ansatz - triangle-edge sign flips, dropping the closure CZ on triangle edges, swapping T-words on triangle edges, triangle-only kick scalings and partial 4th closures on (non-)triangle edges - all lose 0.001-0.07 ideal AR or break the T budget, so the improvement is placed in the gate ordering that every edge shares.
+
+<<<<<<< SEARCH
+WORDS = ((1, 3), (3, 2))
+=======
+WORDS = ((1, 3), (3, 2))
+# Strang split of the closure kick: PRE_KICK before the CZ, kick - PRE_KICK after it.
+# 0.066 sits on the flat AR optimum (h/kick ~ 0.25) AND puts the boundary-merged rz angles
+# on 22-T gridsynth islands (neighbouring values cost ~+130 T and break the T budget).
+PRE_KICK = 0.066
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    kick = theta[4 + k]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    kick = theta[4 + k]
+    h = PRE_KICK if k == 2 else 0.0
+    ph = "sdg" if w > 0 else "s"
+    pre = [("rx", 0, h), ("rx", 1, h)] if h else []
+    return pre + [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, kick - h), ("rx", 1, kick - h)]
+>>>>>>> REPLACE

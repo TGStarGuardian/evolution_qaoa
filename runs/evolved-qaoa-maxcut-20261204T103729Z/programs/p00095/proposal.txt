@@ -1,0 +1,9 @@
+Layer-0 phase separator is re-expressed as a Cartan-packed two-qubit gate exp(-i(a ZZ/2 + delta YY)) (still exactly 2 cx, same as rzz) and a YY "pair-flip" term delta0 = -0.04 is switched on only for edges inside triangles (odd-cycle frustration, the only local context that identifies where the plain ZZ phase is mis-tuned); on triangle-free edges ry(0) vanishes and the gate equals the parent's rzz, so cx depth and T-count stay within the limit while the frustrated edges gain an extra counterdiabatic-like degree of freedom already used in layer 1.
+
+<<<<<<< SEARCH
+        return [("rzz", 0, 1, (theta[3] + t * theta[8]) * w), ("rx", 0, d), ("rx", 1, d)]
+=======
+        return [("sdg", 1), ("cx", 0, 1), ("ry", 0, -0.08 * t), ("rz", 1, (theta[3] + t * theta[8]) * w),
+                ("cx", 0, 1), ("s", 1), ("rx", 0, d), ("rx", 1, d)]
+>>>>>>> REPLACE
+

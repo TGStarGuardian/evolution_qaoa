@@ -1,0 +1,60 @@
+Idea: graft the parent's local, label-free triangle-damping rule onto the cheapest strong structure in the population (p00070's "rich-layer" ansatz): layer 1 = RZZ followed by an interleaved per-edge X kick (conditional flips once commuted through later edges), layer 2 = ZZ and YY pair-flip rotations sharing ONE cx pair, layer 3 = a Clifford CZ.(Sdg x Sdg) phase separator (gamma = pi/2 exactly: 1 cx, 0 T) with interleaved X kicks. This uses 90 cx (depth ~20) instead of 108, so it decays more slowly under noise. Triangle edges sit on short odd loops where the phase picked up per layer overcounts the frustrated cut, so their non-Clifford ZZ angles in layers 1 and 2 are scaled by (1 - 0.15*min(t,2)), t = common neighbours (the Clifford layer is left exact to stay T-free). Damping only changes the value of rotations that are already synthesised, so cx depth/count are unchanged and T-count rises by at most a few rotations' worth. In quick exact simulations on 12 random n=12 cubic graphs the damped version improved ideal AR by +0.0004..0.0005 over undamped p00070 (0.9302->0.9307, 0.9176->0.9180), with no change in gate count, i.e. the gain carries over to every noise level. This is not a known QAOA variant: it combines a mixed Clifford/non-Clifford layer stack (CZ local-search layer, ZZ+YY in shared cx pairs, interleaved edge kicks) with a graph-local, label-free angle modulation by triangle count.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # triangle edges: shorter loops, damp the phase (local, label-free rule)
+    t = edge.get("triangles", 0)
+    if t:
+        gamma = gamma * (1.0 - 0.08 * min(t, 2))
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+TRI_DAMP = 0.15
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    # triangle edges: shorter odd loops, damp the non-Clifford ZZ phase (local, label-free rule)
+    t = min(edge.get("triangles", 0), 2)
+    damp = 1.0 - TRI_DAMP * t
+    if k == 0:
+        # RZZ + interleaved X kick on both endpoints (conditional flips after later colour classes)
+        d = theta[4]
+        return [("rzz", 0, 1, theta[3] * w * damp), ("rx", 0, d), ("rx", 1, d)]
+    if k == 1:
+        # ZZ and YY rotations sharing one cx pair:
+        # cx (rx_c(a) x rz_t(b)) cx = exp(-i a XX/2) exp(-i b ZZ/2); S frame maps XX -> YY.
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[6]),
+                ("rz", 1, theta[5] * w * damp), ("cx", 0, 1), ("s", 0), ("s", 1)]
+    # Clifford phase separator gamma = pi/2: CZ . (Sdg x Sdg), 1 cx and 0 T, plus X kicks
+    d = theta[7]
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+def mixer_node(layer, theta, node):
+    return [("rx", 0, theta[layer["index"]])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# Rich-layer p = 3 schedule: node mixer angles, then layer-1 ZZ / kick, layer-2 ZZ / YY, layer-3 kick.
+MIX = [1.07486, -1.95548, 0.26235]
+ZZ1, D1 = 0.5025, -0.26304
+ZZ2, A2 = -0.25382, math.pi / 4
+D3 = 0.0895
+
+
+def schedule(info, oracle):
+    return list(MIX) + [ZZ1, D1, ZZ2, A2, D3]
+>>>>>>> REPLACE

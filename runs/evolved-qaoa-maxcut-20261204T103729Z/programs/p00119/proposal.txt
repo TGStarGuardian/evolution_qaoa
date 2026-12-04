@@ -1,0 +1,7 @@
+Idea: probe the Cartan-packed YY pair-flip budget. Adding a layer-3 YY term (delta3 = 0.058) breaks the T limit at this gamma/beta choice, so instead I keep the T budget and slightly strengthen the single mid-circuit YY term (delta2 0.0798 -> 0.09), where the pair-flip correlations can still be absorbed by the final layer. Tests whether the YY optimum sits above the nudged value without extra T.
+
+<<<<<<< SEARCH
+PACKED3 = ([0.4439, math.pi / 4, 1.0854], [0.5429, math.pi / 8, 0.2153], [0.0, 0.0798, 0.0])
+=======
+PACKED3 = ([0.4439, math.pi / 4, 1.0854], [0.5429, math.pi / 8, 0.2153], [0.0, 0.09, 0.0])
+>>>>>>> REPLACE

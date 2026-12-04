@@ -1,0 +1,9 @@
+The closing Clifford layer currently skips frustrated (triangle) edges, leaving the triangle's phase structure unbalanced. Instead, give triangle edges the opposite-sign Clifford phase separator exp(-i(pi/4)ZZ) = CZ (S x S): the same single cx and no T cost, which on a frustrated odd cycle rotates the cost phase the other way so the closing layer does not over-reward aligned triangle pairs, a local-context rule that fits within the existing cx and T budgets.
+
+<<<<<<< SEARCH
+            # frustrated triangle edge: skip the closing Clifford phase, keep only the kicks
+            gates = []
+=======
+            # frustrated triangle edge: opposite-sign Clifford phase exp(-i (pi/4) ZZ) = CZ (S x S)
+            gates = [("cz", 0, 1), ("s", 0), ("s", 1)]
+>>>>>>> REPLACE

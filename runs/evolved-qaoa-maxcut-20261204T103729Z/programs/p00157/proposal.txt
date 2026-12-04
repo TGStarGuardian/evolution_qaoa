@@ -1,0 +1,7 @@
+Idea: the closing Clifford CZ layer leaves the final qubit rotation a_3 at exactly 0, which wastes a free variable; a small non-zero a_3 acts as a final partial mixer that rotates the measurement basis toward the cut-correlated direction. Its extra T cost (~1 rotation per qubit) is paid for by snapping the middle end-of-layer rotation a_2 onto the pi/4 island (1 T per qubit instead of ~30), so the circuit stays under the T limit while a_3 is optimised (~0.2).
+
+<<<<<<< SEARCH
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, 0.6283, 0.0])
+=======
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, math.pi / 4, 0.2])
+>>>>>>> REPLACE

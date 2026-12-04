@@ -1,0 +1,25 @@
+Reverse the layer roles (Clifford-first ansatz): the Clifford CZ phase layer (1 cx, 0 T, interleaved mixer) now acts first on |+>, the tuned YY layer stays in the middle and the generic RZZ layer moves last, with mixer angles reversed to match. Same cx depth, lower T-count, a different ordering of cheap versus expressive layers; angles are unretuned so it probes a new niche.
+
+<<<<<<< SEARCH
+    if k == 0:
+        d = theta[4]
+        return [("rzz", 0, 1, theta[3] * w), ("rx", 0, d), ("rx", 1, d)]
+=======
+    if k == 2:
+        d = theta[4]
+        return [("rzz", 0, 1, theta[3] * w), ("rx", 0, d), ("rx", 1, d)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    d = theta[7]
+    ph = "sdg" if w >= 0 else "s"
+=======
+    d = theta[7]
+    ph = "sdg" if w >= 0 else "s"
+    if k == 0:
+        return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    return [("rx", 0, theta[layer["index"]])]
+=======
+    return [("rx", 0, theta[2 - layer["index"]])]
+>>>>>>> REPLACE

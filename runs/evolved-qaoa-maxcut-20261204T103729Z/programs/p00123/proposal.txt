@@ -1,0 +1,28 @@
+Biggest avoidable noise source: besides the 90 cx, the parent compiles to ~198 sx gates (each with error p2/10, i.e. ~20 cx-equivalents, ~18% of all noise), and most of them come from the per-edge "kick" rotations rx(d): every generic X rotation costs 2 physical sx pulses, while rz is virtual and error-free. Idea ("virtual-Z frame riding"): run the whole first layer in the Hadamard-conjugated frame. H^n [RZZ, RX-kicks, RX-mixer] H^n = [RXX, RZ-kicks, RZ-mixer], and H^n|+> = |0>, so the initial Hadamards disappear, the 36 kicks and 12 mixer rotations of layer 1 become virtual rz gates (zero noise), RXX is emitted as cx - rx - cx (still exactly 2 cx, same rotation angle hence same T-count), and a single H per qubit at the end of the layer (1 sx, merged with the S-dagger of layer 2) returns to the computational frame. The unitary, and hence the ideal AR, cx count, cx depth and all non-Clifford angles (up to Clifford shifts) are unchanged; only physical single-qubit pulses are removed (about 36 fewer sx per circuit), so the gain is pure noise reduction at every p2. Unlike known QAOA variants this changes no variational structure at all: it is a hardware-frame co-design of where the non-commuting kicks live so that they cost nothing physically.
+
+<<<<<<< SEARCH
+def initial_node(theta, node):
+    return [("h", 0)]
+=======
+def initial_node(theta, node):
+    # layer 1 runs in the Hadamard frame: H^n |+>^n = |0>^n, so no initial gate at all
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+        return [("rzz", 0, 1, (theta[3] + t * theta[8]) * w), ("rx", 0, d), ("rx", 1, d)]
+=======
+        # Hadamard frame: RZZ -> RXX = cx.rx.cx (2 cx), rx kicks -> virtual (noise-free) rz kicks
+        return [("cx", 0, 1), ("rx", 0, (theta[3] + t * theta[8]) * w), ("cx", 0, 1),
+                ("rz", 0, d), ("rz", 1, d)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    return [("rx", 0, theta[layer["index"]] + t * theta[12 + layer["index"]])]
+=======
+    a = theta[layer["index"]] + t * theta[12 + layer["index"]]
+    if layer["index"] == 0:
+        # mixer of the Hadamard-frame layer is a virtual rz; the H returns to the Z frame
+        return [("rz", 0, a), ("h", 0)]
+    return [("rx", 0, a)]
+>>>>>>> REPLACE

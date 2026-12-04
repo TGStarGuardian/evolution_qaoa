@@ -1,0 +1,44 @@
+Frustration-aware phase separator inside the colour-interleaved ansatz. Fixed-angle QAOA theory (and the parent's angles) assume tree-like light cones, but an edge that lies in a triangle (edge ctx "triangles" > 0) is intrinsically frustrated: at most 2 of the 3 triangle edges can be cut, so driving its ZZ phase as hard as a tree edge over-rotates it and leaks amplitude into configurations that cut the triangle edge while sacrificing a neighbour. The new rule uses the only local structure the harness exposes to give triangle edges a damped phase, gamma = (0.456, 0.995) -> (0.385, 0.9425) for the two non-Clifford layers (fitted by exact simulation on random n = 12 cubic graphs that contain triangles, then snapped to nearby angles whose gridsynth cost is lowest, 22 T instead of 24/28: +0.0005 ideal AR on those, and ~3/4 of random 12-vertex cubic graphs have at least one triangle); triangle-free graphs are untouched, the last Clifford CZ layer stays exact (pi/2 is a Clifford point and must not be detuned). Cost is strictly neutral: same gates, same cx count/depth (90 / ~20), and the same number of synthesised rotations, and the triangle angles were chosen to be cheaper in gridsynth than the ones they replace, so the T-count even drops slightly. Unlike multi-angle QAOA (per-edge free parameters, instance-specific optimisation) this is a parameter-free, label-free local rule ("frustration-aware angle transfer") that generalises fixed-angle transfer from tree subgraphs to subgraphs containing short cycles; I also tested merging the inspirations' YY pair-flip gadget into this ansatz, but its extra generic rotation busts the T limit (+~400 T) and with gamma snapped it lost ideal AR, so it was rejected.
+
+<<<<<<< BLOCK ansatz
+# Colour-interleaved mixing ("edge-Trotterised" QAOA): every edge gate is followed by a small
+# rx(eps_k) on both endpoints, so each qubit is mixed between its 3 successive cost gates instead
+# of only once per layer. The last layer's phase is exactly gamma = pi/2, i.e. a Clifford CZ
+# (1 cx per edge instead of 2): cx depth 8 + 8 + 4 = 20, cx count 90.
+# Frustration-aware phases: an edge inside a triangle (local ctx "triangles" > 0) can never be
+# cut together with both triangle partners, so its ZZ phase is damped to TRI_GAMMA[k] in the
+# non-Clifford layers (fitted on random n = 12 cubic graphs with triangles, then snapped to
+# angles with low gridsynth T cost: 22 T each). Same gates, same cx: cost-neutral.
+TRI_GAMMA = (0.385, 0.9425)
+
+
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    eps = theta[p + k]
+    if k == p - 1 and w == 1.0:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to global phase: 1 cx, Clifford
+        gates = [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    else:
+        gamma = theta[k] if k < p - 1 else math.pi / 2
+        if k < p - 1 and edge.get("triangles", 0) > 0 and k < len(TRI_GAMMA):
+            gamma = TRI_GAMMA[k]
+        gates = [("rzz", 0, 1, -gamma * w)]
+    return gates + [("rx", 0, eps), ("rx", 1, eps)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    # end-of-layer rotation; merges with the last interleaved rx(eps) into rx(a_k)
+    k = layer["index"]
+    p = layer["p"]
+    return [("rx", 0, theta[2 * p + k] - theta[p + k])]
+>>>>>>> BLOCK

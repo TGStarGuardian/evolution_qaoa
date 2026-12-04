@@ -1,0 +1,75 @@
+Idea: "Clifford-capped kicked QAOA". Built on the kicked graph-state family (tunable RZZ + edge-interleaved RX kicks in layer 1, Cartan-packed ZZ+X-on-control in layer 2 with the control rotation pinned to pi/4 = 1 T), but the closing layer 3 is made *entirely Clifford*: a 1-cx CZ.(Sdg x Sdg) graph-state layer with NO per-edge kicks, followed by a single continuous RX mixer per qubit. In compiled Clifford+T cost, every distinct non-lattice rz site costs ~30 T regardless of its size, so the 36 small layer-3 kick rotations (3 per vertex, separated by CZs and hence unmergeable) were the most T-expensive yet least AR-relevant sites; removing them leaves only 12 continuous rotations in the last layer (the mixer that sets the measurement basis after the stabiliser layer). The remaining 8 continuous angles were jointly re-optimised on n=12 cubic graphs with the kicks removed (ideal AR loss ~0.003 vs the kicked version) and then coordinate-wise nudged (<=0.01 rad, AR cost <3e-4) onto low-gridsynth-T islands of the actual compiled rz angles, giving T ~2340 vs ~2800 for the parent family (-16%) at identical cx count (90) and cx depth. Unlike fixed-angle/LR/ma-QAOA, the T budget is spent by design only where the angle carries AR (first-layer ZZ, kicks, mixers), and the final entangler is a free stabiliser layer.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    p, k = layer["p"], layer["index"]
+    gamma = theta[k]
+    delta = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if abs(delta) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # Cartan-packed gate exp(-i(-gamma w/2 ZZ + delta YY)): still exactly 2 cx.
+    # (S x S) CX [RX_u(2 delta) RZ_v(-gamma w)] CX (Sdg x Sdg); S_u commutes through the controls.
+    return [("sdg", 1), ("cx", 0, 1), ("ry", 0, 2.0 * delta), ("rz", 1, -gamma * edge["w"]),
+            ("cx", 0, 1), ("s", 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+def cost_edge(layer, theta, edge):
+    # Clifford-capped kicked QAOA.  theta = [m1, m2, m3, zz1, d1, zz2, a2, -, zzT, -, zz2T, -,
+    #                                        m1T, -, m3T]   (T = shift on triangle edges/nodes)
+    k = layer["index"]
+    w = edge["w"]
+    t = 1.0 if edge["triangles"] > 0 else 0.0
+    if k == 0:
+        # tunable RZZ (2 cx) with edge-interleaved RX kicks on both endpoints
+        d = theta[4]
+        return [("rzz", 0, 1, (theta[3] + t * theta[8]) * w), ("rx", 0, d), ("rx", 1, d)]
+    if k == 1:
+        # Cartan-packed ZZ + (X on control) inside one cx pair; control angle pinned to pi/4 (1 T)
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[6]),
+                ("rz", 1, (theta[5] + t * theta[10]) * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    # closing layer: pure Clifford graph-state entangler exp(+i pi/4 w ZZ) = CZ.(Sdg x Sdg), 1 cx,
+    # no kicks -> zero T on every edge of the last layer
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    t = 1.0 if node["triangles"] > 0 else 0.0
+    return [("rx", 0, theta[layer["index"]] + t * theta[12 + layer["index"]])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    if info["p"] == 3:
+        g, b, d = PACKED3
+        return list(g) + list(b) + list(d)
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# Clifford-capped schedule: re-optimised without layer-3 kicks on n=12 cubic graphs, then each
+# continuous angle nudged (<=0.01 rad) onto a low-gridsynth-T island of its compiled rz angle.
+CAPPED = [1.16439, -1.9819, 0.26271,              # node mixers m1, m2, m3
+          0.56423, -0.29537,                       # layer-1 zz, kick
+          -0.26276, math.pi / 4,                   # layer-2 zz, control rotation (1 T)
+          0.0,                                     # (unused: no layer-3 kick)
+          -0.21223, 0.0, 0.0, 0.0,                 # triangle-edge shifts
+          -0.05688, 0.0, 0.20863]                  # triangle-node mixer shifts
+
+
+def schedule(info, oracle):
+    return list(CAPPED)
+>>>>>>> REPLACE

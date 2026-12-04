@@ -1,0 +1,32 @@
+Idea: "one-sided closing kicks". In the parent's Clifford CZ closing layer, every edge is followed by an X kick on BOTH endpoints, so each qubit receives three tiny (0.09 rad) non-lattice kicks separated by CZs; they cannot merge, so the closing layer alone produces ~36 synthesised rotations (~860 T, plus 72 noisy sx gates). Because the CZ.(Sdg x Sdg) sweep is a Clifford, the kick after an edge only needs to break the symmetry of that edge's quarter-turn: a single X kick on the control endpoint (local qubit 0) of each edge, with roughly the same angle, still interleaves the mixer between colour classes (each qubit is control of ~1.5 edges on average, so the Trotterised mixer is kept, just directed along an edge orientation instead of symmetric). This halves the non-Clifford rotations in the closing layer while keeping the 1-cx Clifford entangler; the closing node mixer and the kick angle are re-optimised together (M3 = 0.2475, D3 = 0.1026) and placed on low-T gridsynth islands of their compiled rz angles. In quick exact simulations on 12-node cubic graphs this cuts T-count by ~10% (2868 -> ~2580) at a ~0.003 ideal-AR cost and fewer sx gates, opening a cheaper niche of the best family; it differs from symmetric interleaved-mixer QAOA by using an oriented (edge-directed) kick pattern as a Clifford+T-aware resource trade.
+
+<<<<<<< SEARCH
+    # Final layer: CZ (gamma = pi/2): ONE cx, zero T, with interleaved neighbour-conditioned rx kick.
+    d = theta[9]
+    ph = "sdg" if w >= 0 else "s"
+    gates = [("cz", 0, 1), (ph, 0), (ph, 1)]
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+=======
+    # Final layer: CZ (gamma = pi/2): ONE cx, zero T, with an ORIENTED interleaved kick: only the
+    # control endpoint (local qubit 0) is kicked, halving the closing layer's synthesised rotations.
+    d = theta[9]
+    ph = "sdg" if w >= 0 else "s"
+    gates = [("cz", 0, 1), (ph, 0), (ph, 1)]
+    if d != 0.0:
+        gates += [("rx", 0, d)]
+    return gates
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+M = [1.07486, -1.95548, 0.26235]
+=======
+M = [1.07486, -1.95548, 0.2475]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+D3 = 0.0895
+=======
+D3 = 0.1026
+>>>>>>> REPLACE

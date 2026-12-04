@@ -1,0 +1,47 @@
+The biggest loss is cx count (noise) in the last layer: at p=3 the final cost layer can be pushed to gamma_3 = pi/2, where exp(+i(pi/4)ZZ) is a Clifford CZ (1 cx instead of 2, zero T), cutting about 12 cx and a depth layer set. I transplant this from the interleaved-mixing inspiration onto the parent's YY pair-flip middle layer (kept plain mixers), with angles re-optimised for this hybrid; the saved cx/T budget pays for the YY gadget with an unsnapped gamma_2.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if k == p - 1 and kappa == 0.0 and w == 1.0 and abs(gamma - math.pi / 2) < 1e-9:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to global phase: 1 cx, Clifford
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    if kappa == 0.0:
+        return [("rzz", 0, 1, -gamma * w)]
+    # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1),
+            ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> BLOCK
+
+<<<<<<< BLOCK schedule
+# p = 3: plain RZZ layer, YY-gadget middle layer, Clifford CZ last layer (gamma_3 = pi/2).
+HY3 = ([0.371, 0.867, math.pi / 2], [0.539, 0.3185, 0.189], [0.0, 0.194, 0.0])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = HY3
+        return list(g) + list(b) + list(k)
+    return [0.5] * p + [0.3] * p + [0.0] * p
+>>>>>>> BLOCK

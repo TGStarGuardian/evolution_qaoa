@@ -1,0 +1,89 @@
+Transplant the colour-interleaved rx kicks and 1-cx Clifford CZ closing layer (best family, p00052) onto the parent, keeping an optional shared-cx-pair YY slot (kappa, tested: every YY angle costs T and lowered AR, so it is set to 0) that makes the structure ready for oracle or later tuning; the drop of the parent YY terms and 0.12 rx tweak reduces cx depth to 20 and gives noise headroom.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        gates = [("rzz", 0, 1, -gamma * w)]
+        if k == 0:
+            gates.append(("rx", 0, 0.12))
+        return gates
+    # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+    # cx (rx_c(kappa) x rz_t(-gamma)) cx = exp(-i kappa XX/2) exp(+i gamma ZZ/2);
+    # conjugating with S on both qubits maps XX -> YY and leaves ZZ unchanged.
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1),
+            ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    shift = 1.5 * 0.12 if layer["index"] == 0 else 0.0
+    return [("rx", 0, 2.0 * beta - shift)]
+=======
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    eps = theta[p + k]
+    kappa = theta[3 * p + k] if len(theta) > 3 * p + k else 0.0
+    kick = [("rx", 0, eps), ("rx", 1, eps)]
+    if k == p - 1 and w == 1.0:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to global phase: 1 cx, Clifford
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)] + kick
+    gamma = theta[k] if k < p - 1 else math.pi / 2
+    if kappa == 0.0:
+        return [("rzz", 0, 1, -gamma * w)] + kick
+    # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2) inside the same 2 cx
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1),
+            ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)] + kick
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    # end-of-layer rotation; merges with the last interleaved rx(eps) into rx(a_k)
+    k = layer["index"]
+    p = layer["p"]
+    return [("rx", 0, theta[2 * p + k] - theta[p + k])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+YY3 = ([0.4566, math.pi / 4, 1.0686],
+       [1.0858 / 2.0, math.pi / 8, 0.4062 / 2.0],
+       [0.0, 0.1773, 0.0792])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k)
+=======
+# theta = [gamma_1, gamma_2, (unused), eps_1..3, a_1..3, kappa_1..3]
+CIY = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279],
+       [math.pi / 4, 0.6283, 0.0], [0.0, 0.0, 0.0])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, e, a, k = CIY
+        return list(g) + list(e) + list(a) + list(k)
+>>>>>>> REPLACE

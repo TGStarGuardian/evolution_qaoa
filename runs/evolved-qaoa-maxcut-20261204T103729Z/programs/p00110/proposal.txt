@@ -1,0 +1,64 @@
+Idea: transplant colour-interleaved mixing plus Clifford CZ last layer (gamma_3 = pi/2) onto the current program, keeping a kappa YY-gadget hook (all kappa = 0 now; tested kappa=pi/4, pi/8, pi/16 gave low AR or T-limit violations).
+
+<<<<<<< SEARCH
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+    # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+    # cx (rx_c(kappa) x rz_t(-gamma)) cx = exp(-i kappa XX/2) exp(+i gamma ZZ/2);
+    # conjugating with S on both qubits maps XX -> YY and leaves ZZ unchanged.
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1),
+            ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+=======
+    eps = theta[p + k]
+    kappa = theta[3 * p + k]
+    if k == p - 1 and w == 1.0:
+        # last layer gamma = pi/2: exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg): 1 cx, Clifford
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, eps), ("rx", 1, eps)]
+    gamma = theta[k] if k < p - 1 else math.pi / 2
+    if kappa == 0.0:
+        gates = [("rzz", 0, 1, -gamma * w)]
+    else:
+        # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+        gates = [("sdg", 0), ("sdg", 1),
+                 ("cx", 0, 1),
+                 ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+                 ("cx", 0, 1),
+                 ("s", 0), ("s", 1)]
+    return gates + [("rx", 0, eps), ("rx", 1, eps)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    # end-of-layer rotation; merges with the last interleaved rx(eps) into rx(a_k)
+    k = layer["index"]
+    p = layer["p"]
+    return [("rx", 0, theta[2 * p + k] - theta[p + k])]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+YY3 = ([0.4667, math.pi / 4, 1.074], [0.5557, math.pi / 8, 0.2083], [0.0, 0.175, 0.0])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p
+=======
+# theta = [gamma(3), eps(3), a(3), kappa(3)]; a_1 = pi/4, a_3 = 0 as in the interleaved parent.
+CIY = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, 0.6283, 0.0],
+       [0.0, 0.0, 0.0])
+
+
+def schedule(info, oracle):
+    g, e, a, k = CIY
+    return list(g) + list(e) + list(a) + list(k)
+>>>>>>> REPLACE

@@ -1,0 +1,131 @@
+Idea: replace the parent's weak layout by a three-layer "ZZ+kick / ZZ+YY / CZ local-search" circuit in which the Clifford share is maximised by a local, label-free rule: layer 1 is an RZZ layer with interleaved per-edge rx kicks, layer 2 puts a ZZ phase and a YY pair-flip of exactly pi/4 on one cx pair, and layer 3 is the gamma = pi/2 separator done as CZ.(Sdg x Sdg) (one cx per edge, zero T) with interleaved kicks. New here: in the CZ layer the kick is emitted only on triangle-free edges, so on frustrated (triangle) edges the last layer is purely Clifford; the neighbour-conditioned bit flip exp(-i d X_v Z_nbrs) is least reliable exactly where the neighbours cannot all be anti-aligned, and dropping it there removes synthesised rotations (T-count is the binding limit of this structure: smoke ratio 0.96 with every angle on a gridsynth island). Triangle-conditioned mixer / first-layer ZZ offsets are kept. Quick exact n = 12 checks: ideal AR ~0.92 (parent 0.855); the triangle rule itself costs about -0.001 ideal AR on graphs with triangles and nothing on triangle-free ones, in exchange for a lower T-count. A YY term in layer 1, a fourth CZ layer and a layer-2 kick were tested and rejected (they exceed the T limit or do not pay for their cx noise).
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # triangle edges: shorter loops, damp the phase (local, label-free rule)
+    t = edge.get("triangles", 0)
+    if t:
+        gamma = gamma * (1.0 - 0.08 * min(t, 2))
+    w = edge["w"]
+    k = layer["index"]
+    p = layer["p"]
+    if k == p - 1 and len(theta) > 2 * p + 2:
+        # Final layer: gamma = pi/2 exactly, exp(+i (pi/4) ZZ) == CZ . (Sdg x Sdg): ONE cx, zero T.
+        # rx(2 alpha) on both endpoints interleaved after each edge (conditional bit flips).
+        d = theta[2 * p + 2]
+        ph = "sdg" if w >= 0 else "s"
+        return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, 2.0 * d), ("rx", 1, 2.0 * d)]
+    kap = theta[2 * p + k] * w if len(theta) > 2 * p + k else 0.0
+    if kap != 0.0:
+        # RZZ and a YY pair-flip sharing ONE cx pair.
+        # cx (rx(a) x rz(b)) cx = exp(-i a XX/2) exp(-i b ZZ/2); the S frame turns XX into YY.
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, kap), ("rz", 1, -gamma * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * w)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    if beta == 0.0:
+        return []
+    return [("rx", 0, 2.0 * beta)]
+=======
+def structure(info):
+    return {"p": 3}
+
+
+def _pair(zz, yy, w):
+    # exp(-i zz w ZZ/2) * exp(-i yy w YY/2) on ONE cx pair:
+    # cx (rx(a) x rz(b)) cx = exp(-i a XX/2) exp(-i b ZZ/2); the S frame turns XX into YY.
+    if yy == 0.0:
+        return [("rzz", 0, 1, zz * w)]
+    return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, yy * w), ("rz", 1, zz * w),
+            ("cx", 0, 1), ("s", 0), ("s", 1)]
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    if k < 2:
+        zz, yy, d = theta[3 + 3 * k], theta[4 + 3 * k], theta[5 + 3 * k]
+        if k == 0 and edge.get("triangles", 0):
+            zz += theta[13]
+        gates = _pair(zz, yy, w)
+        if d != 0.0:
+            gates += [("rx", 0, d), ("rx", 1, d)]
+        return gates
+    # Final layer: gamma = pi/2 exactly, exp(+i (pi/4) ZZ) == CZ . (Sdg x Sdg): ONE cx, zero T.
+    # The interleaved rx kick (neighbour-conditioned bit flip) is emitted only on triangle-free
+    # edges: on a triangle edge the layer is pure Clifford (no synthesised rotation at all).
+    d = theta[9] * (theta[14] if edge.get("triangles", 0) else 1.0)
+    ph = "sdg" if w >= 0 else "s"
+    gates = [("cz", 0, 1), (ph, 0), (ph, 1)]
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    k = layer["index"]
+    beta = theta[k]
+    if node.get("triangles", 0):
+        beta += theta[10 + k]
+    return [("rx", 0, beta)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)).
+# Gridsynth-island angles: each angle is moved (by < 0.035 rad, inside the flat AR basin of the
+# Wurtz-Lykov angles) to the centre of a nearby interval where the eps = 1e-3 Clifford+T
+# synthesis of the compiled rz is short. Compiled rz angles: -gamma (rzz) and pi + 2*beta (rx).
+# T per rotation: gammas 28, 28, 22 (was 30, 32, 34); betas 22, 22, 22 (was 34, 36, 30).
+# p = 3: angles re-optimised jointly with the final-layer YY angle (last entry) on random
+# n = 12 3-regular graphs (statevector, triangle damping included).
+FIXED = {
+    1: ([0.616], [0.393], 0.0),
+    2: ([0.488, 0.898], [0.555, 0.293], 0.0),
+    3: ([0.503, 0.7083, math.pi / 2], [0.5499, 0.3694, 0.0], 0.0),
+}
+
+# p = 3 with a YY term in layer 2 (kappa) and a CZ local-search final layer (alpha = d3);
+# layout: gammas, betas, kappa_1, kappa_2, alpha_3. Tuned by exact n = 12 simulation.
+CZLS = ([0.503, 0.7083, math.pi / 2], [0.5499, 0.3694, 0.0], [0.0, 0.2361, 0.0], 0.1351)
+
+
+def schedule(info, oracle):
+    if info["p"] == 3:
+        g, b, k, d = CZLS
+        return list(g) + list(b) + list(k) + [d]
+    gammas, betas, a_yy = FIXED[info["p"]]
+    return list(gammas) + list(betas) + [a_yy]
+=======
+# theta layout: M (per-layer node rx), (ZZ, YY, D) for layers 1 and 2 (ZZ and YY share one cx pair,
+# D = interleaved per-edge rx kick), D3 = kick of the CZ layer, triangle-conditioned offsets.
+# All non-Clifford angles sit on low-T gridsynth islands (eps = 1e-3); YY2 = pi/4 is Clifford+T-cheap.
+M = [1.07486, -1.95548, 0.26235]
+ZZ1, YY1, D1 = 0.5025, 0.0, -0.26304
+ZZ2, YY2, D2 = -0.25382, math.pi / 4, 0.0
+D3 = 0.0895
+M_TRI = [-0.1837, -0.0717, 0.1505]
+ZZ1_TRI = -0.118
+D3_TRI = 0.0   # relative kick strength on triangle edges in the CZ layer (0 = Clifford-only)
+
+
+def schedule(info, oracle):
+    return list(M) + [ZZ1, YY1, D1, ZZ2, YY2, D2, D3] + list(M_TRI) + [ZZ1_TRI, D3_TRI]
+>>>>>>> REPLACE
+

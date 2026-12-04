@@ -1,0 +1,7 @@
+Simplification of the Cartan-packed schedule: the last-layer YY pair-flip term (delta3 = 0.057) is tiny and sits in the layer closest to measurement, where its expressivity gain is smaller than its cost; dropping it turns layer 3 back into a plain RZZ (2 cx, one rotation per edge instead of two), cutting about 18 synthesised rotations of T-count and a few single-qubit gates under noise, while delta2 (pair-flip in the middle layer, paid for by the pi/4, pi/8 snaps) is kept.
+
+<<<<<<< SEARCH
+PACKED3 = ([0.4562, math.pi / 4, 1.0491], [0.5428, math.pi / 8, 0.2033], [0.0, 0.1096, 0.0573])
+=======
+PACKED3 = ([0.4562, math.pi / 4, 1.0491], [0.5428, math.pi / 8, 0.2033], [0.0, 0.1096, 0.0])
+>>>>>>> REPLACE

@@ -1,0 +1,36 @@
+Idea: transplant the triangle-aware angle rescaling (edges/nodes in triangles see different effective local neighbourhoods, so their gamma/beta should be shrunk or stretched) from p00035, but apply it only to layers 0 and 2 and leave the middle layer untouched. The middle layer keeps gamma = pi/4 and beta = pi/8 on every edge and node, so its rotations stay Clifford+T-cheap and the T-count stays under the p=3 limit, which is what sank p00061. Triangle-free edges are unchanged, so the only cost is a few extra generic rotations on the rare triangle edges and nodes of the outer layers, while the AR gain should come from the outer layers where the angles carry most of the signal.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+TRI_EDGE_SLOPE = (-0.17, 0.0, -0.10)
+TRI_NODE_SLOPE = (-0.09, 0.0, 0.12)
+
+
+def _slope(table, layer):
+    k, p = layer["index"], layer["p"]
+    if p == len(table):
+        return table[k]
+    return 0.0
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    t = edge.get("triangles", 0) or 0
+    gamma = gamma * max(0.0, 1.0 + _slope(TRI_EDGE_SLOPE, layer) * t)
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    beta = theta[layer["p"] + layer["index"]]
+    t = node.get("triangles", 0) or 0
+    beta = beta * max(0.0, 1.0 + _slope(TRI_NODE_SLOPE, layer) * t)
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE
