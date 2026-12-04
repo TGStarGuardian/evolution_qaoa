@@ -1,0 +1,46 @@
+Context-dependent word orientation. The parent's closure TRIMODE and its flipped T-word orientation cost about 0.2 AR. This block reverts both to the p00250 structure (T-word passes 0 and 1, then a 1-cx Clifford CZ closure). It adds one new local rule at zero cost. Each T-word phase separator CX-rz-rx-rz-CX is asymmetric: its pre and post rx rotations sit on the target qubit, and the kick sits on the control qubit. So the two endpoints receive different mixing, and the program chooses which endpoint is the target. Before now, the colour-class order alone made this choice, which was arbitrary. Here the edge's local frustration context decides it: on edges that lie in a triangle, the target and control are swapped in both T-word passes. A triangle's endpoints share a neighbour, and swapping keeps the strong target-side rx rotations from piling onto the same shared qubit along a frustrated triangle. Instead, the mixing in frustrated plaquettes alternates between the endpoints. This is a discrete, Clifford+T-neutral use of local structure: it adds no cx gates, no T gates and no angles. It differs from the exhausted triangle damping and rescaling of gamma or beta, because no angle changes; only the operator ordering inside an edge changes. Quick ideal simulations on 10 random n = 12 graphs give a consistent small gain over p00250 (+0.00005 to +0.00015 AR), at the same cx count, depth and T-count.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+Q = math.pi / 4
+# p00250 T-word passes 0,1 + 1-cx Clifford CZ closure pass 2 (angles hardcoded, theta unused).
+# New: frustration-oriented words -- on triangle edges the word's target/control roles are swapped
+# (zero cx/T cost; only which endpoint carries the pre/post rx vs the kick changes).
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2)
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+
+
+def cost_edge(layer, theta, edge):
+    th = ANG
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = th[6] if k == 2 else th[3 * k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    s = 1.0 if w > 0 else -1.0
+    if k < 2:
+        kick, post, pre = th[3 * k], th[3 * k + 1], th[3 * k + 2]
+        a, b = WORDS[k]
+        t, c = (1, 0) if k == 0 else (0, 1)
+        if (edge.get("triangles", 0) or 0) >= 1:
+            t, c = c, t
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+    kick = th[6]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    return []
+>>>>>>> BLOCK

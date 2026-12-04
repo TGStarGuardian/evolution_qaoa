@@ -1,0 +1,30 @@
+Idea: "double-Clifford tail" (p = 4 inside the p = 3 depth budget). The parent closes with one 1-cx Clifford CZ phase layer (gamma = pi/2) and leaves 4 cx layers of depth unused. I spend exactly that slack on a SECOND consecutive Clifford CZ phase layer, so the circuit is RZZ(g1) - RZZ(g2) - CZ - CZ with cx depth 8 + 8 + 4 + 4 = 24: two non-Clifford phase layers followed by two graph-state-like Clifford entangling layers separated only by the colour-interleaved rx kicks of layer 3, and a single small closing rx (a_4 = 0.1775, a 22-T gridsynth island) after the last CZ pass. Unlike standard p = 4 QAOA (which would need 32 cx layers and ~33% more T) the two extra "layers" cost 1 cx per edge and zero T; the only new non-Clifford angles are the 12 closing rotations, paid for by snapping a_2 to pi/4 (1 T). Ideal exact simulation with free tail angles reaches AR ~0.947 on n = 12 for this layout (vs 0.907 for the parent on the same graphs), i.e. the layout has a much higher ceiling; this submission is the T-budget-feasible point of it (tail angles on the Clifford+T grid), which keeps the remaining angles on the parent's low-T islands. It differs from known variants (LR-QAOA, ma-QAOA, QAOA+) in that the added depth is purely Clifford entanglers with the non-Clifford resource confined to single-qubit kicks.
+
+<<<<<<< SEARCH
+    return {"p": 3}
+=======
+    return {"p": 4}
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    if k == p - 1 and w == 1.0:
+=======
+    if k >= 2 and w == 1.0:
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+        gamma = theta[k] if k < p - 1 else math.pi / 2
+=======
+        gamma = theta[k] if k < 2 else math.pi / 2
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, 0.6283, 0.0],
+       [0.0, 0.0, 0.0])
+=======
+# p = 4 "double-Clifford tail": layers 3 and 4 are 1-cx CZ phase layers (gamma = pi/2).
+# layer 4 has no interleaved kicks (eps_4 = 0), only a closing rx(a_4) on a 22-T island;
+# a_2 is snapped to pi/4 (1 T) to pay for it.
+CI3 = ([0.4559, 0.995, 0.0, 0.0], [0.3517, 0.385, 0.3279, 0.0],
+       [math.pi / 4, math.pi / 4, 0.0, 0.1775], [0.0, 0.0, 0.0, 0.0])
+>>>>>>> REPLACE

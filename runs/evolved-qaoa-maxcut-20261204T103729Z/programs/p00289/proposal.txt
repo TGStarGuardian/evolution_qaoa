@@ -1,0 +1,11 @@
+Triangle edges are frustrated: in a triangle the three ZZ terms cannot all be anti-aligned, so a full quarter-turn closure exp(+i pi/4 ZZ) on all three edges over-rotates. New local-context rule: on edges inside a triangle the Clifford closure uses the conjugate local phases (s instead of sdg on the endpoints, same single cx CZ), i.e. exp(+i pi/4 ZZ) composed with a Z-quarter-turn on each endpoint that flips the sign of the Clifford phase relative to the non-triangle edges. This keeps cx and T cost identical (Clifford only) but changes the relative Clifford phase pattern around frustrated cycles.
+
+<<<<<<< SEARCH
+    kick = theta[4 + k]
+    if w > 0:
+=======
+    kick = theta[4 + k]
+    if edge.get("triangles", 0) > 0:
+        w = -w
+    if w > 0:
+>>>>>>> REPLACE

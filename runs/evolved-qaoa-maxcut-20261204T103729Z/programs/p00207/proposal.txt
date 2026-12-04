@@ -1,0 +1,60 @@
+Idea: "T-anchored kicked ladder" - a different family from the Cartan-packed parent. Every edge gate is followed immediately by an RX kick on both endpoints (the mixer is interleaved edge-colour by edge-colour instead of applied after the whole cost layer), and the three separators form a ladder of increasing, increasingly cheap interaction strength: layer 1 a free RZZ (2 cx, arbitrary angle), layer 2 an RZZ pinned at exactly pi/4 (2 cx, one T gate per edge instead of a ~25-30 T synthesised rotation), layer 3 the Clifford separator exp(i pi/4 ZZ) = CZ.(Sdg x Sdg) (1 cx, zero T). The fixed Clifford+T interactions are made effectively tunable by the free kicks between colour classes (a kick after an edge changes what the next, non-commuting edge of the same vertex sees), so only the kicks and one RZZ angle carry synthesis cost; the last node mixer is set to -d3 so it cancels the final kick on every vertex. I also explored a p=4 version (RZZ, RZZ, CZ, CZ, all kicked; ideal AR 0.945 on n=12 in my own statevector tests, vs 0.914 for the kicked graph-state program) but it needs ~180 synthesised rotations and breaks the T-count limit, so this submission is the T-feasible 3-layer member of that family (ideal AR ~0.89 with free angles but only ~0.876 after snapping in my quick n=12 test, i.e. expected below the parent; angles snapped coarsely to known low-T islands, not re-optimised). It uses 90 cx (cx depth 20) instead of 108.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    p, k = layer["p"], layer["index"]
+    gamma = theta[k]
+    delta = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if abs(delta) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # Cartan-packed gate exp(-i(-gamma w/2 ZZ + delta YY)): still exactly 2 cx.
+    # (S x S) CX [RX_u(2 delta) RZ_v(-gamma w)] CX (Sdg x Sdg); S_u commutes through the controls.
+    return [("sdg", 1), ("cx", 0, 1), ("ry", 0, 2.0 * delta), ("rz", 1, -gamma * edge["w"]),
+            ("cx", 0, 1), ("s", 1)]
+=======
+def cost_edge(layer, theta, edge):
+    # T-anchored kicked ladder. theta = [zz1, d1, d2, d3, m2].
+    # Layer 1: free RZZ; layer 2: RZZ pinned at pi/4 (1 T per edge); layer 3: Clifford CZ.(Sdg x Sdg).
+    # Each edge gate is followed by an RX kick on both endpoints (mixer interleaved per colour class).
+    k = layer["index"]
+    w = edge["w"]
+    d = theta[1 + min(k, 2)]
+    kick = [("rx", 0, d), ("rx", 1, d)]
+    if k == 0:
+        return [("rzz", 0, 1, theta[0] * w)] + kick
+    if k == 1:
+        return [("rzz", 0, 1, -math.pi / 4 * w)] + kick
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1)] + kick
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+def mixer_node(layer, theta, node):
+    k = layer["index"]
+    if k == 1:
+        return [("rx", 0, theta[4])] if abs(theta[4]) > 1e-12 else []
+    if k >= 2:
+        return [("rx", 0, -theta[3])]   # cancels the last kick of the closing layer
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    if info["p"] == 3:
+        g, b, d = PACKED3
+        return list(g) + list(b) + list(d)
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# [zz1, d1, d2, d3, m2]: near the n = 12 optimum, snapped to low-T gridsynth islands.
+LADDER = [-0.25382, 0.5025, 0.5025, 0.5025, 0.0]
+
+
+def schedule(info, oracle):
+    return list(LADDER)
+>>>>>>> REPLACE

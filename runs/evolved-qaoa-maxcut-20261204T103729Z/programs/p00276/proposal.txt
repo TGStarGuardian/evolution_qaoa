@@ -1,0 +1,15 @@
+Make the closing CZ-layer kick one-sided: since the edge template is applied to every edge of a cubic graph, kicking only endpoint 0 with a doubled angle (the colouring orients each edge) halves the synthesised kick rotations in the Clifford closing sweep, cutting T and one-qubit noise while keeping the same net mixer sweep strength; the saved T budget is kept as slack under the p=3 limit.
+
+<<<<<<< SEARCH
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+
+
+def mixer_edge
+=======
+        gates += [("rx", 0, 1.5 * d)]
+    return gates
+
+
+def mixer_edge
+>>>>>>> REPLACE

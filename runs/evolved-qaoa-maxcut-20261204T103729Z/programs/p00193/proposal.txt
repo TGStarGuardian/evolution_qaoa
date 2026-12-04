@@ -1,0 +1,106 @@
+Idea: a 'Clifford-echo' ansatz that gets its depth from 1-cx entanglers. Only the FIRST pass is a fractional phase separator (a Clifford+T 'T-word' CX.[RZ(pi/4) RX(3pi/4) RZ(pi/4)].CX with effective ZZ angle 0.548, 2 cx per edge); the remaining two passes are both exactly Clifford quarter-turn separators exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg) costing ONE cx per edge, with small X kicks interleaved after every edge gate (mixer Trotterised across edge-colour classes, no separate mixer layer). Two quarter-turn ZZ sweeps alone compose to a Pauli and would do nothing; all their action comes from the kicks they bracket, so the pair acts as a two-step echo that replaces two fractional phase separators at half their cx cost. Total 4 cx per edge instead of 6 (72 vs 108 cx at n=12, cx depth ~0.68 of p=3 QAOA), no oracle calls, kick angles on 22-T gridsynth islands (T ratio ~0.90). Unlike standard/fixed-angle QAOA, ma-QAOA or the population's 2-word + single-closure family, two of the three entangling passes are Clifford and the variational freedom lives only in single-qubit kicks; quick ideal-simulation tests at n=12 give AR ~0.855 with a third fewer cx, i.e. more AR per cx layer and less noise decay, targeting the low-depth niche (it is expected to trail the full-depth best on raw noisy AR).
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+def structure(info):
+    return {"p": 3}
+
+
+Q = math.pi / 4
+# Pass 0: Clifford+T "T-word" phase separator (2 cx per edge, every gate of the word on the
+# pi/4 lattice): CX.[RZ(Q) RX(3Q) RZ(Q)]_t.CX = RX_t(x).exp(-i g ZZ/2).RX_t(x), g = 0.548.
+# Passes 1 and 2: Clifford closures exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg), ONE cx per edge, with a
+# small X kick on both endpoints after every edge gate (mixer interleaved between the edge
+# colour classes).  Two quarter-turn ZZ sweeps alone compose to a Pauli; all of their action
+# comes from the kicks they bracket, so the pair is a two-step Trotterised "Clifford echo"
+# that replaces two fractional phase separators at half their cx cost: 4 cx per edge in total
+# (cx depth ~16) instead of 6 (depth ~24).
+WORD = (1, 3)
+G0 = 0.5480284
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    if k == 0:
+        kick, post, pre = theta[0], theta[1], theta[2]
+        if abs(abs(w) - 1.0) > 1e-9:
+            return [("rzz", 0, 1, -G0 * w), ("rx", 0, kick), ("rx", 1, kick)]
+        a, b = WORD
+        s = 1.0 if w > 0 else -1.0
+        return [("rx", 1, pre), ("cx", 0, 1),
+                ("rz", 1, s * a * Q), ("rx", 1, b * Q), ("rz", 1, s * a * Q),
+                ("cx", 0, 1), ("rx", 1, post), ("rx", 0, kick)]
+    kick = theta[2 + k]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.435, math.pi / 4, 0.913], [0.554, math.pi / 8, 0.223]),
+}
+
+
+PROBE_DELTA = 0.15   # mirrored relative change of all mixer angles in the two probe calls
+SERVO_GAIN = 4.0     # t* = SERVO_GAIN * (y(+delta) - y(-delta)), from the mean curvature
+SERVO_CLIP = 0.25
+
+
+def _scaled(gammas, betas, t):
+    return list(gammas) + [b * (1.0 + t) for b in betas]
+
+
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    base = list(gammas) + list(betas)
+    if info.get("oracle_budget", 0) < 2 or info.get("weighted"):
+        return base
+    try:
+        y_plus = float(oracle(tuple(_scaled(gammas, betas, PROBE_DELTA))))
+        y_minus = float(oracle(tuple(_scaled(gammas, betas, -PROBE_DELTA))))
+    except Exception:
+        return base
+    diff = y_plus - y_minus
+    if not math.isfinite(diff):
+        return base
+    t = min(SERVO_CLIP, max(-SERVO_CLIP, SERVO_GAIN * diff))
+    return _scaled(gammas, betas, t)
+=======
+# (kick1, post1 = kick1 + c, pre1 = c, kick2, kick3) with c = 1.8557 cancelling the word's
+# RX by-product; fixed, instance-independent, no oracle calls.
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 0.2630)
+
+
+def schedule(info, oracle):
+    return list(ANGLES)
+>>>>>>> REPLACE
+

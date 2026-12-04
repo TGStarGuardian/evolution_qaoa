@@ -1,0 +1,12 @@
+The parent's cost_edge overwrites theta with its own constant ANG, so the schedule block is inert for this program. The only schedule-side change available is to publish the angles in the lattice-paired form (pass-2 pre = 3*pi/4 - post, from the inspiration programs), with zero oracle calls. This makes pass 2's adjacent post/pre rx rotations merge into a Clifford+T-friendly segment if the ansatz later reads theta. Under the current ansatz it will not change the score.
+
+<<<<<<< BLOCK schedule
+# (kick1, post1, pre1, kick2, post2, pre2, kick3); no oracle calls.
+# Lattice-paired parametrisation: pre2 = 3*pi/4 - post2 so the merged rx(post2 + pre2) is a pi/4 multiple.
+_POST2 = 1.3740
+ANGLES = (0.3850, _POST2, 0.9230, 0.5025, 2.3825, 3 * math.pi / 4 - _POST2, 0.2630)
+
+
+def schedule(info, oracle):
+    return list(ANGLES)
+>>>>>>> BLOCK

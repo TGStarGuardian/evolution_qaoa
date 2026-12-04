@@ -1,0 +1,13 @@
+Start from the Clifford Y-eigenstate |+i>^n (H then S, zero T, zero cx) rather than |+>: the layer-0 ZZ phase then acts in the equatorial frame orthogonal to the kicks, so the existing rx kicks/mixers act as a rotated (Y-type) mixer family, a free-frame change of the whole ansatz.
+
+<<<<<<< SEARCH
+    return [("h", 0)]
+
+
+def initial_edge
+=======
+    return [("h", 0), ("s", 0)]
+
+
+def initial_edge
+>>>>>>> REPLACE

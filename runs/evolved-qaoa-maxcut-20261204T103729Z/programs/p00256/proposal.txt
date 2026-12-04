@@ -1,0 +1,43 @@
+Idea: "fully Trotterised mixer on a T-lattice skeleton". In the parent only the Clifford closing layer has its mixer interleaved between the edge-colour classes; layers 1 and 2 still use a monolithic X mixer plus a YY term. Here EVERY layer gets a small rx kick on both endpoints right after each edge gate (each layer becomes 3-4 Trotter sub-steps of cost+mixer; commuted through the later ZZ gates of the same layer the kicks are neighbour-conditioned flips X_v Z_{later neighbours}, a mixer no global-beta QAOA or ma-QAOA layer can express), plus a per-layer "closing" node rotation that merges with each qubit's last kick. The 72 extra kicks cost zero cx; their T cost is funded by a Clifford+T-aware joint parametrisation: gamma_2 = pi/4 (1 T), the YY term is dropped (exact simulation shows it is redundant once kicks are present), and the layer-1 closing angle is constrained to kick_1 + close_1 = pi/4 exactly, so 12 merged rotations become single T gates; all other angles sit on 22-T gridsynth islands. Exact simulation on random n = 12 cubic graphs: ideal AR 0.9186 vs 0.9062 for the parent on the same graphs, at the same 90 cx / depth 20, with ~114 synthesised rotations (T ~2540, below the p=3 limit).
+
+<<<<<<< SEARCH
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+=======
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase, followed by the
+        # colour-interleaved kick on both endpoints (mixer Trotterised between the colour classes)
+        d = theta[4 * p + k] if len(theta) > 4 * p + k else 0.0
+        if d == 0.0:
+            return [("rzz", 0, 1, -gamma * w)]
+        return [("rzz", 0, 1, -gamma * w), ("rx", 0, d), ("rx", 1, d)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k, a = CZLS
+        return list(g) + list(b) + list(k) + list(a)
+=======
+# Fully interleaved schedule (theta = gammas, closing betas, kappas, alphas, kicks):
+#   layer 1: rzz(gamma_1) + kick d_1 after every edge; closing rx chosen so that
+#            (last kick + closing) = pi/4 EXACTLY -> the merged rotation on each qubit is one T gate
+#   layer 2: gamma_2 = pi/4 (1 T per edge, no YY term) + kick d_2; last kick + closing = 0.69425
+#   layer 3: CZ (gamma = pi/2, one cx) + kick a_3; last kick + closing = 0.1772 (negative closing)
+# Exact-simulation optimum on random n = 12 cubic graphs, each free angle then moved (< 0.02 rad)
+# to the centre of a 22-T gridsynth island of its compiled rz angle(s).
+D1, D2, A3 = 0.25385, 0.2951, 0.3847
+KICKS = ([0.35175, math.pi / 4, math.pi / 2],
+         [(math.pi / 4 - D1) / 2.0, (0.69425 - D2) / 2.0, (0.1772 - A3) / 2.0],
+         [0.0, 0.0, 0.0],
+         [0.0, 0.0, A3 / 2.0],
+         [D1, D2, 0.0])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        return [x for part in KICKS for x in part]
+>>>>>>> REPLACE

@@ -1,0 +1,62 @@
+Idea: "Clifford-interleaved QAOA" (pattern F-C-F-C). Instead of three fractional QAOA layers (6 cx per edge, depth 24), use four layers that alternate a fractional phase separator (2 cx per edge) with a Clifford CZ phase separator at gamma = pi/2 (exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg): 1 cx per edge, zero T), each followed by its own X mixer. Same cx count and depth as p = 3 QAOA (2+1+2+1 = 6 cx per edge), but one extra mixer step: the Clifford layers act as cheap "entangling scramblers" that re-route correlations between two fractional layers, so the ansatz has 4 Trotter-like steps for the price of 3. In exact simulation on random cubic graphs a scan of all depth-24 F/C patterns (FFC, FFCC, CFFC, FCCF, CFCF, FCCCC, CCFCC, FCFC) singled out FCFC as best, and its optimum has gamma_1 = 0.795 ~ pi/4, so the first fractional layer is snapped to gamma_1 = pi/4 exactly (1 T per edge rotation, ideal AR even slightly higher after re-optimising the rest). Only 18 + 48 = 66 non-Clifford rotations remain (vs 96 for p = 3), so T-count drops to ~0.7x while AR matches/exceeds fixed-angle p = 3 (n=10: 0.918 vs 0.907 ideal). Unlike CZLS/sweep programs (Clifford layer only at the end, or interleaved kicks), this is a strictly alternating fractional/Clifford Trotterisation with a T-gate-only first layer and no per-edge kicks; it is also a new low-T niche. Weighted (non-unit) edges fall back to rzz at gamma = pi/2.
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # triangle edges: shorter loops, damp the phase (local, label-free rule)
+    t = edge.get("triangles", 0)
+    if t:
+        gamma = gamma * (1.0 - 0.08 * min(t, 2))
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+def structure(info):
+    # F-C-F-C: fractional / Clifford / fractional / Clifford phase separators (6 cx per edge total)
+    return {"p": 4}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    if k % 2 == 1:
+        # Clifford layer, gamma = pi/2: exp(+i pi/4 ZZ) == CZ . (Sdg x Sdg): ONE cx, zero T
+        if abs(abs(w) - 1.0) < 1e-9:
+            ph = "sdg" if w > 0 else "s"
+            return [("cz", 0, 1), (ph, 0), (ph, 1)]
+        return [("rzz", 0, 1, -(math.pi / 2) * w)]
+    # fractional layer: layer 0 at gamma = pi/4 (1 T), layer 2 free
+    gamma = math.pi / 4 if k == 0 else theta[0]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * w)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+def mixer_node(layer, theta, node):
+    beta = theta[1 + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# F-C-F-C angles (exact-simulation optimum on random cubic graphs, gamma_1 = pi/4 fixed):
+# theta = [gamma_3, beta_1, beta_2, beta_3, beta_4]
+FCFC = [0.27704, -1.46246, -0.5352, 0.88713, -0.18263]
+
+
+def schedule(info, oracle):
+    if info["p"] == 4:
+        return list(FCFC)
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+>>>>>>> REPLACE

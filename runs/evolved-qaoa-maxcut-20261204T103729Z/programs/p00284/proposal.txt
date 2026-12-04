@@ -1,0 +1,32 @@
+The biggest loss is the closing 1-cx CZ layer (gamma = pi/2): it is a poor phase separator for the last pass (ideal AR 0.868, versus about 0.91 for a continuous gamma_3 with a YY term), and no re-tuning of beta_3 rescues it. I remove the Clifford CZ shortcut, restore a continuous-gamma_3 RZZ+YY last layer on a low-T island, and add a rx pre-kick after the first phase separator, with an exactly compensating shift in the first mixer rx (an extra mixer Trotter step costing no cx), so that the first layer can generate a small non-commuting correction.
+
+<<<<<<< SEARCH
+    if k == p - 1 and kappa == 0.0 and w == 1.0 and abs(gamma - math.pi / 2) < 1e-9:
+        # last layer at gamma = pi/2: exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg), 1 cx and Clifford
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+=======
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        gates = [("rzz", 0, 1, -gamma * w)]
+        if k == 0:
+            gates.append(("rx", 0, 0.12))
+        return gates
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    return [("rx", 0, 2.0 * beta)]
+=======
+    shift = 1.5 * 0.12 if layer["index"] == 0 else 0.0
+    return [("rx", 0, 2.0 * beta - shift)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+YY3 = ([0.4667, math.pi / 4, math.pi / 2], [0.5557, math.pi / 8, 0.1], [0.0, 0.175, 0.0])
+=======
+YY3 = ([0.4566, math.pi / 4, 1.0686],
+       [1.0858 / 2.0, math.pi / 8, 0.4062 / 2.0],
+       [0.0, 0.1773, 0.0792])
+>>>>>>> REPLACE

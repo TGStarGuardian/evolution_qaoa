@@ -1,0 +1,69 @@
+Transplant the colour-interleaved-kick family into the parent: drop triangle damping and the final-layer YY, use RZZ layer 1 with interleaved rx kicks between edge-colour passes, a ZZ+YY(pi/4, one cx pair, 1 T) layer 2, and a 1-cx Clifford CZ closing layer with a kick, with per-layer node rx angles (about 60 cx at n=8, 20 depth layers, 12 percent fewer cx than the parent's 6 per edge, T well below the limit). The closing CZ layer replaces a full RZZ layer, which is the main noise and T saving, and the kicks commute into neighbour-conditioned flips that make up for the lost rotation.
+
+<<<<<<< SEARCH
+    gamma = theta[layer["index"]]
+    # triangle edges: shorter loops, damp the phase (local, label-free rule)
+    t = edge.get("triangles", 0)
+    if t:
+        gamma = gamma * (1.0 - 0.08 * min(t, 2))
+    w = edge["w"]
+    k = layer["index"]
+    if k == layer["p"] - 1 and len(theta) > 2 * layer["p"]:
+        # Final layer: ZZ phase and a YY rotation sharing ONE cx pair.
+        # cx (rx(a) x rz(b)) cx = exp(-i a XX/2) exp(-i b ZZ/2); the S frame turns XX into YY.
+        a = theta[2 * layer["p"]] * w
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, a), ("rz", 1, -gamma * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * w)]
+=======
+    k = layer["index"]
+    w = edge["w"]
+    if k < 2:
+        zz, yy, d = theta[3 + 3 * k], theta[4 + 3 * k], theta[5 + 3 * k]
+        if yy == 0.0:
+            gates = [("rzz", 0, 1, zz * w)]
+        else:
+            # ZZ + YY on ONE cx pair (S frame turns XX into YY)
+            gates = [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, yy * w), ("rz", 1, zz * w),
+                     ("cx", 0, 1), ("s", 0), ("s", 1)]
+        if d != 0.0:
+            gates += [("rx", 0, d), ("rx", 1, d)]
+        return gates
+    # Final layer: Clifford phase exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg), ONE cx, zero T, plus a kick.
+    d = theta[9]
+    ph = "sdg" if w >= 0 else "s"
+    gates = [("cz", 0, 1), (ph, 0), (ph, 1)]
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    return [("rx", 0, theta[layer["index"]])]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+FIXED = {
+    1: ([0.616], [0.393], 0.0),
+    2: ([0.488, 0.898], [0.555, 0.293], 0.0),
+    3: ([0.4062, 0.8118, 0.93355], [0.5931, 0.4383, 0.22805], 0.07935),
+}
+
+
+def schedule(info, oracle):
+    gammas, betas, a_yy = FIXED[info["p"]]
+    return list(gammas) + list(betas) + [a_yy]
+=======
+# theta: M (per-layer node rx), (ZZ, YY, D) for layers 1 and 2, D3 = kick of the CZ layer.
+# New vs p00134: the layer-1 pair also carries a YY term (ZZ+YY on one cx pair).
+M = [1.07486, -1.95548, 0.26235]
+ZZ1, YY1, D1 = 0.5025, 0.0, -0.26304
+ZZ2, YY2, D2 = -0.25382, math.pi / 4, 0.0
+D3 = 0.0895
+
+
+def schedule(info, oracle):
+    return list(M) + [ZZ1, YY1, D1, ZZ2, YY2, D2, D3]
+>>>>>>> REPLACE

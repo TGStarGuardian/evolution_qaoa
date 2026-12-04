@@ -1,0 +1,7 @@
+Mid-circuit phase tilt on the lattice: an extra RZ(pi/4) (1 T) on the control qubit of every layer-0 T-word gate, commuting through the CX control so it merges into the control kick; it adds a Y-component to the first ZZ+kick Trotter step at no cx cost. Small non-lattice phases helped AR in tests but broke the T budget, so this is the T-free lattice version.
+
+<<<<<<< SEARCH
+        return [("rx", t, pre), ("cx", c, t),
+=======
+        return [("rx", t, pre), ("rz", c, math.pi / 4 if k == 0 else 0.0), ("cx", c, t),
+>>>>>>> REPLACE

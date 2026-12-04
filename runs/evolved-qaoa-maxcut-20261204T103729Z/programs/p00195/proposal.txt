@@ -1,0 +1,33 @@
+Replace the third rzz layer by a Clifford CZ sweep (1 cx, 0 T per edge) with X kicks interleaved between edge-colour passes, keeping two rzz layers with triangle damping and slightly enlarged gammas; cuts 18 cx and the third-layer T cost.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    if k < layer["p"] - 1:
+        gamma = theta[k] * 1.1
+        t = edge.get("triangles", 0)
+        if t:
+            gamma = gamma * (1.0 - 0.08 * min(t, 2))
+        return [("rzz", 0, 1, -gamma * w)]
+    # Final layer: gamma = pi/2 -> exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg): ONE cx, zero T.
+    # Interleaved kick on both endpoints after every edge (acts as a neighbour-conditioned flip).
+    ph = "sdg" if w >= 0 else "s"
+    d = 0.3
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    if layer["index"] == layer["p"] - 1:
+        return []
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> BLOCK

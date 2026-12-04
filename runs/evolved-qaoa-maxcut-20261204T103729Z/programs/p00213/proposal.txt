@@ -1,0 +1,58 @@
+The biggest loss under noise is the third fractional ZZ layer: 36 cx (cx depth 8) plus 18 synthesised rotations for a step that, at the end of the circuit, only needs to act as a coarse local-search sweep. I replace it by a Clifford CZ sweep (gamma = pi/2 exactly: exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg), ONE cx and zero T per edge) and move that layer's mixer INSIDE the sweep: after each CZ both endpoints get an X kick, so between edge-colour classes the state is re-mixed and, commuted through the later CZs, each kick is a neighbour-conditioned flip exp(-i d X_v Z_N(v)). The final node mixer is dropped (its role is taken by the kicks) and the first two layers keep plain rzz + rx mixers re-optimised jointly with the sweep by exact simulation of the full ansatz on random n=12 cubic graphs (the re-fitted layer-2 mixer lands at rx(0.7855), so it is snapped to rx(pi/4): 1 T per qubit). Net: 90 cx instead of 108, cx depth ~20 instead of 24, 12 fewer synthesised rotations. I also tested a fully interleaved variant (kicks after every edge in all three layers): ideal AR 0.935 vs 0.898 for the parent on the same graphs and +0.027 at smoke, but its 108 kick rotations blow the T budget (ratio 1.6), so a cheap Clifford+T implementation of per-edge kicks is the key open problem for this family.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # triangle edges: shorter loops, damp the phase (local, label-free rule)
+    t = edge.get("triangles", 0)
+    if t:
+        gamma = gamma * (1.0 - 0.08 * min(t, 2))
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+def cost_edge(layer, theta, edge):
+    # theta = (gamma1, d1, m1, gamma2, d2, m2, d3, m3)
+    k = layer["index"]
+    w = edge["w"]
+    if k < 2:
+        gamma, d = theta[3 * k], 0.0
+        # exp(+i gamma w ZZ/2) followed by colour-interleaved X kicks on both endpoints
+        gates = [("rzz", 0, 1, -gamma * w)]
+    else:
+        # Clifford sweep: gamma = pi/2, exp(+i pi/4 ZZ) == CZ . (Sdg x Sdg): ONE cx, zero T
+        d = theta[6]
+        if abs(abs(w) - 1.0) > 1e-9:
+            gates = [("rzz", 0, 1, -(math.pi / 2) * w)]
+        else:
+            ph = "sdg" if w > 0 else "s"
+            gates = [("cz", 0, 1), (ph, 0), (ph, 1)]
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+def mixer_node(layer, theta, node):
+    m = theta[3 * layer["index"] + 2] if layer["index"] < 2 else theta[7]
+    if m == 0.0:
+        return []
+    return [("rx", 0, m)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# (gamma1, -, m1, gamma2, -, m2, d3, m3): 2 fractional ZZ layers with rx(m) mixers, then a Clifford CZ
+# sweep with colour-interleaved kicks d3 and no final node mixer. Exact-simulation optimum, n = 12.
+INTERLEAVED = [0.4561, 0.0, 1.1236, 0.8308, 0.0, math.pi / 4, 0.2564, 0.0]
+
+
+def schedule(info, oracle):
+    return list(INTERLEAVED)
+>>>>>>> REPLACE

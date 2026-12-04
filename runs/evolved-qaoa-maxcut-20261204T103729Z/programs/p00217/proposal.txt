@@ -1,0 +1,7 @@
+The seam mixers (node-level rx at layer boundaries, which merge into neighbouring kicks and add no cx or synthesised rotation) are only used at the last layer; layers 0 and 1 have zero seam. Extending the non-uniform Trotter idea, I give the layer-0 seam its own nonzero angle, so all three seam sub-steps are independently chosen, using the free pre-rotation merge to refine the colour-class Trotter ordering without any extra cx or T.
+
+<<<<<<< SEARCH
+SEAM = (0.0,0.0,-0.11)
+=======
+SEAM = (0.05, 0.0, -0.11)
+>>>>>>> REPLACE

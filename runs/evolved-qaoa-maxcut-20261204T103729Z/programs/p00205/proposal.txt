@@ -1,0 +1,41 @@
+Idea: a fourth, kick-free Clifford "graph-state closing layer". The parent's kicked graph-state ansatz uses only 16 of the 24 allowed cx layers; here a 4th separator exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg) (1 cx per edge, Clifford, zero T) is appended WITHOUT interleaved kicks, followed by one small uniform RX. To pay for it in T-count and sx noise, the layer-3 global mixer is tied to m3 = -d3 (cancels the last kick on every vertex) and the layer-2 mixer is chosen so that the merged rotation d2+m2 lands on the same low-T island as d3 (0.2634); the only new rotation angle (m4 = -0.1775) is itself a 22-T gridsynth island, so the T-count stays under the limit while cx depth goes 16 -> ~20. Unlike standard QAOA (every layer a tunable separator + mixer) the non-Clifford resource is concentrated in layer 1 and in the kicks of layers 2-3, while the last entangling layer is a pure Clifford stabiliser round whose only freedom is the read-out rotation. In a quick exact n=12 test (3 graphs) the ideal AR rises 0.9136 -> 0.9165; whether this outweighs 18 extra cx under noise is what the evaluation will tell (expected roughly neutral at high noise, positive at low noise).
+
+<<<<<<< BLOCK ansatz
+# Kicked graph-state QAOA with a kick-free Clifford closing layer (p = 4, cx depth ~20).
+# Angles live here (the schedule's theta is not used): all rotation angles sit on low-T islands.
+ZZ1 = -0.6376                      # layer-1 tunable RZZ angle
+KICK = (0.5025, 0.5613, 0.2634, 0.0)   # per-edge RX kicks; layer 4 has none
+MIX = (0.0, -0.2979, -0.2634, -0.1775)  # d2+m2 = 0.2634 (island); m3 = -d3 cancels; m4 island
+
+
+def structure(info):
+    return {"p": 4}
+
+
+def cost_edge(layer, theta, edge):
+    # Layer 1: tunable RZZ (2 cx).  Layers 2-4: Clifford separator exp(+i pi/4 w ZZ) = CZ.(Sdg x Sdg)
+    # (1 cx).  Layers 1-3 interleave an RX kick on both endpoints after every edge gate; layer 4 is a
+    # bare graph-state (stabiliser) round followed only by the uniform read-out rotation MIX[3].
+    k = layer["index"]
+    w = edge["w"]
+    d = KICK[k] if k < len(KICK) else 0.0
+    if k == 0:
+        return [("rzz", 0, 1, ZZ1 * w), ("rx", 0, d), ("rx", 1, d)]
+    ph = "sdg" if w >= 0 else "s"
+    gates = [("cz", 0, 1), (ph, 0), (ph, 1)]
+    if abs(d) > 1e-12:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    k = layer["index"]
+    m = MIX[k] if k < len(MIX) else 0.0
+    if abs(m) < 1e-12:
+        return []
+    return [("rx", 0, m)]
+>>>>>>> BLOCK

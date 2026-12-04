@@ -1,0 +1,58 @@
+Transplant the best family (p00127: rzz+rx kick layer 1, ZZ+YY-packed layer 2, CZ-closing layer 3, tuned angles) onto the parent, and add a new local-structure rule: in the 1-cx Clifford closing layer, edges inside a triangle (frustrated, cannot all be cut) get the opposite Clifford phase sign (exp(-i pi/4 ZZ) instead of exp(+i pi/4 ZZ)), so triangle edges are no longer pushed toward being cut by the final Clifford, at zero extra cx/T cost.
+
+<<<<<<< SEARCH
+    p, k = layer["p"], layer["index"]
+    gamma = theta[k]
+    delta = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if abs(delta) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # Cartan-packed gate exp(-i(-gamma w/2 ZZ + delta YY)): still exactly 2 cx.
+    # (S x S) CX [RX_u(2 delta) RZ_v(-gamma w)] CX (Sdg x Sdg); S_u commutes through the controls.
+    return [("sdg", 1), ("cx", 0, 1), ("ry", 0, 2.0 * delta), ("rz", 1, -gamma * edge["w"]),
+            ("cx", 0, 1), ("s", 1)]
+=======
+    k = layer["index"]
+    w = edge["w"]
+    t = 1.0 if edge["triangles"] > 0 else 0.0
+    if k == 0:
+        d = theta[4] + t * theta[9]
+        return [("rzz", 0, 1, (theta[3] + t * theta[8]) * w), ("rx", 0, d), ("rx", 1, d)]
+    if k == 1:
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[6]),
+                ("rz", 1, (theta[5] + t * theta[10]) * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    d = theta[7] + t * theta[11]
+    flip = (w >= 0) != (t > 0)
+    ph = "sdg" if flip else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    t = 1.0 if node["triangles"] > 0 else 0.0
+    return [("rx", 0, theta[layer["index"]] + t * theta[12 + layer["index"]])]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+PACKED3 = ([0.4439, math.pi / 4, 1.0854], [0.5429, math.pi / 8, 0.2153], [0.0, 0.0798, 0.0])
+
+
+def schedule(info, oracle):
+    if info["p"] == 3:
+        g, b, d = PACKED3
+        return list(g) + list(b) + list(d)
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+M = [1.07486, -1.95548, 0.26235]
+ZZ1, D1 = 0.5025, -0.26304
+ZZ2, A2 = -0.25382, math.pi / 4
+D3 = 0.0895
+TRI_E = [-0.1179, 0.0, 0.0, 0.0]
+TRI_N = [-0.11772, 0.0, 0.15055]
+
+
+def schedule(info, oracle):
+    return list(M) + [ZZ1, D1, ZZ2, A2, D3] + TRI_E + TRI_N
+>>>>>>> REPLACE

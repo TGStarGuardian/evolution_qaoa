@@ -1,0 +1,30 @@
+Idea: add a zero-cx "pre-dressing" mixer sub-step to the Clifford CZ closure pass: a small rx(CL_PRE) on both endpoints before each CZ, with the post-CZ kick reduced by CL_PRE so that the kick of one edge and the pre-rotation of the next edge on the same qubit merge into the original lattice-friendly 0.263 island angle (no extra T on merged segments). This turns the closure into a Trotter-symmetric (rx-CZ-rx) step with extra expressivity at identical cx count. To pay the small T cost, lattice-sum pairing from p00247 is added on pass 1 (pre = 3*pi/4 - post), making each merged post+pre segment Clifford+1T.
+
+<<<<<<< SEARCH
+TRI_KICK = (0.051, 0.0)
+=======
+TRI_KICK = (0.051, 0.0)
+CL_PRE = 0.1
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        if edge.get("triangles", 0) > 0:
+=======
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        if k == 1:
+            pre = 3 * Q - post
+        if edge.get("triangles", 0) > 0:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    kick = theta[4 + k]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    kick = theta[4 + k] - CL_PRE
+    if w > 0:
+        return [("rx", 0, CL_PRE), ("rx", 1, CL_PRE), ("cz", 0, 1), ("sdg", 0), ("sdg", 1),
+                ("rx", 0, kick), ("rx", 1, kick)]
+    return [("rx", 0, CL_PRE), ("rx", 1, CL_PRE), ("cz", 0, 1), ("s", 0), ("s", 1),
+            ("rx", 0, kick), ("rx", 1, kick)]
+>>>>>>> REPLACE

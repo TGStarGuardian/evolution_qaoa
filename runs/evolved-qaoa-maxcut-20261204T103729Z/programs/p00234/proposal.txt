@@ -1,0 +1,73 @@
+Idea: "front-loaded Cartan layer + double Clifford tail". All the expressive (non-Clifford) two-qubit content is moved into the FIRST layer, where it acts on |+>^n: a Cartan-packed exp(-i(a ZZ + b YY)) per edge (still exactly 2 cx, the YY pair-flip rides inside the same cx pair for free), followed by colour-interleaved RX kicks so every edge-colour pass acts as its own sub-layer. Layers 2 and 3 are both 1-cx Clifford separators CZ.(Sdg x Sdg) = exp(+i pi/4 ZZ) with interleaved kicks, so the circuit uses 4 cx per edge (72 for n=12) instead of 5 (best family) or 6 (seed), i.e. ~20% fewer noisy gates, while the YY term in the opening layer recovers part of the ideal AR lost by making layer 2 Clifford (quick ideal sim on n=10 3-regular graphs: about 0.911 with triangle offsets; with low-T snapped angles and no offsets the YY term is roughly neutral, about 0.909, so this variant mainly tests whether in-pair YY at the opening layer survives under noise). The first mixer angle is snapped to 0 (free), and triangle-aware corrections enter only as small context offsets. Unlike QAOA+/ma-QAOA/ADAPT, no extra entanglers are added: expressivity is concentrated where it is cheapest (one generic 2-cx layer) and the rest of the circuit is a Clifford "scrambling tail" whose only non-Clifford content is single-qubit kicks.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    p, k = layer["p"], layer["index"]
+    gamma = theta[k]
+    delta = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if abs(delta) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # Cartan-packed gate exp(-i(-gamma w/2 ZZ + delta YY)): still exactly 2 cx.
+    # (S x S) CX [RX_u(2 delta) RZ_v(-gamma w)] CX (Sdg x Sdg); S_u commutes through the controls.
+    return [("sdg", 1), ("cx", 0, 1), ("ry", 0, 2.0 * delta), ("rz", 1, -gamma * edge["w"]),
+            ("cx", 0, 1), ("s", 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+def cost_edge(layer, theta, edge):
+    # theta = [m1, m2, m3, zz1, d1, yy1, d2, d3, tzz, td1, td2, td3, tm1, tm2, tm3]
+    k = layer["index"]
+    w = edge["w"]
+    t = 1.0 if edge["triangles"] > 0 else 0.0
+    if k == 0:
+        # Front-loaded Cartan layer: exp(-i(zz/2 ZZ + yy/2 YY)) in one cx pair, then kicks.
+        d = theta[4] + t * theta[9]
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[5]),
+                ("rz", 1, (theta[3] + t * theta[8]) * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1), ("rx", 0, d), ("rx", 1, d)]
+    # Clifford tail: exp(+i pi/4 sign(w) ZZ) = CZ.(Sdg x Sdg), ONE cx, then interleaved kicks.
+    d = theta[6 + k - 1] + t * theta[10 + k - 1]
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    t = 1.0 if node["triangles"] > 0 else 0.0
+    m = theta[layer["index"]] + t * theta[12 + layer["index"]]
+    if abs(m) < 1e-12:
+        return []
+    return [("rx", 0, m)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    if info["p"] == 3:
+        g, b, d = PACKED3
+        return list(g) + list(b) + list(d)
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# Front-loaded Cartan + double Clifford tail (optimised once in ideal simulation on small
+# 3-regular graphs; m1 snapped to 0). No oracle calls.
+# Angles snapped to low-T gridsynth islands: zz1, d1, d3 (22 T each), yy1 (22 T), d2 (22 T),
+# d2 + m2 (22 T, the last kick of layer 2 merges with the mixer), and m3 = -d3 so that the last
+# kick of layer 3 cancels against the final mixer (free), as in the Clifford-tail family.
+FRONT = [0.0, 0.295 - 0.5025, -0.2537, -0.628, 0.5024, 0.033, 0.5025, 0.2537,
+         0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+
+def schedule(info, oracle):
+    return list(FRONT)
+>>>>>>> REPLACE

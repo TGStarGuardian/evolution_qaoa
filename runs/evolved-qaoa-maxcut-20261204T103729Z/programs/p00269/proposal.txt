@@ -1,0 +1,7 @@
+Flip the control/target roles of the layer-1 T-word to match layer 0 (target = qubit 1 in both word layers) so the by-product RX and kick pattern is no longer alternated: the compiled edge-orientation between consecutive passes changes, letting adjacent passes merge single-qubit rotations differently (fewer synthesised rz) while keeping identical cx and T lattice structure.
+
+<<<<<<< SEARCH
+        t, c = (0, 1) if k == 0 else (1, 0)  # roles flipped relative to the old assignment
+=======
+        t, c = (0, 1) if k == 0 else (0, 1)  # both word layers share the same orientation
+>>>>>>> REPLACE

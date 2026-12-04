@@ -1,0 +1,8 @@
+The closing Clifford CZ layer currently uses CZ.(Sdg x Sdg), a pure ZZ quarter-turn. Replacing one endpoint's Sdg by a single-T gate (Tdg on qubit 0 for w>0, T for w<0) leaves a lattice Z-field (pi/4 rotation) on the control before the X kick, so the closing pass becomes ZZ plus a Z-tilt that the kick turns into a Y-type mixing component at +1 T per edge, an entangler-plus-Cartan-style term at no extra cx.
+<<<<<<< SEARCH
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+        return [("cz", 0, 1), ("tdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("t", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+>>>>>>> REPLACE

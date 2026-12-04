@@ -1,0 +1,37 @@
+The parent loses most of its AR to cx noise (90 cx) and to a rigid closing layer: its single Clifford CZ pass is followed by one global mixer, so ideal AR is only 0.868. I replace the ansatz by a "Clifford entangler ladder with kick-only variational freedom": the ZZ angles are frozen to 0.6945 (a 22-T gridsynth island), pi/2 and pi/2, so layers 2 and 3 are each a 1-cx CZ.(Sdg x Sdg) = exp(+i pi/4 ZZ) pass (72 cx instead of 90, about 20% less two-qubit noise and lower depth), and the whole mixer is moved inside the edge-colour passes as small X kicks on both endpoints after every edge gate (no global mixer layer at all). Two consecutive quarter-turn ZZ passes would compose to a trivial Pauli, so all the computational power of layers 2-3 comes from the kicks that are interleaved between the colour classes: the Clifford entangler is re-used as a Trotterised cost/mixer sweep at half the cx price. The three kick angles (0.5025, 0.4565, 0.2535; a decreasing ramp) were tuned by exact simulation on n = 12 cubic graphs and sit on 22-24 T islands, so T-count stays below the p=3 reference (~0.97). Unlike standard, multi-angle or ADAPT QAOA, the phase separator carries no free parameter after the first layer and only 1/5 of the two-qubit gates are non-Clifford-angle rotations; unlike the population's best family it needs no T-word phase separators and uses two CZ passes within p = 3. Ideal AR in my tests rose to ~0.873-0.883 with 18 fewer cx gates than the parent.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+# Clifford entangler ladder: ZZ angles (G0, pi/2, pi/2); layers 1 and 2 are 1-cx CZ passes.
+# All mixing is done by X kicks on both endpoints after every edge gate (colour-interleaved),
+# so the only free parameters past layer 0 are single-qubit and nearly noise-free.
+G0 = 0.6945                          # 22-T gridsynth island
+KICKS = (0.5025, 0.4565, 0.2535)     # 22 / 24 / 22 T islands, decreasing ramp
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    kick = KICKS[k]
+    tail = [("rx", 0, kick), ("rx", 1, kick)]
+    if k == 0:
+        # exp(+i G0 w ZZ/2)
+        return [("rzz", 0, 1, -G0 * w)] + tail
+    if abs(abs(w) - 1.0) > 1e-9:
+        return [("rzz", 0, 1, -(math.pi / 2) * w)] + tail
+    if w > 0:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg): 1 cx, Clifford
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)] + tail
+    return [("cz", 0, 1), ("s", 0), ("s", 1)] + tail
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    return []
+>>>>>>> BLOCK

@@ -1,0 +1,13 @@
+Clifford+T "one-sided quarter-turn" CZ sweep: in the closing Clifford CZ layer every edge currently carries two synthesised ~0.26 rad X kicks (36 non-lattice rotations, ~800 T). Because the CZ sweep commutes kicks through later CZs into neighbour-conditioned flips, what matters is the total flip amplitude a vertex accumulates over its three colour classes, not that each slice is small and symmetric. I therefore replace the symmetric pair (0.26, 0.25) by an asymmetric, lattice-valued kick: rx(pi/4) on local qubit 0 only (compiled rz = 5pi/4, one T) and nothing on qubit 1, so on a cubic graph each vertex receives on average 1.5 quarter-turn slices interleaved at different points of the sweep - a Clifford+T "stochastic-rounding" of the continuous mixer, where the randomness comes from the edge orientation instead of from angles. This removes ~36 synthesised rotations (T-count roughly -30%) with no cx change; the non-lattice part of the algorithm is confined to the two T-word layers and the triangle-graded readout. It differs from known variants (fixed-angle QAOA, Clifford ma-QAOA) in that only the final local-search layer is made Clifford+T, by redistributing the mixer amplitude across edge orientations rather than snapping each angle.
+
+<<<<<<< SEARCH
+    k0 = theta[7] if len(theta) > 7 else theta[6]
+    k1 = theta[6]
+=======
+    k0 = Q
+    if w > 0:
+        g = [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, k0)]
+    else:
+        g = [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, k0)]
+    return g
+>>>>>>> REPLACE

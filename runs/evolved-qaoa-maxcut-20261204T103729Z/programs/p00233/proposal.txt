@@ -1,0 +1,9 @@
+Triangle-parity role swap: in the two T-word layers, edges that lie on a triangle swap which endpoint is the X-rotation target and which the control. The word leaves an RX by-product and kick on asymmetric qubits; on triangle edges the shared neighbour sees the kick order reversed, so alternating roles by a local label-free rule decorrelates the Trotter error of the interleaved kicks without changing cx count, T-count or angles.
+
+<<<<<<< SEARCH
+        t, c = (0, 1) if k == 0 else (1, 0)  # roles flipped relative to the old assignment
+=======
+        t, c = (0, 1) if k == 0 else (1, 0)  # roles flipped relative to the old assignment
+        if edge.get("triangles", 0) > 0:
+            t, c = c, t
+>>>>>>> REPLACE

@@ -1,0 +1,15 @@
+Idea: second-order (symmetric, Strang-split) interleaved mixer on the T-word layers. In the parent, each T-word edge gate gives the control endpoint its X kick only AFTER the cx pair, a first-order Trotter splitting of the interleaved mixer; the target already gets symmetric pre/post rotations. Here the control kick is split into a pre-kick (before the cx pair) and the existing post-kick, i.e. a Strang splitting of exp(-i(H_C + B)t) edge by edge, which removes the leading first-order Trotter error of the 12 interleaved sub-steps. The pre-kick on the control sits directly after the previous edge's trailing rx on the same qubit (or after H), so the transpiler merges it into an existing rotation: no extra cx, and essentially no extra synthesised rotations. A quick exact-simulation test showed that a large 4th Clifford CZ sweep raises ideal AR by +0.014 but is killed by noise and the T-limit, so this variant spends nothing on cx; the pre-kick angles (theta[8], theta[9]) are kept small, inside the flat basin, as a probe of the splitting order; it is applied in the first word layer only (the second-layer pre-kick is 0) to respect the T-count limit, and only on edges that lie in a triangle (where the first-order splitting error, a product of non-commuting kicks around the short loop, is largest), which keeps the number of new rotations small.
+
+<<<<<<< SEARCH
+        return [("rx", t, pre), ("cx", c, t),
+=======
+        ck = theta[8 + k] if (len(theta) > 9 and edge["triangles"] > 0) else 0.0
+        return [("rx", c, ck), ("rx", t, pre), ("cx", c, t),
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630, 0.2535)
+=======
+# last two: control pre-kicks of the Strang-split word layers (layer 1, layer 2)
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630, 0.2535, -0.0300, 0.0)
+>>>>>>> REPLACE

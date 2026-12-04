@@ -1,0 +1,47 @@
+Idea: replace the three generic QAOA layers by a local-context "T-word" ansatz with a context-gated closure. On unit-weight edges (the local context |w| = 1 is what makes it legal) layers 0 and 1 use Clifford+T words CX.[RZ(a pi/4) RX(b pi/4) RZ(a pi/4)].CX, which equal a ZZ rotation by a NON-lattice angle (0.548 and pi/3) dressed with X by-products that merge into neighbouring X kicks, so each edge phase costs 2 cx and 3 T instead of a ~32-T synthesised rotation; the mixer is not a separate layer but small X kicks emitted after every edge gate, i.e. interleaved between the edge-colour classes (12 Trotter sub-steps instead of 3), and the last layer is the Clifford point gamma = pi/2 realised as one CZ per edge (1 cx, 0 T), saving 18 cx of noise. Weighted edges fall back to a generic rzz with the same kicks. In quick n = 12 tests I also tried gating the closure by the edge's triangle count (skipping the CZ on frustrated triangle edges, stronger/weaker kicks there, or a lattice word instead): none beat the uniform closure (skipping cost ~0.016 AR), so the closure is deliberately kept uniform; the kick angles are fixed constants sitting on low-T gridsynth islands, so the parent's beta-servo values in theta are intentionally not used by the templates (rescaling the kicks would leave the islands and break the T budget). Measured on 3 random n = 12 cubic graphs: ideal AR 0.913 (parent ~0.893), cx count 90 (parent ~108), cx depth ratio 0.83, T ratio 0.94.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+Q = math.pi / 4
+# Layers 0, 1: Clifford+T "T-word" phase separators on unit-weight edges (target t):
+#   CX . [RZ(a Q) RX(b Q) RZ(a Q)]_t . CX  =  RX_t(x) . exp(-i g ZZ/2) . RX_t(x)
+#   (a, b) = (1, 3): g = 0.5480      (a, b) = (3, 2): g = pi/3
+# The RX by-products are cancelled by the pre/post X rotations, which merge with the X kicks
+# interleaved after every edge gate (mixer spread over the edge-colour classes).
+# Layer 2: gamma = pi/2 exactly = CZ.(Sdg x Sdg): one cx per edge, Clifford, then a small kick.
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2)
+# (kick, post, pre) for layers 0 and 1, on low-T gridsynth islands; closing kick
+CORE = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230)
+KICK_CLOSE = 0.2630
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        # weighted edge: generic fractional phase with the same interleaved kicks
+        a = CORE[3 * k] if k < 2 else KICK_CLOSE
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    s = 1.0 if w > 0 else -1.0
+    if k < 2:
+        kick, post, pre = CORE[3 * k], CORE[3 * k + 1], CORE[3 * k + 2]
+        a, b = WORDS[k]
+        t, c = (1, 0) if k == 0 else (0, 1)   # control/target roles alternate between layers
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+    ph = "sdg" if w > 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, KICK_CLOSE), ("rx", 1, KICK_CLOSE)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    return []
+>>>>>>> BLOCK

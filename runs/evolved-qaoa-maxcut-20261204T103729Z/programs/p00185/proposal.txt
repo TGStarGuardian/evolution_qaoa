@@ -1,0 +1,21 @@
+Directional (endpoint-asymmetric) kicks in the Clifford CZ local-search sweep. Exact n = 12 scans showed the parent's seven angles are a joint ideal/noisy optimum with no per-instance drift of the CZ-sweep kick (so oracle calibration cannot repay its 0.0003/call), and that an extra CZ sweep with kicks gains +0.006 ideal AR but breaks the T limit (ratio 1.36). The remaining free direction inside the T budget is to break the symmetry between the two endpoints of each CZ: the kick after CZ_uv on the local qubit 0 and on qubit 1 are made independent parameters, so the neighbour-conditioned flip exp(-i a X_v Z_N(v)) is applied more strongly to the endpoint that has already seen more of its later neighbours in the colour order. Both kick values sit on 22-T gridsynth islands of the compiled rz(k - pi) (0.2535 and 0.263), so T-count and cx depth are unchanged; the change probes a new axis (direction-dependent conditional mixing) of the best family.
+
+<<<<<<< SEARCH
+    kick = theta[6]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    k0 = theta[7] if len(theta) > 7 else theta[6]
+    k1 = theta[6]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, k0), ("rx", 1, k1)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, k0), ("rx", 1, k1)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# (..., kick3 on local qubit 1, kick3 on local qubit 0); both on 22-T islands of rz(k - pi).
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630, 0.2535)
+>>>>>>> REPLACE

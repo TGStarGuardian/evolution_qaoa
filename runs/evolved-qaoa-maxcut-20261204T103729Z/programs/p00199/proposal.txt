@@ -1,0 +1,105 @@
+Idea: T-budget relocation onto a non-Clifford readout basis, built on the colour-interleaved (edge-Trotterised) family. The current program spends its cx budget on 3 full rzz layers (99 cx, depth 24); instead I switch to the interleaved-kick structure with an exactly Clifford CZ closing layer (gamma_3 = pi/2, 1 cx per edge: 90 cx, depth 20, so less noise), and drop the YY terms, which exact re-optimisation showed converge to ~0 in this structure. The new mechanism is where the non-Clifford budget sits: in the best known member the final net mixer a_3 is 0 (Clifford) while the middle mixer a_2 is a generic angle. Physically, after a Clifford CZ layer the state is only a Clifford conjugate of the layer-2 state, so the final single-qubit basis is the most valuable place for a continuous angle (it sets the measurement basis relative to the stabiliser frame), whereas a_2 sits in a flat direction that eps_2/gamma_2 can compensate. So a_2 is snapped to pi/4 (1 T per qubit) and the saved T pays for a_3 = 0.1773; all other angles were re-optimised jointly by exact simulation and then placed on low-T gridsynth islands (22-24 T). On 3 random n = 12 cubic graphs: ideal AR 0.9111 vs 0.9069 for the a_3 = 0 version and ~0.908 for the parent, with cx 90 (vs 99), cx depth 20 (vs 24) and T-count 2700 (limit 2928).
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+    # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+    # cx (rx_c(kappa) x rz_t(-gamma)) cx = exp(-i kappa XX/2) exp(+i gamma ZZ/2);
+    # conjugating with S on both qubits maps XX -> YY and leaves ZZ unchanged.
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1),
+            ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    # Colour-interleaved ("edge-Trotterised") QAOA: each edge gate is followed by rx(eps_k) on
+    # both endpoints, so every qubit is mixed between its successive cost gates. The last phase
+    # layer is gamma = pi/2 exactly, i.e. a Clifford CZ (1 cx, no T): cx depth 8 + 8 + 4 = 20.
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    eps = theta[p + k]
+    if k == p - 1 and w == 1.0:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to global phase
+        gates = [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    else:
+        gamma = theta[k] if k < p - 1 else math.pi / 2
+        gates = [("rzz", 0, 1, -gamma * w)]
+    return gates + [("rx", 0, eps), ("rx", 1, eps)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    # end-of-layer rotation; merges with the last interleaved rx(eps_k) into a net rx(a_k)
+    k = layer["index"]
+    p = layer["p"]
+    return [("rx", 0, theta[2 * p + k] - theta[p + k])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+}
+
+# p = 3 with a YY pair-flip term in the middle layer (kappa_2), whose extra T cost is paid by
+# snapping gamma_2 = pi/4 and beta_2 = pi/8 onto the Clifford+T grid (1 T per rotation).
+# Free angles re-optimised by exact simulation on random n = 12 cubic graphs.
+# T-island co-design: YY terms in layers 2 and 3; every free angle sits on a low-T gridsynth
+# island (22-28 T instead of ~32) inside the flat region of the AR landscape, which funds kappa_3.
+YY3 = ([0.4566, math.pi / 4, 1.0686],
+       [1.0858 / 2.0, math.pi / 8, 0.4062 / 2.0],
+       [0.0, 0.1773, 0.0792])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p
+=======
+# theta = [gamma_1, gamma_2, (unused), eps_1..3, a_1..3]
+# T-budget relocation: the middle net mixer a_2 is snapped to the Clifford+T point pi/4 (1 T
+# instead of ~22-32), and the saved budget buys a genuine non-Clifford readout-basis rotation
+# a_3 after the Clifford CZ/kick layer (a_3 = 0 before). All other free angles were re-optimised
+# jointly by exact simulation (n = 12 cubic graphs) and then placed on low-T gridsynth islands
+# (22-24 T each). Ideal AR +0.004 vs the a_3 = 0 version, same 90 cx / depth 20, T-count ~3% lower.
+CI3 = ([0.4566, 0.9424, 0.0], [0.3518, 0.3843, 0.3849], [math.pi / 4, math.pi / 4, 0.1773])
+
+
+def schedule(info, oracle):
+    g, e, a = CI3
+    return list(g) + list(e) + list(a)
+>>>>>>> REPLACE

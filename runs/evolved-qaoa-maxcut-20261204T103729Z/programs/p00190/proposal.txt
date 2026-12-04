@@ -1,0 +1,57 @@
+Frustration-gated Cartan-packed middle layer. In the parent, layer 2 is a 2-cx Cartan-packed gate exp(-i(gamma ZZ + delta YY)) with the same YY pair-flip angle delta = pi/4 on every edge. On an edge of a triangle at most two of the three edges can be cut, so a ZZ phase there partly rewards an unattainable configuration; this variant therefore switches the middle-layer separator OFF on triangle edges (their ZZ angle is set to zero, theta[10] = -theta[5]) and hands the freed cx pair entirely to a stronger two-body pair-flip mixer, delta_e = pi/4 + 0.2 on frustrated edges. The edge's local frustration thus selects whether its cx pair acts as phase separator+mixer or as a pure cut-preserving YY mixer, at zero extra cx and roughly unchanged T (one non-Clifford rz is traded for one non-Clifford rx per triangle edge). Quick noiseless tests on 6 random n=12 cubic graphs: pure gating (no extra YY) costs -0.011 ideal AR, and the stronger YY recovers half of it (0.9228 vs parent 0.9292), so this is an exploratory, likely slightly negative structural variant; a cheaper triangle-only YY offset alone gave +0.0008 but broke the T budget. It differs from triangle-rescaled gamma/beta (exhausted) by changing the type of two-qubit interaction per edge from local frustration, not its scale.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    t = 1.0 if edge["triangles"] > 0 else 0.0
+    if k == 0:
+        d = theta[4] + t * theta[9]
+        return [("rzz", 0, 1, (theta[3] + t * theta[8]) * w), ("rx", 0, d), ("rx", 1, d)]
+    if k == 1:
+        # Cartan-packed ZZ + YY: the pair-flip (YY) angle depends on local frustration (triangles).
+        yy = theta[6] + (t * theta[15] if len(theta) > 15 else 0.0)
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, yy),
+                ("rz", 1, (theta[5] + t * theta[10]) * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    d = theta[7] + t * theta[11]
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    t = 1.0 if node["triangles"] > 0 else 0.0
+    return [("rx", 0, theta[layer["index"]] + t * theta[12 + layer["index"]])]
+>>>>>>> BLOCK
+
+<<<<<<< BLOCK schedule
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+}
+
+
+# Cartan-packed p=3 schedule; theta[15] = frustration offset of the layer-2 YY pair-flip angle
+# (triangle edges: ZZ switched off in layer 2, cx pair used as a pure stronger YY mixer).
+M = [1.07486, -1.95548, 0.26235]
+ZZ1, D1 = 0.5025, -0.26304
+ZZ2, A2 = -0.25382, math.pi / 4
+D3 = 0.0895
+TRI_E = [-0.1179, 0.0, 0.25382, 0.0]
+TRI_N = [-0.11772, 0.0, 0.15055]
+TRI_YY = [0.2]
+
+
+def schedule(info, oracle):
+    return list(M) + [ZZ1, D1, ZZ2, A2, D3] + TRI_E + TRI_N + TRI_YY
+>>>>>>> BLOCK

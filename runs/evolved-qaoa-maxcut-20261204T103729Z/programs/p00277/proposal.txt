@@ -1,0 +1,7 @@
+The pass-1 pairing constraint (pre = 3*pi/4 - post) ties the edge's own post/pre rotations to the merged rx lattice island; the previous post=1.374 was inherited from the unpaired optimum and is not the optimum of the paired family. Re-centering the paired pair (post1=1.42, so pre1=0.9364, still merging to exactly 3*pi/4 on the shared target qubit, same T-count) moves the edge-local rotation closer to the paired-family optimum, with no extra gates.
+
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 3 * Q - 1.3740, 0.2630)
+=======
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.4200, 3 * Q - 1.4200, 0.2630)
+>>>>>>> REPLACE

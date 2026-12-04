@@ -1,0 +1,93 @@
+Idea (Cartan-then-Clifford ladder, p=4 at p=3 cost): the parent spends 2 cx per edge in all three layers. Here the circuit is a ladder of two tunable 2-cx layers (layer 1: RZZ + edge-wise RX kicks; layer 2: Cartan-packed ZZ+YY in one cx pair) followed by TWO 1-cx Clifford CZ layers (exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg)) steered by the global RX mixers between them (layer-1 keeps one-sided edge-interleaved kicks; all other kicks were dropped to meet the T budget). cx depth is 8+8+4+4 = 24 (same as p=3 QAOA) but the cx count drops from 108 to 90 and the effective number of alternations rises to 4. Early layers need continuous phases (small-angle, adiabatic-like start); late layers, where the state is already concentrated, only need strong Clifford entanglers whose effect is steered by local kicks. In a quick statevector test (3 graphs, n=12) the fully-kicked ladder reaches ideal AR 0.923 (vs 0.9145 parent) but exceeds the T limit; the T-compliant version submitted (one-sided layer-1 kicks, no last mixer) gives ideal ~0.898 with 17% fewer cx than the parent, trading ideal AR for noise robustness. This differs from ma-QAOA/ADAPT (no per-instance optimisation, no operator pool) and from the existing kicked family (which stops at p=3 and leaves 4 cx layers of depth unused).
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    p, k = layer["p"], layer["index"]
+    gamma = theta[k]
+    delta = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if abs(delta) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # Cartan-packed gate exp(-i(-gamma w/2 ZZ + delta YY)): still exactly 2 cx.
+    # (S x S) CX [RX_u(2 delta) RZ_v(-gamma w)] CX (Sdg x Sdg); S_u commutes through the controls.
+    return [("sdg", 1), ("cx", 0, 1), ("ry", 0, 2.0 * delta), ("rz", 1, -gamma * edge["w"]),
+            ("cx", 0, 1), ("s", 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+def structure(info):
+    # p = 4 "Cartan-then-Clifford" ladder: 2 tunable 2-cx layers + 2 Clifford 1-cx CZ layers.
+    # cx depth 8 + 8 + 4 + 4 = 24 (= p=3 QAOA), with 90 cx instead of 108.
+    return {"p": 4}
+
+
+def cost_edge(layer, theta, edge):
+    # theta = [m1, m2, m3, m4, zz1, d1, zz2, a2, d3, d4]
+    k = layer["index"]
+    w = edge["w"]
+    if k == 0:
+        d = theta[5]
+        return [("rzz", 0, 1, theta[4] * w), ("rx", 0, d)]   # one-sided kick (T budget)
+    if k == 1:
+        # Cartan-packed ZZ + YY in one cx pair
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[7]),
+                ("rz", 1, theta[6] * w), ("cx", 0, 1), ("s", 0), ("s", 1)]
+    # Clifford separator exp(+i pi/4 w ZZ) = CZ.(Sdg x Sdg): 1 cx, made tunable by edge-wise kicks
+    d = theta[8 + k - 2]
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    m = theta[layer["index"]]
+    if abs(m) < 1e-12:
+        return []
+    return [("rx", 0, m)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+}
+
+
+# Cartan-packed p=3 schedule: gamma2 = pi/4 and beta2 = pi/8 snapped to single-T angles to pay
+# (in T-count) for the YY pair-flip angles delta2, delta3 (delta1 = 0: plain RZZ in layer 1).
+# The free angles are nudged (<0.008 rad, AR cost < 1e-5) to values with low gridsynth T-count.
+PACKED3 = ([0.4562, math.pi / 4, 1.0491], [0.5428, math.pi / 8, 0.2033], [0.0, 0.1096, 0.0573])
+
+
+def schedule(info, oracle):
+    if info["p"] == 3:
+        g, b, d = PACKED3
+        return list(g) + list(b) + list(d)
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# Cartan-then-Clifford ladder angles [m1..m4, zz1, d1, zz2, a2 = pi/4, d3, d4], optimised
+# (ideal AR) on n = 12 cubic graphs; the last global mixer m4 optimises to ~0 and is dropped
+# (the edge-wise kicks of the final CZ layer act as the mixer), saving its rotations.
+LADDER = [0.7626, -2.0269, 0.3287, 0.0, 0.4671, -0.2051, -0.2714, math.pi / 4, 0.0, 0.0]
+
+
+def schedule(info, oracle):
+    return list(LADDER)
+>>>>>>> REPLACE

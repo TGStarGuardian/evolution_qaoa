@@ -1,0 +1,35 @@
+Idea: "lattice-phase / island-kick" split of the angle budget. Instead of spending synthesised rotations on the phase separators and keeping the mixer as one block per layer, the first phase separator is put exactly on the Clifford+T lattice (gamma_1 = pi/4: one T per edge instead of a ~22-T synthesised rz) and the third stays the 1-cx Clifford CZ (gamma_3 = pi/2); the T budget freed this way is spent on colour-interleaved X kicks after EVERY edge gate in ALL three layers (no separate mixer layer, 12 Trotter sub-steps of the mixer instead of 3), each kick sitting on a 22-T gridsynth island (0.5025, 0.385, 0.263), and the only synthesised phase is gamma_2 = 1.0685 (a 22-T island in the flat basin around pi/3). The too-large lattice phase of layer 1 is compensated by the fine-grained interleaved mixing, which acts as neighbour-conditioned flips exp(-i d X_v Z_later-neighbours) inside the cost layer. Unlike T-word constructions this needs no by-product cancelling rotations, and unlike standard/ma-QAOA the non-Clifford resource is concentrated in the mixer sub-steps while two of three entangling passes are Clifford(+T)-lattice. Same 90 cx / depth ~20 as the parent, T ratio ~0.95 of the limit; quick exact simulation on 3 random n=12 cubic graphs gave ideal AR 0.874 (parent 0.876 on the same graphs), i.e. roughly on par, with all three gammas now cheap.
+
+<<<<<<< SEARCH
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+=======
+    if len(theta) == 5:
+        # lattice-phase / island-kick mode: theta = (gamma_1, gamma_2, kick_1, kick_2, kick_3).
+        # Every edge gate is followed by an X kick on both endpoints (mixer interleaved between
+        # the edge-colour classes); the closing pass is the 1-cx Clifford CZ (gamma = pi/2).
+        if k >= 2:
+            d = theta[4]
+            ph = "sdg" if w >= 0 else "s"
+            return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+        d = theta[2 + k]
+        return [("rzz", 0, 1, -theta[k] * w), ("rx", 0, d), ("rx", 1, d)]
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+=======
+    if len(theta) == 5:
+        return []
+    beta = theta[layer["p"] + layer["index"]]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+        g, b, k, a = CZLS
+        return list(g) + list(b) + list(k) + list(a)
+=======
+        # gamma_1 = pi/4 (1 T), gamma_2 = 1.0685 (22-T island near pi/3), kicks on 22-T islands
+        return [math.pi / 4, 1.0685, 0.5025, 0.385, 0.263]
+>>>>>>> REPLACE

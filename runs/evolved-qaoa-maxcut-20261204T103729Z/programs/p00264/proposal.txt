@@ -1,0 +1,32 @@
+Frustration-aware seed entangler: in the seed-and-sweep ansatz the only non-Clifford two-qubit rotation is the layer-0 YY "pair-flip seed" exp(-i a YY/2), which creates correlated two-spin flips |00>,|11> <-> |01>,|10> on every edge; the two later CZ sweeps are fixed Cliffords whose action is fully set by the kicks. On an edge that lies on a triangle (edge ctx "triangles" > 0) at most two of the three triangle edges can ever be cut, so the optimal pre-entanglement there is different from that on a tree-like edge: exact simulation of the parent on random n = 12 cubic graphs shows the triangle edges want a STRONGER seed (a + ~0.12 rad), while every other knob conditioned on triangles (kick scaling, node-mixer offsets, flipping or skipping the Clifford CZ on triangle edges) is neutral or harmful (flip/skip lose 4-15 AR points). So we make the seed rotation angle a local-structure-dependent parameter (theta[7] for frustrated edges, theta[0]=3pi/4 for the others), i.e. the cost-layer generator itself, not a mixer/gamma rescaling, depends on the local cycle structure. The triangle-edge angle is placed on a gridsynth island (compiled rz(a + pi), 22 T, offset 0.0911 rad) so the extra T cost is only ~22 T per triangle edge (well within budget: parent T ratio 0.94), with zero extra cx and unchanged depth; on triangle-dense small graphs (n < 10) the schedule switches it off to respect the T budget. Quick exact test (6 graphs): ideal AR 0.9155 -> 0.9175; graphs without triangles are unchanged.
+
+<<<<<<< SEARCH
+        gates = [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[0] * w), ("cx", 0, 1),
+                 ("sdg", 0), ("sdg", 1)]
+=======
+        # Frustration-aware seed: edges on a triangle (at most 2 of its 3 edges can be cut) get a
+        # stronger pair-flip seed angle theta[7] (on a low-T gridsynth island), others theta[0].
+        a = theta[7] if (edge.get("triangles", 0) > 0 and len(theta) > 7) else theta[0]
+        gates = [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, a * w), ("cx", 0, 1),
+                 ("sdg", 0), ("sdg", 1)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+SWEEP = [3 * math.pi / 4, -2.57708, math.pi / 2, 0.56449, -0.21261, 0.25383, -0.17464]
+=======
+# theta[7]: seed YY angle on triangle (frustrated) edges = 3 pi/4 + 0.0911 (compiled rz(a + pi)
+# sits on a 22-T gridsynth island); exact-simulation optimum offset ~ +0.1 rad.
+SWEEP = [3 * math.pi / 4, -2.57708, math.pi / 2, 0.56449, -0.21261, 0.25383, -0.17464,
+         3 * math.pi / 4 + 0.0911]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    return list(SWEEP)
+=======
+def schedule(info, oracle):
+    th = list(SWEEP)
+    # T-budget rule: small graphs (n < 10) are triangle-dense, so ~22 T per triangle edge would
+    # exceed the p=3 QAOA T-count; there the frustration-aware seed is switched off.
+    if info.get("n", 12) < 10:
+        th[7] = th[0]
+    return th
+>>>>>>> REPLACE

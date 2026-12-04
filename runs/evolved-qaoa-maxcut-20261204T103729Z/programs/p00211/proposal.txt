@@ -1,0 +1,7 @@
+Replace the symmetric RX kick on both endpoints of the closing Clifford-CZ layer with an antisymmetric (staggered) kick, RX(d) on one endpoint and RX(-d) on the other: the kick then carries a Z-parity (odd under endpoint exchange) component that couples to the bond orientation of the MaxCut cost, a zero-cx, near-zero-T change of mixing structure (a staggered/Néel-like transverse field) in the last layer that the colour-interleaved kicks can exploit.
+
+<<<<<<< SEARCH
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+=======
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, -d)]
+>>>>>>> REPLACE

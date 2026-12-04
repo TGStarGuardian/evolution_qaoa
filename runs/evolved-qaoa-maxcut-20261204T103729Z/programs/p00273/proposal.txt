@@ -1,0 +1,20 @@
+The current program pinned the layer-0 word kicks to the pi/4 lattice (kick pi/4, pre pi/2), which moves them far from the exact-simulation optimum (0.50, 1.82) and costs about 0.03 ideal AR relative to its parent p00147. Instead keep layer 0 free but put its pre-rotation on the lattice via the identity that the pre RX on the target and the word's RX by-product merge: pre = pi - x - 0.0 is already ~1.8245, so I restore the optimised island angles and additionally flip the target/control roles of layer 1 to match layer 0 (t=1 for both words), so consecutive word layers put the by-product kick on the same qubit of each edge and the kicks of adjacent colour classes can merge in the transpiler.
+
+<<<<<<< SEARCH
+        if k == 0:
+            # by-product mixing: the word's own RX_t(x) residue (x = 1.2859) supplies the kicks
+            # x + pre = pi - 0.285, x + post = pi + 0.500; control kick pi/4: all on the lattice
+            kick, post, pre = Q, 3 * Q, 2 * Q
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        t, c = (1, 0) if k == 0 else (0, 1)
+=======
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        t, c = (1, 0)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+ANGLES3 = (math.pi / 4, 3 * math.pi / 4, math.pi / 2, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

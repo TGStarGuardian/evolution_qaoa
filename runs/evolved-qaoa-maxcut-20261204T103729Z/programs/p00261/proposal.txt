@@ -1,0 +1,28 @@
+Idea: a "layer-seam" schedule. In the parent every X kick inside a pass has the same angle, so the 12 interleaved Trotter sub-steps are tied to only 3 kick values. But the kicks are not equivalent: the kick after the LAST colour class of a pass sits on the seam between two different phase separators (word 2 -> Clifford CZ pass), or directly before measurement, whereas in-pass kicks sit between commuting-family gates of the same separator. I therefore give the schedule one extra "seam offset" per pass (theta[7..9]), emitted as a per-qubit rx in mixer_node, which the transpiler merges into the existing last kick of the pass (zero extra cx, zero extra rotations, no depth). Exact-simulation optimisation on random 12-node cubic graphs gives a larger seam kick before the Clifford closing pass (+0.045) and a smaller final pre-measurement kick (-0.0625: the last mixer step only has to rotate the readout basis, not prepare for another separator), for +0.0016..0.0027 ideal AR on held-out graphs at identical cx count. The seam after pass 0 is kept at 0 so the single-T post1 = 3*pi/4 lattice rotation survives; the two non-zero offsets are placed on low-T gridsynth islands of the merged angle (T ratio ~0.95, still under the limit). This differs from ma-QAOA (no per-gate free angles, no oracle) and from layer-wise beta schedules: it is a colour-class-position-dependent mixer obtained from only local, label-free templates.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    # layer-seam offset: merges into the last interleaved kick of this pass on every qubit
+    k = min(layer["index"], 2)
+    m = theta[7 + k] if len(theta) > 7 + k else 0.0
+    if abs(m) < 1e-12:
+        return []
+    return [("rx", 0, m)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    return list(ANGLES)
+=======
+# Layer-seam offsets (seam1, seam2, seam3) added to the last kick of each pass. seam1 = 0 keeps
+# the single-T post1 rotation; seam2 (before the Clifford CZ pass) > 0; seam3 (before
+# measurement) < 0. Values: exact-simulation optimum (0.04, -0.07) moved to low-T islands.
+SEAMS = (0.0, 0.045, -0.0625)
+
+
+def schedule(info, oracle):
+    return list(ANGLES) + list(SEAMS)
+>>>>>>> REPLACE

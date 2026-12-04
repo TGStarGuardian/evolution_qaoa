@@ -1,0 +1,11 @@
+Idea: "T-budget reallocation from kicks to layer-end mixers" (hybrid-depth interleaving). Exact simulation shows the colour-interleaved rx kicks are most valuable late in the circuit, when the state is already correlated, and nearly worthless in layer 1, where every qubit starts in |+> (an rx kick on an X eigenstate after only one or two ZZ phases does little), yet they cost 24 generic rotations (~750 T). Meanwhile the parent's T-island snapping a1 = a2 = pi/4, a3 = 0 is what limits it: a3 = 0 makes the last colour class of kicks cancel, so the final CZ class acts just before measurement and is wasted. The new structure is therefore a standard (kick-free) QAOA first layer with a strong full-angle mixer a1 ~ 1.08, followed by two colour-interleaved layers (RZZ, then the 1-cx Clifford CZ layer) whose layer-end mixers are free continuous angles, including a nonzero a3 = 0.19 so the closing CZ layer is finally followed by mixing. T saved on layer-1 kicks pays for the generic a1, a2, a3; cx count and depth are unchanged. This is neither QAOA nor the parent family: interleaving is applied selectively by depth, i.e. a "kick schedule" that turns on only after the first phase layer. On held-out n = 12 cubic graphs (ideal) it beats the parent (0.9093 vs 0.9035 on 6 graphs) at similar T, since a_2 snaps to pi/4 and all free angles sit on low-T islands.
+
+<<<<<<< SEARCH
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, math.pi / 4, 0.0])
+=======
+# Hybrid-depth interleaving: eps_1 = 0 (layer 1 is plain QAOA, no kicks); the T saved on
+# 24 layer-1 kick rotations pays for continuous layer-end mixers a_1, a_2 and a nonzero a_3
+# (so the closing CZ layer is no longer followed by nothing).
+# Free angles sit on low-T gridsynth islands (22-28 T); a_2 snaps to pi/4 (1 T) at no AR cost.
+CI3 = ([0.352, 0.8449, 0.0], [0.0, 0.2535, 0.3845], [1.0858, math.pi / 4, 0.1966])
+>>>>>>> REPLACE

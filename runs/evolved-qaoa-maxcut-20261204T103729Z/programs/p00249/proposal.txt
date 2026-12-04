@@ -1,0 +1,17 @@
+The seed-and-sweep circuit applies the same interleaved X kick to both endpoints of every edge, so within an edge gate the two ends are treated identically even though the later entanglers in the same colour order see them in different roles (the endpoint with the lower index is acted on first by the remaining edges of the pass). I break that symmetry with a per-sweep differential kick on the second endpoint, d2 = d + dv[k], which costs no cx and no extra synthesised rotation (the kick merges into the neighbouring single-qubit rotations), and I give the YY seed layer its optimum angle (2.52 instead of 3 pi/4) while keeping the first mixer exactly pi/2 (a Clifford sx). The differential kicks act as a cheap, correlated "orientation-dependent" pair-flip moves whose conditioning pattern differs per endpoint, giving three extra free parameters at the same 72 cx, depth 16. Exact simulation on random n = 12 cubic graphs shows a small but systematic ideal-AR gain over the symmetric version.
+
+<<<<<<< SEARCH
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+=======
+    if d != 0.0:
+        d2 = d + (theta[7 + k - 1] if (k >= 1 and len(theta) > 7 + k - 1) else 0.0)
+        gates += [("rx", 0, d), ("rx", 1, d2)]
+    return gates
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+SWEEP = [3 * math.pi / 4, -2.57708, math.pi / 2, 0.56449, -0.21261, 0.25383, -0.17464]
+=======
+SWEEP = [3 * math.pi / 4, -2.57708, math.pi / 2, 0.56449, -0.21261, 0.25383, -0.17464, -0.1, 0.0]
+>>>>>>> REPLACE

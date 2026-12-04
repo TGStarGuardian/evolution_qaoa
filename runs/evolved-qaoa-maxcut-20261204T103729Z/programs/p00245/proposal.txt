@@ -1,0 +1,42 @@
+Idea: a two-call "prior-curvature slope probe" on a single collective angle direction, with a pre-compiled Clifford+T island ladder. Exact simulation of n = 12 cubic graphs shows that the per-instance deviation of the optimal p = 3 angles from the fixed angles is dominated by ONE anticorrelated mode: all gammas scaled by (1 + t) while all betas are scaled by (1 - t) (instances wanting larger phases want smaller mixers and vice versa; |t_opt| ~ 0.05-0.13, worth ~0.004 AR, twice what a gamma-only rescale gives). Instead of a variational loop, the schedule spends exactly 2 oracle calls (cost 0.0006) at t = +-0.12, forms the central-difference slope, and divides it by a PRIOR curvature (instance-independent, measured offline) - a one-step Newton update that needs no noisy second-derivative estimate; the slope signal (~0.01) is ~3x the shot noise. The step is then rounded to a 5-rung ladder t in {-0.13, -0.065, 0, +0.065, +0.13} whose angles were each pre-snapped offline to low-T gridsynth islands, so the oracle-chosen circuit never leaves the T budget (the two positive rungs drop the small YY term to pay for their slightly costlier rotations). This differs from optimised/transfer QAOA (no optimiser loop, one collective coordinate, known curvature) and from fixed-angle QAOA (instance-adaptive), and is a Clifford+T-aware discrete oracle use.
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    gammas, betas, a_yy = FIXED[info["p"]]
+    return list(gammas) + list(betas) + [a_yy]
+=======
+# Island ladder along the collective mode gamma -> gamma (1 + t), beta -> beta (1 - t).
+# Every rung is pre-snapped to low-T gridsynth islands (T per rotation in comments).
+LADDER = (
+    (-0.130, [0.35189, 0.70227, 0.81219], [0.66670, 0.49753, 0.25770], True),   # 22 28 22 | 28 28 28
+    (-0.065, [0.38430, 0.75903, 0.87637], [0.63165, 0.46679, 0.24287], True),   # 22 22 22 | 28 22 28
+    (0.0, [0.4062, 0.8118, 0.93355], [0.5931, 0.4383, 0.22805], True),          # 28 28 22 | 22 22 22
+    (0.065, [0.42810, 0.86857, 0.99523], [0.55680, 0.40606, 0.21373], False),   # 30 28 28 | 24 22 30
+    (0.130, [0.45701, 0.91483, 1.05491], [0.51575, 0.37957, 0.20265], False),   # 24 28 28 | 30 22 28
+)
+PROBE_H = 0.12      # probe points t = +-PROBE_H
+CURVATURE = 1.8     # prior |d2 f / dt2| of oracle value (E[cut]/sum|w|) along the mode
+
+
+def schedule(info, oracle):
+    gammas, betas, a_yy = FIXED[info["p"]]
+    base = list(gammas) + list(betas) + [a_yy]
+    if info["p"] != 3 or info.get("oracle_budget", 0) < 2 or oracle is None:
+        return base
+    try:
+        fp = float(oracle([g * (1.0 + PROBE_H) for g in gammas]
+                          + [b * (1.0 - PROBE_H) for b in betas] + [a_yy]))
+        fm = float(oracle([g * (1.0 - PROBE_H) for g in gammas]
+                          + [b * (1.0 + PROBE_H) for b in betas] + [a_yy]))
+    except Exception:
+        return base
+    if not (math.isfinite(fp) and math.isfinite(fm)):
+        return base
+    # one Newton step with prior curvature, then round to the nearest island rung
+    t = (fp - fm) / (2.0 * PROBE_H) / CURVATURE
+    rung = min(LADDER, key=lambda r: abs(r[0] - t))
+    theta = list(rung[1]) + list(rung[2])
+    if rung[3]:
+        theta.append(a_yy)
+    return theta
+>>>>>>> REPLACE

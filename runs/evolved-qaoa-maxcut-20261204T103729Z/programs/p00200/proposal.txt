@@ -1,0 +1,45 @@
+Idea: "doubly-Clifford kicked graph-state QAOA with a T-budget concentrated on the first kick". The parent spends 2 cx per edge on a Cartan ZZ+YY middle layer whose two-qubit content is then only weakly tunable, and it kicks only one endpoint in the closing layer (which breaks the edge symmetry and costs ~0.02 ideal AR). I replace BOTH later separators by the 1-cx Clifford gate exp(i pi/4 w ZZ) = CZ.(Sdg x Sdg) and put all the tunability into symmetric RX kicks that are interleaved between the edge-colour passes (the kicks do not commute with the following colour class, so a fixed Clifford interaction becomes an effectively tunable, non-commuting cost+mixer product). This removes 18 cx (90 -> 72 on n=12) and one full colour sweep of depth, which is worth ~0.006 noisy AR, while my state-vector tests on n=12 cubic graphs show the ideal AR is unchanged relative to the best 5-cx/edge member of the family once the angles are re-optimised jointly: the important new observation is that the first-layer kick wants to be larger (0.522 instead of 0.5025, +0.0035 ideal AR; 0.5425 would be best but exceeds the T limit), so the T-budget is re-allocated: the RZZ angle, the merged kick+mixer angles and the last kick sit on 22-T gridsynth islands, the final mixer exactly cancels the last kick (m3 = -d3, no rotation at all on the last sweep), and the saved T is spent on the first kick. Unlike LR-/ma-/CD-QAOA, only the first layer contains a non-Clifford two-qubit rotation; layers 2 and 3 are graph-state (Clifford) entanglers dressed by single-qubit rotations only.
+
+<<<<<<< SEARCH
+    if k == 1:
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[6]),
+                ("rz", 1, (theta[5] + t * theta[10]) * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    d = theta[7] + t * theta[11]
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, 2.0 * d)]
+=======
+    # Layers 2 and 3: Clifford separator exp(+i pi/4 w ZZ) = CZ.(Sdg x Sdg) (1 cx), followed by a
+    # symmetric RX kick on both endpoints (interleaved with the colour passes).
+    d = theta[6] if k == 1 else theta[7]
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    t = 1.0 if node["triangles"] > 0 else 0.0
+    return [("rx", 0, theta[layer["index"]] + t * theta[12 + layer["index"]])]
+=======
+    m = theta[layer["index"]]
+    if abs(m) < 1e-12:
+        return []
+    return [("rx", 0, m)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+M = [1.07486, -1.95548, 0.26235]
+ZZ1, D1 = 0.5025, -0.26304
+ZZ2, A2 = -0.25382, math.pi / 4
+D3 = 0.0895
+TRI_E = [-0.1179, 0.0, 0.0, 0.0]
+TRI_N = [-0.11772, 0.0, 0.15055]
+=======
+# Doubly-Clifford kicked schedule: theta = [m1, m2, m3, zz1, d1, (unused), d2, d3] + zeros.
+# zz1, d2 + m2 and d3 are on 22-T islands, m3 = -d3 cancels the last kick; d1 is the free angle.
+M = [0.0, -0.2118, -0.2541]
+ZZ1, D1 = -0.6376, 0.522
+ZZ2, A2 = 0.0, 0.564
+D3 = 0.2541
+TRI_E = [0.0, 0.0, 0.0, 0.0]
+TRI_N = [0.0, 0.0, 0.0]
+>>>>>>> REPLACE

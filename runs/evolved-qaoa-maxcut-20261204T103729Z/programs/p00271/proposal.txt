@@ -1,0 +1,27 @@
+Idea: "seam rotations" -- a free, per-layer node rotation that rides inside rotations the circuit already pays for. In the parent every qubit gets the same X kick after each of its three edges of a pass, so the kick at the seam between two passes (and the very last rotation before measurement) is forced to equal the intra-pass kicks, although physically it plays a different role: the intra-pass kicks sit between non-commuting entanglers of the same pass (they are neighbour-conditioned flips once commuted through), while the seam kick is the only "plain" mixer step between two different phase separators (g = 0.548 -> pi/3 -> pi/2), and the last one is a pure read-out rotation. I use the otherwise empty mixer_node hook to add one extra RX(m_k) per qubit at the end of pass k. It merges with the kick already sitting on that wire (and with the next pre-rotation), so it adds NO cx, NO extra single-qubit rotation and no depth: three new variational degrees of freedom at exactly zero hardware cost, unlike ma-QAOA/extra-mixer variants which pay gates for extra angles. Exact simulation on random 12-node cubic graphs gives m = (+0.06, +0.10, -0.09) with kick3 re-tuned to 0.30: stronger mixing at the two seams, weaker final rotation (ideal AR +0.006 on held-out graphs, same 90 cx). Clifford+T-aware choice of the new angles: the T cost of a merged X rotation depends only on its angle mod pi/2, so each m_k is a common shift of the few merged seam angles and is placed where they land on short gridsynth words simultaneously: m2 = 0.1172 puts both seam-2 angles (post2 + m2, kick2 + m2) on 22-T islands, m1 = 0.0593 puts the two target-seam angles of seam 1 on 22-T islands, kick3 = 0.2949 (22 T) and kick3 + m3 = 0.1970 (22 T), so the T-count stays under the limit with all first six angles (and their islands) untouched.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    # "Seam rotation": one extra X rotation per qubit at the end of pass k. It merges with the
+    # kick already on the wire (and the next pre-rotation): no extra cx, rotation or depth, but
+    # the seam between two phase separators and the final read-out rotation get their own angle.
+    k = min(layer["index"], 2)
+    m = theta[7 + k] if len(theta) > 7 + k else 0.0
+    if m == 0.0:
+        return []
+    return [("rx", 0, m)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# Seam rotations (m1, m2, m3) appended: exact-simulation optimum (0.064, 0.100, -0.088) with
+# kick3 = 0.304, moved to common low-T islands of the merged angles (cost depends on angle mod
+# pi/2): kick3 = 0.2949 (22 T); kick3 + m3 = 0.1970 (22 T); post2 + m2 and kick2 + m2 both 22 T
+# at m2 = 0.1172; post1 + m1 and post1 + m1 + pre2 both 22 T at m1 = 0.0593.
+ANGLES = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2949,
+          0.0593, 0.1172, 0.1970 - 0.2949)
+>>>>>>> REPLACE

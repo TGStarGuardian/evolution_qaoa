@@ -1,0 +1,7 @@
+The final Clifford CZ layer kicks only one endpoint per edge (rx 2d on qubit 0), spending the whole interleaved kick on the first-coloured endpoint; I split it symmetrically across both endpoints (rx d on each, the kick shape of the best family), so both qubits of every edge receive the colour-interleaved single-qubit drive and the last-layer drive no longer depends on which endpoint is local qubit 0, at no extra cx cost.
+
+<<<<<<< SEARCH
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, 2.0 * d)]
+=======
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+>>>>>>> REPLACE

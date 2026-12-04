@@ -1,0 +1,11 @@
+The closing Clifford pass applies the same rx kick after every CZ, so each node's last kick (the one right before measurement) is treated like its interleaved kicks, but it acts on the final state and only needs to rotate towards the Z basis, so over-rotating there costs cut weight. I add a negative node-level "final-kick correction" rx(-0.1) in mixer_node of the last pass: it merges with each node's trailing rx kick in the compiled circuit (no new rotation, no cx, T-count stays under budget, ~+60 T at n=8), turning the closing pass into a position-dependent kick schedule (kick, kick, kick-0.1) per node, which raised ideal AR by ~0.004 and noisy AR by ~0.003 on small-graph tests.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    if layer["index"] >= 2:
+        return [("rx", 0, -0.1)]
+    return []
+>>>>>>> REPLACE

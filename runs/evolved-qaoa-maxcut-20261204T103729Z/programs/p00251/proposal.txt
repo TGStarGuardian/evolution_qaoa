@@ -1,0 +1,91 @@
+Transplant the T-word phase separators (non-lattice effective gamma built from Clifford+T gates, interleaved kicks) into the current CZ-closing family, and add a second 1-cx Clifford CZ echo pass (4 passes, cx 6/edge) whose only action comes from its bracketing kicks; angles on 22-T islands, kicks only as cheap as needed.
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    d = theta[1 + 2 * k]
+    if k == 0:
+        # Entangling "seed" layer: a single YY rotation per edge (2 cx, one rotation) followed by the
+        # Pauli Z x Z (= rzz(pi), free), instead of a ZZ phase separator.
+        # cx (rx on control) cx = exp(-i a XX/2); the S frame turns XX into YY; S.Z = Sdg.
+        gates = [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[0] * w), ("cx", 0, 1),
+                 ("sdg", 0), ("sdg", 1)]
+    else:
+        # Clifford phase separator gamma = pi/2: exp(+i (pi/4) ZZ) == CZ . (Sdg x Sdg), ONE cx, zero T.
+        ph = "sdg" if w >= 0 else "s"
+        gates = [("cz", 0, 1), (ph, 0), (ph, 1)]
+    # colour-interleaved kick on both endpoints (neighbour-conditioned flips once commuted through
+    # the later entanglers of the same layer)
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    m = theta[2 + 2 * layer["index"]]
+    if m == 0.0:
+        return []
+    return [("rx", 0, m)]
+=======
+def structure(info):
+    return {"p": 4 if info.get("n", 0) > 12 else 3}
+
+
+Q = math.pi / 4
+# T-word phase separators: CX.[RZ(aQ) RX(bQ) RZ(aQ)]_t.CX = RX_t(x).exp(-i g ZZ/2).RX_t(x) with a
+# non-lattice effective g although every gate is Clifford+T ((1,3): g=0.548; (3,2): g=pi/3).
+# Last layer(s): gamma = pi/2 as 1-cx CZ.(Sdg x Sdg), with interleaved X kicks on both endpoints.
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2, math.pi / 2)
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 3)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = theta[3 * k] if k < 2 else theta[4 + k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        t, c = (0, 1) if k == 0 else (1, 0)
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+    kick = theta[4 + k]
+    ph = "sdg" if w > 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, kick), ("rx", 1, kick)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+SWEEP = [3 * math.pi / 4, -2.57708, math.pi / 2, 0.56449, -0.21261, 0.25383, -0.17464]
+
+
+def schedule(info, oracle):
+    return list(SWEEP)
+=======
+ANGLES3 = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+ANGLES4 = (0.5053, 2.4081, 1.8344, 0.4567, 1.4466, 0.8906, 0.2723, 0.0931)
+
+
+def schedule(info, oracle):
+    return list(ANGLES4 if info["p"] >= 4 else ANGLES3)
+>>>>>>> REPLACE

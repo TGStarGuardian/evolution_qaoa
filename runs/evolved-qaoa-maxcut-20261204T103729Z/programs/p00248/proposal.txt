@@ -1,0 +1,20 @@
+Idea: "chiral Clifford closure". In the 1-cx CZ closing layer (exp(+i pi/4 ZZ), Clifford) the interleaved kicks are the only non-Clifford content. Here the two endpoints of every edge are kicked about orthogonal axes: X on the lower-labelled endpoint and Y (= S.X.Sdg, a Clifford frame change, so the T-count is unchanged: one synthesised rz per kick, the S/Sdg frames land on the pi/2 lattice and merge for free) on the other. Because the CZ maps X_u -> X_u Z_v and Y_v -> Y_v Z_u, X/Y kicks bracketed by the quarter-turn ZZ generate effective X_uZ_v and Z_uY_v two-body mixing terms of opposite chirality, i.e. a counter-rotating (XY-type) mixing component produced by the existing CZ at no extra cx, unlike XY-mixers or QAOA+ which spend extra entanglers. Every other angle of the parent is kept on its low-T island. Quick exact simulation on two 12-node cubic graphs shows this trails the pure X-kick closure in ideal AR (~0.88-0.89 vs 0.92 at this kick), so it is an exploratory, T-neutral Clifford-frame mixer variant rather than a tuned improvement.
+
+<<<<<<< SEARCH
+    kick = theta[4 + k]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    kick = theta[4 + k]
+    # chiral kicks: X on endpoint 0, Y (Clifford frame of X) on endpoint 1
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("ry", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("ry", 1, kick)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

@@ -1,0 +1,19 @@
+Layer 2 becomes a Cartan-packed 2-cx separator (Sdg CX [RX_ctrl(e) RZ_tgt(-pi/2 w)] CX S): the Clifford point plus a free pair-flip knob e inside the existing cx pair, with the layer-2 kick snapped to pi/4 (single-T) to pay for it in T-count.
+
+<<<<<<< SEARCH
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+=======
+    ph = "sdg" if w >= 0 else "s"
+    if k == 1:
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[7]),
+                ("rz", 1, (theta[8] if w >= 0 else -theta[8]) * 1.0),
+                ("cx", 0, 1), ("s", 0), ("s", 1), ("rx", 0, d), ("rx", 1, d)]
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+KICKED = [0.0, -0.1767, -0.2634, -0.6376, 0.5025, 0.5613, 0.2634]
+=======
+KICKED = [0.0, -0.1767, -0.2634, -0.6376, 0.5025, math.pi / 4, 0.2634, -0.3, -math.pi / 2]
+>>>>>>> REPLACE

@@ -1,0 +1,13 @@
+The current program sits on the same colour-interleaved rx-kick plus Clifford CZ closing-layer family but leaves the CZ layer's interleaved kick off (D3 = 0) and uses a weak last node mixer (0.2). The CZ layer is one cx and zero T, so the kick between its edge-colour passes is a free, neighbour-conditioned bit flip (exp(-i d X_v Z_nbr) once commuted through the later CZs), a local-search step on top of the two QAOA layers. Switching it on (D3 = 0.0895) and retuning the final node mixer jointly (0.26235) adds this mechanism at no extra cx or T cost. Extra kicks in layer 2 were tried and break the T-count limit, so they are not included.
+
+<<<<<<< SEARCH
+M = [1.07486, -1.95548, 0.2]
+ZZ1, YY1, D1 = 0.5025, 0.0, -0.26304
+ZZ2, YY2, D2 = -0.25382, math.pi / 4, 0.0
+D3 = 0.0
+=======
+M = [1.07486, -1.95548, 0.26235]
+ZZ1, YY1, D1 = 0.5025, 0.0, -0.26304
+ZZ2, YY2, D2 = -0.25382, math.pi / 4, 0.0
+D3 = 0.0895
+>>>>>>> REPLACE

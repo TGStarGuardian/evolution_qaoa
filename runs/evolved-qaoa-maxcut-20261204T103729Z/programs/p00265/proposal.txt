@@ -1,0 +1,18 @@
+Triangle-conditioned kick gating: the rx kick fused with each edge's cost pass is a per-edge Trotter correction of the mixer; on an edge lying in a triangle both endpoints already share a neighbour whose pass also rotates them, so the kick is double counted. I switch the layer-1 and closing-layer kicks off on triangle edges (a new edge-context mechanism acting on kicks, not gamma/beta damping). cx count is unchanged, T-count drops (fewer synthesised rotations), and triangle-free edges keep the tuned angles exactly.
+
+<<<<<<< SEARCH
+        gates = _pair(zz, yy, w)
+        if d != 0.0:
+=======
+        gates = _pair(zz, yy, w)
+        if edge.get("triangles", 0) > 0:
+            d = 0.0
+        if d != 0.0:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    d = theta[9]
+    ph = "sdg" if w >= 0 else "s"
+=======
+    d = theta[9] if edge.get("triangles", 0) == 0 else 0.0
+    ph = "sdg" if w >= 0 else "s"
+>>>>>>> REPLACE

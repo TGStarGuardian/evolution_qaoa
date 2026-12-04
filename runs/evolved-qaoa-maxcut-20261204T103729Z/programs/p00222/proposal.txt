@@ -1,0 +1,11 @@
+Idea: make the Clifford CZ closing layer's mixer one-sided. Instead of an equal X kick on both endpoints after every CZ, local qubit 0 gets twice the kick and qubit 1 none. This halves the synthesised kick rotations in layer 2 (lower T-count and error exposure, freeing T budget) while each vertex still receives kicks from its colour classes in alternating endpoint roles, giving a non-uniform Trotter split of the mixer at zero extra cx.
+
+<<<<<<< SEARCH
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, 2.0 * kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, 2.0 * kick)]
+>>>>>>> REPLACE

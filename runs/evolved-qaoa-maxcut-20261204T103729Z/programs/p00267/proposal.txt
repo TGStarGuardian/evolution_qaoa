@@ -1,0 +1,14 @@
+Add a Clifford "graph-state" pre-entangler: initial_edge applies one CZ.(Sdg x Sdg) (= exp(+i pi/4 ZZ), 1 cx, zero T) per edge on |+>^n, so the circuit opens with an extra Clifford phase pass before the T-word layers, a free fourth Trotter step at the cost of 1 cx per edge and no extra T; the existing angles are kept.
+
+<<<<<<< BLOCK initial_state
+def initial_node(theta, node):
+    return [("h", 0)]
+
+
+def initial_edge(theta, edge):
+    if abs(abs(edge["w"]) - 1.0) > 1e-9:
+        return []
+    if edge["w"] > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1)]
+>>>>>>> BLOCK

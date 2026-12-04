@@ -1,0 +1,18 @@
+The biggest remaining loss is that the last CZ pass leaves a uniform kick on every endpoint, although each qubit's final kick is a different object from its earlier ones (nothing follows it, so it is a pure measurement-basis rotation). I add a node-level rx after the last layer (a new angle, m3): the transpiler merges it into the last X kick on each qubit, so it costs no extra cx and no extra rotation (the merged angle is one rz island like before), but it decouples the final measurement-basis rotation from the kick used between CZ passes. Exact simulation (n=10, 2 graphs) gives ideal AR above the parent; kick3 moves to the 22-T island 0.295 and m3 = -0.098 so the merged final angle is the 22-T island 0.197 (ideal gain about +0.0025 with islands kept).
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    # final measurement-basis rotation: merges into the last CZ-pass kick on each qubit (no extra rotation)
+    if layer["index"] == layer["p"] - 1 and len(theta) > 7:
+        return [("rx", 0, theta[7])]
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.295, -0.098)
+>>>>>>> REPLACE

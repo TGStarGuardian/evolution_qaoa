@@ -1,0 +1,53 @@
+Idea: a two-layer "one-and-a-half entangler" ansatz (3 cx per edge instead of 6, cx depth 12 instead of 24). Layer 1 is a tunable RZZ on every edge, layer 2 is the Clifford separator exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg) costing a single cx, and all remaining variational freedom is moved into noise-free single-qubit RX "kicks" emitted right after each edge gate, so they are interleaved with the edge-colour passes (a qubit is rotated a little after each of its three edges rather than once per layer; the kicks do not commute with the later colour classes, so each colour pass acts as its own Trotter-like sub-layer). In a quick exact simulation (n = 10, held-out 3-regular graphs) this 54-cx circuit reaches ideal AR 0.88-0.89, i.e. about the ideal AR of fixed-angle p=3 QAOA with half the two-qubit gates and half the depth, so at p2 = 3e-3 and 1e-2 it should lose about half as much to noise; the five angles are nudged onto low-T gridsynth islands (22-28 T each) so T-count stays about 0.75x the reference. Unlike standard, LR-, ma- or CD-QAOA there is no layer with two-cx entanglers after the first, and unlike the existing p=3 kicked family it removes a whole entangling layer (and the packed YY term, which I found to be worth < 0.001 here), targeting the low-depth / low-cx niche: more AR per cx layer.
+
+<<<<<<< SEARCH
+    return {"p": 3}
+=======
+    return {"p": 2}
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    p, k = layer["p"], layer["index"]
+    gamma = theta[k]
+    delta = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if abs(delta) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # Cartan-packed gate exp(-i(-gamma w/2 ZZ + delta YY)): still exactly 2 cx.
+    # (S x S) CX [RX_u(2 delta) RZ_v(-gamma w)] CX (Sdg x Sdg); S_u commutes through the controls.
+    return [("sdg", 1), ("cx", 0, 1), ("ry", 0, 2.0 * delta), ("rz", 1, -gamma * edge["w"]),
+            ("cx", 0, 1), ("s", 1)]
+=======
+    # theta = [zz1, kick1, mix1, kick2, mix2]
+    k = layer["index"]
+    w = edge["w"]
+    if k == 0:
+        # tunable 2-cx separator, then a symmetric RX kick on both endpoints: the kicks sit
+        # between the edge-colour passes, so each colour class acts as its own sub-layer.
+        d = theta[1]
+        return [("rzz", 0, 1, theta[0] * w), ("rx", 0, d), ("rx", 1, d)]
+    # closing layer: Clifford separator exp(+i pi/4 sign(w) ZZ) = CZ.(Sdg x Sdg), ONE cx per edge,
+    # again followed by colour-interleaved kicks.
+    d = theta[3]
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    m = theta[2] if layer["index"] == 0 else theta[4]
+    return [("rx", 0, m)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    if info["p"] == 3:
+        g, b, d = PACKED3
+        return list(g) + list(b) + list(d)
+=======
+    if info["p"] == 2:
+        # [zz1, kick1, mix1, kick2, mix2]: optimised once on small 3-regular graphs (ideal sim),
+        # then nudged (<0.02 rad) onto low-T gridsynth islands; no oracle calls.
+        return [-0.6374, 0.4567, 0.1046, 0.4566, -0.2791]
+>>>>>>> REPLACE

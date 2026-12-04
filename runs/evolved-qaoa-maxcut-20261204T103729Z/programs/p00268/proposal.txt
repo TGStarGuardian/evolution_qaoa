@@ -1,0 +1,53 @@
+The program's AR is dominated by one sharp angle (D1, the first kick after the YY seed layer: snapping it to -3pi/4 loses ~0.12 AR), while the later kicks are flat. I keep YY=3pi/4 (1 T) and M1=pi/2 (Clifford) on the lattice, keep D1 free, and re-optimise the remaining kick angles (D2, M2, D3, M3) with an explicit per-graph T-count penalty against the p=3 reference, which moves D2 from 0.564 to 0.523 for about +0.0013 ideal AR while keeping T at about 2900, under the 2928 limit.
+
+<<<<<<< BLOCK schedule
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+}
+
+# p = 3 with a YY pair-flip term in the middle layer (kappa_2), whose extra T cost is paid by
+# snapping gamma_2 = pi/4 and beta_2 = pi/8 onto the Clifford+T grid (1 T per rotation).
+# Free angles re-optimised by exact simulation on random n = 12 cubic graphs.
+# Island-funded version: YY term in layers 2 AND 3. Every free angle sits at the centre of a
+# low-T "island" of the eps = 1e-3 gridsynth cost of its compiled rz (islands are ~1e-3 rad wide,
+# the AR landscape is flat on ~1e-2 rad), which pays for the 18 extra kappa_3 rotations:
+#   rz(-gamma):      gamma_1 = 0.4565 (24 T), gamma_3 = 1.0555 (28 T)
+#   rz(kappa - pi):  kappa_2 -> rz(-2.94465) (22 T), kappa_3 -> rz(-3.0520) (28 T)
+#   rz(pi - 2 beta): beta_1 -> rz(2.0272) (24 T), beta_3 -> rz(2.75695) (22 T)
+YY3 = ([0.4565, math.pi / 4, 1.0555],
+       [(math.pi - 2.0272) / 2.0, math.pi / 8, (math.pi - 2.75695) / 2.0],
+       [0.0, math.pi - 2.94465, math.pi - 3.0520])
+
+
+# Two QAOA layers + one Clifford "local-search" layer (theta = gammas, betas, kappas, alphas):
+#   layer 1: plain cost layer gamma_1 + X mixer beta_1
+#   layer 2: gamma_2 = pi/4, beta_2 = pi/8 (1 T per rotation) + YY pair-flip term kappa_2
+#   layer 3: gamma_3 = pi/2 done as CZ (ONE cx per edge, no rotation) with interleaved mixer alpha_3
+# 90 cx instead of 108 (cx depth 20 instead of 24) and 84 synthesised rotations instead of 96.
+# Angles: exact-simulation optimum on 14 random n = 12 cubic graphs, then moved (<= 0.025 rad,
+# ideal AR -0.0006) to the centres of low-T islands of the eps = 1e-3 gridsynth cost:
+#   rz(-gamma_1) = rz(-0.5025) (22 T);  rz(2 beta_1 - pi) = rz(-2.02725) (24 T)
+#   rz(pi + kappa_2) = rz(3.318875) (22 T)
+#   rz(2 alpha_3 - pi) = rz(-2.8785), rz(pi/2 -+ 2 alpha_3) (22 T each)
+CZLS = ([0.5025, math.pi / 4, math.pi / 2],
+        [(math.pi - 2.02725) / 2.0, math.pi / 8, 0.0],
+        [0.0, 3.318875 - math.pi, 0.0],
+        [0.0, 0.0, (math.pi - 2.8785) / 2.0])
+
+
+# "Seed-and-sweep" schedule: ONE YY-rotation layer with interleaved kicks, then TWO Clifford CZ
+# sweeps (1 cx per edge each) with interleaved kicks: 4 cx per edge in total (72 cx at n = 12,
+# cx depth 16) instead of 6 (108). theta = [YY, D1, M1, D2, M2, D3, M3]; M1 = pi/2 is Clifford.
+# Angles from exact-simulation optimisation on random n = 12 cubic graphs.
+# YY = 3pi/4 and M1 = pi/2 stay on the Clifford+T lattice (1 T / Clifford). D1 is a sharp optimum
+# (snapping it to -3pi/4 costs ~0.12 AR) so it stays free; the four small angles are re-optimised
+# with a T-count penalty so the total stays under the p=3 reference (~2900 T vs 2928).
+SWEEP = [3 * math.pi / 4, -2.57777, math.pi / 2, 0.52335, -0.21504, 0.25404, -0.17477]
+
+
+def schedule(info, oracle):
+    return list(SWEEP)
+>>>>>>> BLOCK

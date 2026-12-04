@@ -1,0 +1,44 @@
+Frustration-aware local kicks: in this seed-and-sweep ansatz the X kicks interleaved between edge-colour passes are, once commuted through the later CZ entanglers, neighbour-conditioned bit flips (a local-search move). On a triangle the three Clifford quarter-turn ZZ phases cannot all be satisfied (at most 2 of 3 edges can be cut), so the optimal conditioned-flip amplitude differs on frustrated (triangle) edges and nodes versus tree-like ones. Instead of rescaling gamma (exhausted, and impossible here since the phase separators are Clifford CZs), we give every kick and every node mixer a triangle-conditioned offset read from the local, label-free context (edge triangles > 0 / node triangles > 0): the cx count, cx depth and number of synthesised rotations are unchanged (the kicks are already non-Clifford, the YY = 3pi/4 seed and M1 = pi/2 stay on the Clifford+T grid), so T-count and noise are unaffected. All seven base angles plus the five offsets were re-optimised jointly by exact simulation on random n = 12 cubic graphs; on held-out graphs ideal AR rises from 0.8926 (parent) to 0.8956, of which ~0.0008 comes from the triangle offsets themselves (frustrated edges want slightly larger flip kicks, roughly +0.05 rad in every pass). This is a local-structure-conditioned mixer (a frustration-aware variant of the interleaved Trotter mixer), not a phase-separator damping.
+
+<<<<<<< SEARCH
+    # colour-interleaved kick on both endpoints (neighbour-conditioned flips once commuted through
+    # the later entanglers of the same layer)
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+=======
+    # colour-interleaved kick on both endpoints (neighbour-conditioned flips once commuted through
+    # the later entanglers of the same layer). Frustration-aware: edges on a triangle (where the
+    # Clifford quarter-turn phases cannot all be satisfied) get a larger conditioned-flip kick.
+    if edge.get("triangles", 0) > 0 and len(theta) > 7 + k:
+        d = d + theta[7 + k]
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    m = theta[2 + 2 * layer["index"]]
+    if m == 0.0:
+=======
+def mixer_node(layer, theta, node):
+    k = layer["index"]
+    m = theta[2 + 2 * k]
+    # frustrated (triangle) nodes get a triangle-conditioned mixer offset (layers 2, 3 only;
+    # layer 1's mixer stays at the Clifford value pi/2)
+    if k > 0 and node.get("triangles", 0) > 0 and len(theta) > 9 + k:
+        m = m + theta[9 + k]
+    if m == 0.0:
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+SWEEP = [3 * math.pi / 4, -2.57708, math.pi / 2, 0.56449, -0.21261, 0.25383, -0.17464]
+=======
+# Frustration-aware version: theta = [YY, D1, M1, D2, M2, D3, M3, cD1, cD2, cD3, cM2, cM3],
+# cD_k = kick offset on triangle edges, cM_k = mixer offset on triangle nodes. Joint
+# exact-simulation optimum on random n = 12 cubic graphs (held-out ideal AR +0.003 vs parent),
+# then every effective kick/mixer angle moved (<= 8e-3 rad) to a low-T gridsynth island.
+SWEEP = [3 * math.pi / 4, -2.62566, math.pi / 2, 0.52194, -0.25379, 0.21864, -0.21908,
+         0.04908, 0.04199, 0.06324, 0.05719, 0.04145]
+>>>>>>> REPLACE

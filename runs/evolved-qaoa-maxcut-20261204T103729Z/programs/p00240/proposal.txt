@@ -1,0 +1,26 @@
+Idea: "T-lattice-funded seam kicks" (non-uniform Trotter weights of the interleaved mixer). (1) The merged target rotation after every layer-0 T-word, post1 = kick1 + c1 = 2.3825, lies within 0.027 rad of 3*pi/4 inside the flat AR plateau, so I snap it exactly onto the pi/4 lattice: that rotation becomes a single T instead of a ~22-T gridsynth rotation (about -150 T at n = 12, ideal AR change -0.001). (2) The freed T budget pays for a new mechanism: a small node-level X "seam kick" at the end of layers 0 and 1 (mixer_node, 0.05 and 0.03 rad). In the colour-interleaved ansatz every qubit receives exactly three equal kicks per layer, one after each of its edge gates, so the mixer weight between the last colour class of layer k and the first of layer k+1 is forced to equal the intra-layer weight. The seam kick breaks this constraint: it gives the layer boundary (where the phase-separator angle jumps from one T-word to the next / to the Clifford CZ) its own mixer weight, i.e. a non-uniform Trotter splitting of the mixer across colour classes, at zero cx cost and almost no T cost because the node rotation merges with the last kick/post and the next pre rotation on that qubit. Exact simulation on n = 12 cubic graphs: ideal AR 0.9051 -> 0.9061 with the T-count LOWER than the parent (ratio ~0.98 vs 0.986), cx count/depth unchanged, no oracle calls. Unlike ma-QAOA or ordinary QAOA beta retuning, no per-layer mixer exists here; the new parameter is the weight of the inter-layer seam relative to the intra-layer colour-class kicks, co-designed with a pi/4-lattice snap that pays for it. (Tried and rejected in quick tests: role-dithered pi/4 kicks on control only, pi/4 closing kick, Strang pre-kicks on word-layer controls - all lose AR.)
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+# Seam kicks: extra X rotation on every qubit at the end of layers 0 and 1 (none after the
+# closure). Gives the layer boundary its own mixer weight (non-uniform Trotter splitting of the
+# colour-interleaved mixer); merges into neighbouring rx rotations, so no cx and ~no T cost.
+SEAM_KICK = (0.05, 0.03, 0.0, 0.0)
+
+
+def mixer_node(layer, theta, node):
+    d = SEAM_KICK[min(layer["index"], 3)]
+    if layer["p"] != 3 or not d:
+        return []
+    return [("rx", 0, d)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# post1 snapped to 3*pi/4 exactly (single T per merged target rotation instead of ~22 T);
+# the T saved funds the seam kicks in mixer_node.
+ANGLES3 = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

@@ -1,0 +1,24 @@
+Idea: spend the unused cx-depth/T slack (depth ratio 0.83, T ratio 0.885) on a fourth "Clifford echo" pass restricted to edges with >= 2 common neighbours (diamond cores) only. A second CZ.(Sdg x Sdg) quarter-turn plus a small X kick re-Trotterises the mixer exactly where odd cycles make a single closing pass weakest, while the vast majority of edges (triangle-free in random cubic graphs) emit nothing, so cx depth and T-count barely grow and stay under the p=3 limits; the 4th-pass kick is a fraction of the layer-2 kick.
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+=======
+def structure(info):
+    return {"p": 4}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    k = min(layer["index"], 2)
+    w = edge["w"]
+=======
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    if layer["index"] >= 3:
+        # extra Clifford-echo pass, edges with >= 2 common neighbours (diamond cores) only
+        if (edge.get("triangles", 0) or 0) < 2 or abs(abs(w) - 1.0) > 1e-9:
+            return []
+        k4 = 0.3 * theta[6]
+        if w > 0:
+            return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, k4), ("rx", 1, k4)]
+        return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, k4), ("rx", 1, k4)]
+>>>>>>> REPLACE

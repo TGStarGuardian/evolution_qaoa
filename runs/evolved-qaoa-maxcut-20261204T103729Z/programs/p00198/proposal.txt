@@ -1,0 +1,8 @@
+T-budget re-allocation across depth ("Clifford-funded early mixing"): the parent switched off the colour-interleaved rx kicks in layer 1 to save T, leaving the first layer a plain QAOA layer in which each qubit is mixed only once after all three of its cost gates. Here the T-count is moved from the middle of the circuit to its start: the middle phase separator is placed exactly on the Clifford+T grid (gamma_2 = pi/4, 1 T per edge instead of ~30), and the ~500 T this frees funds small interleaved kicks eps_1 = 0.06 between the edge-colour passes of layer 1 (so layer 1 also becomes edge-Trotterised, like layers 2 and 3). Physically, the first layer acting on |+>^n is where the cost gates on one qubit commute exactly and the interleaved kicks create genuinely new (non-commuting) phase-flip correlations most cheaply, whereas gamma_2 sits in a flat direction of the landscape once the following kicks (eps_2) adapt. Quick exact-simulation tests on three n = 12 cubic graphs: ideal AR 0.8969 vs 0.8963 for the parent, with the same cx count/depth (20) and T 2850 (< the ~2930 limit). Unlike LR-QAOA or fixed-angle transfer, this is a joint design of which rotations are continuous and which lie on the Clifford+T grid, spending a fixed T budget where the circuit is most sensitive.
+
+<<<<<<< SEARCH
+CI3 = ([0.352, 0.8449, 0.0], [0.0, 0.2535, 0.3845], [1.0858, math.pi / 4, 0.1966])
+=======
+# T re-allocation: gamma_2 = pi/4 (1 T per edge) funds layer-1 interleaved kicks eps_1 = 0.06.
+CI3 = ([0.352, math.pi / 4, 0.0], [0.06, 0.2535, 0.3845], [1.0858, math.pi / 4, 0.1966])
+>>>>>>> REPLACE

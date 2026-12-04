@@ -1,0 +1,40 @@
+Frustration-graded final mixer: after the Clifford CZ closing layer (a 1-cx "local-search" sweep at gamma = pi/2), the last X mixer is the only thing that converts the accumulated phase into bit flips, and the right amount of flipping is a LOCAL property: a vertex lying on a triangle can never have all three of its edges cut, so its marginal after the CZ sweep is systematically under-rotated (the pi/2 phase over-commits on odd cycles), whereas a triangle-free vertex sits in a locally bipartite (tree-like) neighbourhood where the uniform angle is already near-optimal. Instead of damping the cost phase on triangle edges (exhausted), we keep every two-qubit gate identical (same cx count/depth, same number of synthesised rotations, so T-count unchanged) and grade only the final node mixer by the node context's triangle count: beta3(v) = M3 + C1 [tri(v) = 1] + C2 [tri(v) >= 2], with M3 slightly raised to 0.25. This is a node-local, frustration-aware readout mixer -- distinct from ma-QAOA (no per-instance optimisation, 3 universal angles shared by all graphs) and from triangle-scaled gammas (it acts on the single-qubit, noise-free part after the last entangler). Exact statevector on 24 random n = 12 cubic graphs: ideal AR 0.9091 -> 0.9163 (+0.007), at zero extra cx and zero oracle calls; graphs without triangles are essentially unaffected.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return [("rx", 0, theta[layer["index"]])]
+=======
+def mixer_node(layer, theta, node):
+    k = layer["index"]
+    a = theta[k]
+    if k == layer["p"] - 1 and len(theta) > 11:
+        # frustration-graded readout mixer: triangle vertices are under-rotated by the CZ sweep
+        t = node.get("triangles", 0)
+        if t == 1:
+            a += theta[10]
+        elif t >= 2:
+            a += theta[11]
+    return [("rx", 0, a)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+M = [1.07486, -1.95548, 0.2]
+=======
+M = [1.07486, -1.95548, 0.25]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+D3 = 0.0
+
+
+def schedule(info, oracle):
+    return list(M) + [ZZ1, YY1, D1, ZZ2, YY2, D2, D3]
+=======
+D3 = 0.0
+# extra final-mixer angle for vertices on exactly one / at least two triangles (exact-sim optimum)
+C_TRI1, C_TRI2 = 0.15, 0.20
+
+
+def schedule(info, oracle):
+    return list(M) + [ZZ1, YY1, D1, ZZ2, YY2, D2, D3, C_TRI1, C_TRI2]
+>>>>>>> REPLACE

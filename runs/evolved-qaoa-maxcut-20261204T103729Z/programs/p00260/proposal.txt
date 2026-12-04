@@ -1,0 +1,16 @@
+Idea: triangle-gated YY pair-flip term. The YY term exp(-i kappa YY/2) that shares the cx pair of the phase separator acts as a correlated pair-flip (a counterdiabatic-like correction) on an edge; on an edge that lies in a triangle this correction is mis-directed in the closing layer, because a triangle is necessarily frustrated (at least one of its three edges is uncut in every optimum), so the small late pair-flip kappa_3 cannot improve all three edges at once and mainly costs a synthesised rotation (~25 T) per edge. The rule uses only the local edge context: in the last layer, edges with a common neighbour (triangles > 0) fall back to the plain RZZ phase separator, while triangle-free edges (locally tree-like, where the fixed angles and kappa were tuned) keep ZZ+YY; the middle-layer YY term is kept everywhere (exact simulation shows it is useful on triangle edges too, while removing it costs ~0.006 AR). On n = 12 cubic graphs this is AR-neutral within 1e-3 in ideal simulation and removes one non-Clifford rotation per triangle edge (T-count -60..-220 per graph with triangles, same cx count/depth), moving the program to a cheaper T niche. Unlike the exhausted triangle damping/rescaling of gamma or beta, this changes which operator the template emits (the generator set is chosen by local frustration), not the size of an angle; it differs from ADAPT-/CD-QAOA in that the operator choice is a fixed, label-free local rule with no oracle calls.
+
+<<<<<<< SEARCH
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+=======
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if k == p - 1 and edge.get("triangles", 0) > 0:
+        # frustration gate: a triangle edge cannot profit from the closing-layer pair-flip
+        # (some edge of every triangle stays uncut), so it gets the plain phase separator
+        # and saves one synthesised rotation; triangle-free edges keep ZZ + YY.
+        kappa = 0.0
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+>>>>>>> REPLACE

@@ -1,0 +1,13 @@
+The parent leaves the closing CZ layer's two free angles unused (final node rx 0.2, CZ-interleaved kick D3 = 0). In the Clifford CZ closing layer the interleaved rx kick acts, once commuted through the later colour passes, as a neighbour-conditioned flip, and it only pays off together with a re-tuned final mixer rx, because the two jointly set the last-layer local-search strength. I set the final mixer to 0.26235 and turn on a small D3 = 0.0895 kick on both endpoints of every CZ edge, so the cheap 1-cx closing layer becomes a richer coupled kick-plus-mixer local search at no extra cx or T-count beyond the two small rotations.
+
+<<<<<<< SEARCH
+M = [1.07486, -1.95548, 0.2]
+=======
+M = [1.07486, -1.95548, 0.26235]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+D3 = 0.0
+=======
+D3 = 0.0895
+>>>>>>> REPLACE

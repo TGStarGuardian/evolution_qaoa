@@ -1,0 +1,11 @@
+The middle layer's 2-cx Cartan gate has RX on the control and RZ on the target inside the cx pair, leaving the target's rotation Z-only. I add an in-pair RX(pi/4) on the target (it commutes with the cx target leg; a single-T angle, so it fits the T budget), making the target rotation a full RZ.RX and adding a Clifford+T-cheap pair-flip/ZZ mixing term at zero extra cx; untuned in this probe, so it tests whether an extra in-pair axis helps once the optimiser re-tunes the other angles.
+<<<<<<< SEARCH
+                ("rz", 1, (theta[5] + t * theta[10]) * w),
+=======
+                ("rz", 1, (theta[5] + t * theta[10]) * w), ("rx", 1, theta[15]),
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    return list(M) + [ZZ1, D1, ZZ2, A2, D3] + TRI_E + TRI_N
+=======
+    return list(M) + [ZZ1, D1, ZZ2, A2, D3] + TRI_E + TRI_N + [math.pi / 4]
+>>>>>>> REPLACE

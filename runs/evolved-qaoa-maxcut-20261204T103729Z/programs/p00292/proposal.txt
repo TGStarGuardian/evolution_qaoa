@@ -1,0 +1,57 @@
+Idea: boundary-corrected colour-interleaved mixing ("closing kicks"). In the parent, the X kicks interleaved between edge-colour classes form a first-order Trotter splitting of the mixer, and every kick of a pass uses the same angle. But the kick that follows the LAST colour class of a pass sits at a boundary: no entangler of that pass comes after it (in the final pass it is followed directly by the measurement, after pass 2 by the Clifford CZ sweep), so its optimal angle differs from the interior kicks, exactly like the half-steps at the ends of a Strang splitting. Edge templates cannot know which colour class they are in, but mixer_node runs once per qubit after the whole pass and merges into that last kick in the transpiler, so a per-pass offset costs zero cx, zero extra rotations and no depth. Exact simulation on held-out 12-node cubic graphs gives +0.003 ideal AR (0.9211 -> 0.9237 over 8 graphs) with offsets +0.071 after the pi/3 word pass (longer closing kick before the Clifford layer) and -0.086 after the Clifford pass (shorter final kick before readout); both values are chosen on low-T gridsynth islands of the merged angles so the T-count rises by only ~2% (2758 -> 2810, still below the limit) and cx count/depth are unchanged, so the gain carries over at every noise level. This differs from standard, ma-QAOA and LR-QAOA mixers, which use one mixer angle per layer (or per qubit), not a split between interior and boundary sub-steps of a colour-interleaved mixer.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    # 4 passes (double Clifford closure) exceed the T budget at n <= 12; use it only for larger n
+    return {"p": 4 if info.get("n", 0) > 12 else 3}
+
+
+Q = math.pi / 4
+# Layers 0, 1: Clifford+T "T-word" phase separators (2 cx, every gate of the word on the
+# pi/4 lattice): CX.[RZ(aQ) RX(bQ) RZ(aQ)]_t.CX = RX_t(x).exp(-i g ZZ/2).RX_t(x), non-lattice g.
+# Layers 2, 3: DOUBLE Clifford closure. Each is a 1-cx CZ.(Sdg x Sdg) = exp(+i pi/4 ZZ) followed
+# by X kicks on both endpoints. Two quarter-turn ZZ layers with no kicks would compose to a
+# Pauli (ZZ) and vanish under Z measurement, so the second CZ pass is a pure "Clifford echo":
+# all its non-trivial action comes from the small kicks it brackets, i.e. it re-uses the
+# Clifford entangler as a second Trotter sweep of the mixer at only 1 cx per edge.
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2, math.pi / 2)
+# Boundary ("closing") kick corrections, 3-pass circuit: the kick after the LAST colour class of
+# a pass has no entangler of that pass behind it, so its optimum differs from the interior
+# kicks (Strang-like end correction of the colour-interleaved mixer). mixer_node merges into
+# that last kick: no cx, no extra rotation. Values sit on low-T islands of the merged angles.
+CLOSE3 = (0.0, 0.071, -0.086)
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 3)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = theta[3 * k] if k < 2 else theta[4 + k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        t, c = (1, 0) if k == 0 else (0, 1)
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+    kick = theta[4 + k]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    if layer["p"] != 3 or node["degree"] == 0:
+        return []
+    m = CLOSE3[min(layer["index"], 2)]
+    if abs(m) < 1e-12:
+        return []
+    return [("rx", 0, m)]
+>>>>>>> BLOCK

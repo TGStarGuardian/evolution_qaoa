@@ -1,0 +1,16 @@
+Pinning layer 0 of the parent to the pi/4 lattice (kick pi/4, post 3pi/4, pre pi/2) trades away ideal AR (full eval -0.007 vs seed) for T-count it does not need, since T-count is only 0.66 of the limit; I restore the free layer-0 word-angle mixing (kick 0.5025, post 2.3825, pre 1.8245, on 22-T gridsynth islands) so the by-product RX residue of the T-word is cancelled by tuned kicks, keeping the interleaved-kick plus Clifford CZ closing structure and the T-budget at ~0.94.
+
+<<<<<<< SEARCH
+        if k == 0:
+            # by-product mixing: the word's own RX_t(x) residue (x = 1.2859) supplies the kicks
+            # x + pre = pi - 0.285, x + post = pi + 0.500; control kick pi/4: all on the lattice
+            kick, post, pre = Q, 3 * Q, 2 * Q
+        a, b = WORDS[k]
+=======
+        a, b = WORDS[k]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+ANGLES3 = (math.pi / 4, 3 * math.pi / 4, math.pi / 2, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

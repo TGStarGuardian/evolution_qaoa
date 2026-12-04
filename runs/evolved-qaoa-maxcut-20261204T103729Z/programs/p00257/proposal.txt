@@ -1,0 +1,14 @@
+Idea: keep the parent ansatz but co-design the schedule with the Clifford+T lattice: post1 (the layer-0 target kick, which merges with the word's RX by-product) is snapped to exactly 3*pi/4 so that rotation costs 1 T instead of ~30 T per edge, while the other angles stay at their exact-simulation optimum on 22-T islands (the AR landscape is flat to ~1e-3 within +-0.03 rad, and the snap moves post1 by only 0.026 rad). The freed T-budget gives margin under the hard T limit, and the oracle is deliberately unused (zero classical overhead).
+
+<<<<<<< BLOCK schedule
+# (kick1, post1, pre1, kick2, post2, pre2, kick3, kick4): exact-simulation optimum of the
+# 4-pass ansatz on random 12-node cubic graphs (ideal AR 0.918 vs 0.908 for 3 passes).
+ANGLES4 = (0.5053, 2.4081, 1.8344, 0.4567, 1.4466, 0.8906, 0.2723, 0.0931)
+# 3-pass angles: post1 snapped to 3*pi/4 (single T after each layer-0 word, no synthesised
+# rotation); the remaining angles sit on low-T gridsynth islands inside the flat AR region.
+ANGLES3 = (0.5025, 3.0 * math.pi / 4.0, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+
+
+def schedule(info, oracle):
+    return list(ANGLES4 if info["p"] >= 4 else ANGLES3)
+>>>>>>> BLOCK

@@ -1,0 +1,26 @@
+The parent spends its last 4 cx layers on a second 1-cx Clifford CZ pass, but its two closures kick opposite endpoints with mismatched angles, so the extra pass destroys AR (ideal 0.863 vs 0.925 for the 3-layer word-word-CZ family). Idea: treat the two consecutive gamma = pi/2 CZ passes as one "double Clifford closure" - a two-step echo whose only variational freedom is a DECREASING ramp of colour-interleaved rx kicks applied to the SAME endpoint in both passes (0.295 then 0.1775), with the pass-1 word re-tuned to feed it (control kick 0.3275, paired post 1.48 with the pi/4-lattice pair sum kept). Unlike standard or linear-ramp QAOA the last two layers have no tunable gamma and cost half the cx of a QAOA layer; the ramp lives entirely in single-qubit kicks, all on 22-T gridsynth islands, so the rotation count and T-count stay at the parent's level. A statevector optimisation on n = 12 3-regular graphs gives ideal AR 0.902 against 0.863 for the parent at identical cx depth. (Measured but not submitted because they break the T limit: kicking both endpoints in the first closure reaches ideal 0.932, both endpoints in both closures 0.938, at T ratio 1.01 and 1.14.)
+
+<<<<<<< SEARCH
+KICK_TAIL = (0.5025, 0.0)
+K1_PASS1 = 0.3850
+KB_NODE = 0.2630
+=======
+# Double Clifford closure: two CZ passes, same-endpoint decreasing kick ramp (22-T islands).
+KICK_TAIL = (0.2950, 0.0)
+K1_PASS1 = 0.3275
+KB_NODE = 0.1775
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+PAIR_SUM = (None, 3 * Q)
+# (kick0, post0, pre0, kick1, post1, pre1, kick2)
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 3 * Q - 1.3740, 0.2630)
+=======
+PAIR_SUM = (None, 3 * Q)
+# (kick0, post0, pre0, kick1, post1, pre1, kick2)
+ANG = (0.5025, 2.3825, 1.8245, 0.3275, 1.4800, 3 * Q - 1.4800, 0.2950)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 1, KB_NODE)]
+=======
+        return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, KB_NODE)]
+>>>>>>> REPLACE

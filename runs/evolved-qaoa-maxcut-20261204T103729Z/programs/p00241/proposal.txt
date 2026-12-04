@@ -1,0 +1,21 @@
+Frustration-graded interleaved kicks (local mixer sub-steps) on top of the Clifford+T T-word family. In this ansatz the mixer is not a separate layer: every edge gate is immediately followed by an X kick, so the kick that follows a given edge is a local Trotter sub-step of the mixer attached to that edge. That makes the per-edge kick, rather than the phase angle, the natural place to use local structure: an edge lying in a triangle (edge ctx triangles > 0) is frustrated (it cannot be cut together with both triangle partners), so the amplitude its phase kick builds is less reliable and should be redistributed a bit faster through that edge's own control-side kick. Unlike the exhausted triangle damping/rescaling of global gamma/beta, the phase separator stays exactly the same pi/4-lattice Clifford+T word on every edge (no new synthesised phase angles, the target-side by-product cancellation is untouched), and only the control's sub-step of the first word layer is graded (+0.051 rad); grading the target post-rotation or the second layer knocked angles off their 22-T gridsynth islands and pushed the T-count over the limit, so this version is kept T-safe (n=12 T ratio ~0.96 in a local check). Honest expectation: in exact simulation on 10 held-out 12-node cubic graphs the effect is neutral (ideal AR 0.9290 vs 0.9292), and a fitted per-layer offset gained only +0.0003 on its training set; I also tested and rejected discrete per-edge word switching (g = pi/4, 0.548, 1.424 words on triangle edges: -0.003..-0.03), sign-flipped or dropped Clifford closures on triangle edges (-0.02..-0.04), Y-axis kicks on triangle edges (-0.03), triangle-local CZ pre-entanglers (-0.2), and a 4th Clifford-closure pass restricted to triangle-free edges (+0.009 ideal but T ratio ~1.5). Together these indicate the triangle feature carries very little usable signal for this ansatz at n = 12.
+
+<<<<<<< SEARCH
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2, math.pi / 2)
+=======
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2, math.pi / 2)
+# Frustration-graded mixer sub-step: extra X kick on the control after a T-word on an edge
+# that lies in a triangle (per word layer). The word and its target-side by-product
+# cancellation are unchanged; only the control's Trotter sub-step of the mixer grows.
+TRI_KICK = (0.051, 0.0)
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+=======
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        if edge.get("triangles", 0) > 0:
+            kick += TRI_KICK[k]
+>>>>>>> REPLACE

@@ -1,0 +1,13 @@
+Relocate the triangle-frustration mixer shift from the closing mixer to the middle-layer mixer (T-neutral): frustrated nodes get their extra rotation right after the YY pair-flip, before the Clifford CZ sweep, rather than after it.
+
+<<<<<<< SEARCH
+    if k == layer["p"] - 1:
+        # Frustration-aware closing mixer: nodes on triangles cannot satisfy all their edges,
+        # so the post-CZ-sweep decision rotation is strengthened in proportion to local frustration.
+        a += FRUST * min(node.get("triangles", 0), 2)
+=======
+    if k == 1:
+        # Frustration-aware middle mixer: nodes on triangles cannot satisfy all their edges,
+        # so the pre-CZ-sweep rotation is strengthened in proportion to local frustration.
+        a += FRUST * min(node.get("triangles", 0), 2)
+>>>>>>> REPLACE

@@ -1,0 +1,9 @@
+Graph-state preparation: replace the plain |+> start by the Clifford graph state CZ|+>^n (one cx per edge, zero T), so the first tunable RZZ + kick layer acts on an already entangled stabiliser state, effectively adding a free Clifford layer (a 4th interaction layer) to the kicked family within the cx-depth limit.
+
+<<<<<<< SEARCH
+def initial_edge(theta, edge):
+    return []
+=======
+def initial_edge(theta, edge):
+    return [("cz", 0, 1)]
+>>>>>>> REPLACE

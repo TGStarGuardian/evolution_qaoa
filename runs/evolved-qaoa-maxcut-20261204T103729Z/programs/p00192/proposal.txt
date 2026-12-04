@@ -1,0 +1,9 @@
+Lattice absorption of the word by-product: in the layer-0 T-word gate the target receives, after the second cx, a single merged X rotation post = kick + c1, where c1 = pi - x1 = 1.8557 cancels the word's RX by-product and kick is the interleaved mixer kick. The exact-simulation optimum of the kick (0.4999) makes this sum 2.3556, i.e. 3*pi/4 to within 6e-4 rad: the "mixer + by-product cancellation" on the target is, at the optimum, a lattice (single-T) rotation. Instead of placing post on a 22-T gridsynth island we put it exactly on 3*pi/4, so every target segment that ends a layer-0 word without a following generic rotation compiles to Clifford+T (one T instead of ~22-35 T). Equivalently the ansatz is reparametrised so that the target-side kick is defined as 3*pi/4 - c1 (tied to the word's own by-product) rather than being a free angle; the control-side kick keeps its island value. Quick exact simulation on two random 12-node cubic graphs: ideal AR 0.9167 vs 0.9174 for the parent (within the landscape flatness) with T-count 2594 vs 2754 (-6%) at identical cx count/depth, so noise behaviour is unchanged. This differs from earlier gamma/beta snapping: the snapped quantity is a compiled composite (mixer kick + Clifford-word by-product correction), not a QAOA angle. (Tested and rejected in the same session: moving all closing-layer kicks to a final rx(pi/4) layer, since 3*0.263 ~ pi/4, loses 0.08 AR, showing the interleaving is essential; snapping layer-1 post to pi/2 loses 0.018.)
+
+<<<<<<< SEARCH
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# post1 = kick1 + c1 sits exactly on the T lattice: 0.4999 + 1.8557 = 2.3556 ~ 3*pi/4, so the
+# merged target rotation after each layer-0 word is a single T instead of a synthesised angle.
+ANGLES = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

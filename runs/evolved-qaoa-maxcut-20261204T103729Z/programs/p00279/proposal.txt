@@ -1,0 +1,39 @@
+Explanation: Double one-sided Clifford closure (p=4). The parent uses only ~20 of the 24 allowed cx layers (two 2-cx T-word passes + one 1-cx CZ closure); the spare ~4 cx layers exactly fit a second 1-cx CZ (gamma=pi/2, T-free) closure pass, giving a Clifford 'CZ-kick-CZ-kick' tail instead of one coarse pi/2 phase step. To stay inside the T budget the two closures split the non-Clifford rx kicks between the edge endpoints: closure A kicks only local qubit 0 (gridsynth island 0.5025), closure B only local qubit 1 (island 0.263), so the total number of non-lattice rotations, hence T-count, equals the parent's while the phase-separator count grows to four. Unlike QAOA+/ma-QAOA this adds depth only as Clifford entanglers with endpoint-alternating mixer kicks. Quick n=8 tests: the symmetric two-sided version (kicks 0.3/0.1) raised ideal AR 0.9535->0.9613 but exceeds the T limit (ratio ~1.2); this T-neutral one-sided version passes limits but loses AR on the smoke graph, which tells the search that interleaved two-sided kicks, not CZ count, carry the closure's benefit.
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+=======
+def structure(info):
+    return {"p": 4}
+
+
+KICK_TAIL = (0.5025, 0.0)
+K1_PASS1 = 0.3850
+KB_NODE = 0.2630
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    kick = th[6]
+    if w > 0:
+=======
+    ph = ("sdg" if w > 0 else "s")
+    if layer["index"] >= 3:
+        return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 1, KB_NODE)]
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, KICK_TAIL[0])]
+    if w > 0:
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+    gammas, betas = FIXED[min(info["p"], 3)]
+    return list(gammas) + list(betas)
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+        kick, post = th[3 * k], th[3 * k + 1]
+=======
+        kick, post = (th[0] if k == 0 else K1_PASS1), th[3 * k + 1]
+>>>>>>> REPLACE

@@ -1,0 +1,28 @@
+Idea: "one synthesised entangler, two Clifford echoes" (word -> CZ -> CZ). The parent spends 2 cx per edge on two non-Clifford phase separators and 1 cx per edge on one Clifford closure (5 cx/edge). Here only the FIRST pass is a fractional-angle T-word separator (2 cx, g = 0.548, acting on the product state where a small angle matters most); both later passes are 1-cx Clifford CZ.(Sdg x Sdg) = exp(+i pi/4 ZZ) sweeps with colour-interleaved X kicks. Two bare quarter-turn ZZ sweeps would compose to a Pauli and do nothing, so the middle pass acts purely through the kicks it brackets: commuted through the later CZs of the sweep, each kick becomes exp(-i a X_v Z_{later neighbours}), a neighbour-conditioned flip, i.e. a second and third "local-search" Trotter sweep at half the entangling cost. This cuts cx count from 5 to 4 per edge (72 instead of 90 at n = 12, cx-depth ratio 0.83 -> 0.67) and T-count ratio 0.99 -> ~0.91, trading some ideal AR for a ~20% lower noise decay rate (in the n = 8 smoke test it already beats the parent at p2 = 1e-2). Unlike LR-/fixed-angle/ma-QAOA, the non-Clifford resource is concentrated in a single layer and all remaining entanglement is Clifford; kicks sit on 22-T gridsynth islands (0.385 for the echo pass, 0.2535 for the closing pass, picked by a small grid scan over island values).
+
+<<<<<<< SEARCH
+    return {"p": 4 if info.get("n", 0) > 12 else 3}
+=======
+    return {"p": 3}
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    k = min(layer["index"], 3)
+    w = edge["w"]
+=======
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    if k >= 1 and abs(abs(w) - 1.0) <= 1e-9:
+        # passes 1 and 2: 1-cx Clifford quarter-turn ZZ + interleaved X kicks (theta[3..6])
+        ka, kb = theta[2 * k + 1], theta[2 * k + 2]
+        ph = "sdg" if w > 0 else "s"
+        return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, ka), ("rx", 1, kb)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    return list(ANGLES4 if info["p"] >= 4 else ANGLES3)
+=======
+    # (kick1, post1, pre1) of the single T-word pass, then (kick_q0, kick_q1) of the Clifford
+    # echo pass and of the Clifford closing pass; all kicks on 22-T gridsynth islands.
+    return [0.5025, 2.3825, 1.8245, 0.3850, 0.3850, 0.2535, 0.2535]
+>>>>>>> REPLACE

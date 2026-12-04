@@ -1,0 +1,11 @@
+Idea: "measurement-edge pruning" of the kick sequence. In the final Clifford CZ sweep every qubit receives an X kick after each of its edge gates, and the kick that follows a qubit's LAST CZ is merged with the node mixer M3 into a single synthesised rotation (about 25 T and 2 noisy sx per qubit) that acts directly before the Z-basis readout; the old optimum had D3 + M3 = 0.08 rad there, i.e. the search was already trying to switch that rotation off. I tie the closing mixer to the kick, M3 = -D3 exactly, so the last kick of every qubit cancels identically: the trailing run compiles to a bare Sdg (zero T, zero sx), removing 12 of the 108 synthesised rotations (T-count about -11%) and 24 noisy sx gates, while all other angles stay on their low-T gridsynth islands (re-optimising them under the constraint moved them < 0.03 rad and gained < 1e-4 AR but cost ~6 T per rotation, so it is not worth it); exact simulation on random n = 12 cubic graphs gives an ideal-AR change below 1e-3, offset by the removed single-qubit noise. Unlike snapping individual angles to pi/4 (which I verified destroys the AR here: lattice kicks/T-words in any sweep drop AR to < 0.83), this makes a whole class of compiled rotations Clifford through a linear constraint between two schedule parameters, a schedule principle (prune the non-entangled pre-measurement mixer slice of an interleaved-kick ansatz) that standard QAOA, with its separate full mixer layer, does not have.
+
+<<<<<<< SEARCH
+SWEEP = [3 * math.pi / 4, -2.57708, math.pi / 2, 0.56449, -0.21261, 0.25383, -0.17464]
+=======
+# Measurement-edge pruning: M3 = -D3 exactly, so the kick after each qubit's LAST CZ (which would
+# act right before readout) cancels and that run compiles to a bare Sdg (0 T, 0 sx): 12 fewer
+# synthesised rotations. D1, D2, M2, D3 stay on their low-T gridsynth islands (off-island: ~31 T each).
+_D3 = 0.25383
+SWEEP = [3 * math.pi / 4, -2.57708, math.pi / 2, 0.56449, -0.21261, _D3, -_D3]
+>>>>>>> REPLACE

@@ -1,0 +1,13 @@
+Snap the middle-layer end-mixer a_2 to pi/4 (1 T per qubit instead of ~30), freeing roughly 350 T of the T budget at a small AR cost; this makes a T-cheap niche variant of the colour-interleaved CZ-closing family, whose headroom can fund a later non-Clifford final mixing rotation.
+
+<<<<<<< BLOCK schedule
+# theta = [gamma_1, gamma_2, (unused), eps_1..3, a_1..3, kappa_1..3]
+# a_1 = a_2 = pi/4 (1 T each), a_3 = 0 (Clifford): T-cheap variant.
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, math.pi / 4, 0.0],
+       [0.0, 0.0, 0.0])
+
+
+def schedule(info, oracle):
+    g, e, a, kk = CI3
+    return list(g) + list(e) + list(a) + list(kk)
+>>>>>>> BLOCK

@@ -1,0 +1,66 @@
+Replace the ZZ+YY final layer by a one-cx Clifford CZ closing layer (gamma = pi/2, zero T) and interleave small rx kicks on both endpoints after every edge gate of all three layers (between colour classes, acting as neighbour-conditioned flips); the freed cx and T budget lowers noise, and the kicks add expressivity that the pure RZZ layers lack. Angles use Clifford+T-friendly gamma_2 = pi/4, beta_2 = pi/8 plus low-T-island values for the others.
+
+<<<<<<< SEARCH
+    t = edge.get("triangles", 0)
+    if t:
+        gamma = gamma * (1.0 - 0.08 * min(t, 2))
+    w = edge["w"]
+    k = layer["index"]
+    if k == layer["p"] - 1 and len(theta) > 2 * layer["p"]:
+        # Final layer: ZZ phase and a YY rotation sharing ONE cx pair.
+        # cx (rx(a) x rz(b)) cx = exp(-i a XX/2) exp(-i b ZZ/2); the S frame turns XX into YY.
+        a = theta[2 * layer["p"]] * w
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, a), ("rz", 1, -gamma * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * w)]
+=======
+    w = edge["w"]
+    k = layer["index"]
+    p = layer["p"]
+    d = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    kick = [("rx", 0, d), ("rx", 1, d)] if d != 0.0 else []
+    if k == p - 1 and len(theta) > 2 * p:
+        # Final layer: Clifford phase exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg): ONE cx, zero T,
+        # followed by interleaved endpoint kicks.
+        ph = "sdg" if w >= 0 else "s"
+        return [("cz", 0, 1), (ph, 0), (ph, 1)] + kick
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * w)] + kick
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    if layer["index"] == layer["p"] - 1 and len(theta) > 2 * layer["p"]:
+        return []
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+FIXED = {
+    1: ([0.616], [0.393], 0.0),
+    2: ([0.488, 0.898], [0.555, 0.293], 0.0),
+    3: ([0.4062, 0.8118, 0.93355], [0.5931, 0.4383, 0.22805], 0.07935),
+}
+
+
+def schedule(info, oracle):
+    gammas, betas, a_yy = FIXED[info["p"]]
+    return list(gammas) + list(betas) + [a_yy]
+=======
+FIXED = {
+    1: ([0.616], [0.393], [0.0]),
+    2: ([0.488, 0.898], [0.555, 0.293], [0.0, 0.0]),
+    # layer 3 gamma is unused (CZ closure, gamma = pi/2); kicks interleaved in every layer
+    3: ([0.5025, math.pi / 4, math.pi / 2], [(math.pi - 2.02725) / 2.0, math.pi / 8, 0.0],
+        [0.0, 0.0, 0.25]),
+}
+
+
+def schedule(info, oracle):
+    gammas, betas, kicks = FIXED[info["p"]]
+    return list(gammas) + list(betas) + list(kicks)
+>>>>>>> REPLACE

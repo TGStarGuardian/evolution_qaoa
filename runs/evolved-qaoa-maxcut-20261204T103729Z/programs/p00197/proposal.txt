@@ -1,0 +1,29 @@
+Frustration-adapted local driver: nodes that sit on a triangle (node ctx "triangles" > 0) carry intrinsically frustrated couplings (at most 2 of the 3 triangle edges can be cut), so instead of weakening their couplings (triangle damping of gamma, exhausted) we give them a stronger transverse driver at the end of the middle layer, a_2 = 0.6944 instead of 0.6283, chosen on the same low-T gridsynth island (22 T) as the parent's a_2 so the change is exactly T-neutral and cx-neutral. Exploration notes for the search: a triangle-edge-dependent stronger interleaved kick in layer 3 gave +0.0016 ideal AR on held-out n = 12 cubic graphs but breaks the a_3 = 0 cancellation and pushes T-count above the limit (up to 3150); in layers 1-2 any triangle-dependent kick leaves the low-T islands (+14 T per occurrence, n = 8 smoke ratio 1.02), so the T-free place for local frustration information is the node-level closing mixer of layer 2, which is what this variant probes (exact statevector on 24 graphs: -0.0005 ideal AR, i.e. this local degree of freedom is nearly flat; the useful local signal is in the last layer).
+
+<<<<<<< SEARCH
+    k = layer["index"]
+    p = layer["p"]
+    return [("rx", 0, theta[2 * p + k] - theta[p + k])]
+=======
+    k = layer["index"]
+    p = layer["p"]
+    a = theta[2 * p + k]
+    if k == 1 and node["triangles"] > 0 and len(theta) > 4 * p:
+        # frustrated node: stronger closing driver, on the same 22-T gridsynth island as a_2
+        a = theta[4 * p]
+    return [("rx", 0, a - theta[p + k])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    g, e, a, kk = CI3
+    return list(g) + list(e) + list(a) + list(kk)
+=======
+# closing layer-2 driver on triangle nodes (theta[12]); low-T island, T-neutral
+A2_TRI = 0.6944
+
+
+def schedule(info, oracle):
+    g, e, a, kk = CI3
+    return list(g) + list(e) + list(a) + list(kk) + [A2_TRI]
+>>>>>>> REPLACE

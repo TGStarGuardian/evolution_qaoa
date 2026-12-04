@@ -1,0 +1,79 @@
+The parent's weakness is that its closing CZ layer pairs with a bad beta_3 and its three layers each mix only once, so it loses ~0.05 AR versus the seed. I transplant the colour-interleaved mixing structure (small rx kicks on both endpoints after every edge gate, so each qubit is mixed between its three successive cost gates) with a Clifford 1-cx CZ closing layer (gamma = pi/2), and add a twist: the layer-end mixers a_1 and a_2 both sit on the 1-T grid point pi/4 (the saved T funds a continuous eps and gamma), and a_3 = 0 is Clifford.
+
+<<<<<<< SEARCH
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if k == p - 1 and kappa == 0.0 and w == 1.0 and abs(gamma - math.pi / 2) < 1e-9:
+        # last layer at gamma = pi/2: exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg), 1 cx and Clifford
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+    # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+    # cx (rx_c(kappa) x rz_t(-gamma)) cx = exp(-i kappa XX/2) exp(+i gamma ZZ/2);
+    # conjugating with S on both qubits maps XX -> YY and leaves ZZ unchanged.
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1),
+            ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    eps = theta[p + k]
+    kappa = theta[3 * p + k] if len(theta) > 3 * p + k else 0.0
+    if k == p - 1 and w == 1.0:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to global phase: 1 cx, Clifford
+        gates = [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    elif kappa != 0.0:
+        gamma = theta[k]
+        # exp(+i gamma w ZZ/2) exp(-i kappa w YY/2) in the same 2 cx as a plain RZZ
+        gates = [("sdg", 0), ("sdg", 1),
+                 ("cx", 0, 1),
+                 ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+                 ("cx", 0, 1),
+                 ("s", 0), ("s", 1)]
+    else:
+        gamma = theta[k] if k < p - 1 else math.pi / 2
+        gates = [("rzz", 0, 1, -gamma * w)]
+    return gates + [("rx", 0, eps), ("rx", 1, eps)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    # end-of-layer rotation; merges with the last interleaved rx(eps) into rx(a_k)
+    k = layer["index"]
+    p = layer["p"]
+    return [("rx", 0, theta[2 * p + k] - theta[p + k])]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+YY3 = ([0.4667, math.pi / 4, math.pi / 2], [0.5557, math.pi / 8, 0.1], [0.0, 0.175, 0.0])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p
+=======
+# theta = [gamma_1, gamma_2, (unused), eps_1..3, a_1..3, kappa_1..3]
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, math.pi / 4, 0.0],
+       [0.0, 0.0, 0.0])
+
+
+def schedule(info, oracle):
+    g, e, a, kk = CI3
+    return list(g) + list(e) + list(a) + list(kk)
+>>>>>>> REPLACE

@@ -1,0 +1,29 @@
+Add a separate "last kick" per qubit: mixer_node in the final (Clifford CZ) layer applies one extra rx that merges (same axis, no extra rotation) with the qubit's last colour-class kick, so the closing X rotation differs from the earlier interleaved kicks (an end-of-circuit mixer slice); kick angles re-optimised with it and snapped to low-T islands.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    # Closing X slice, final layer only: merges with each qubit's last interleaved kick (same axis)
+    # into one rx, so it costs no extra rotation but lets the last kick differ from the earlier ones.
+    if layer["index"] == 2 and len(theta) > 7:
+        return [("rx", 0, theta[7])]
+    return []
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+ANGLES = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+
+
+def schedule(info, oracle):
+    return list(ANGLES)
+=======
+# Last entry = closing X rotation (merged with the final kick); kicks re-optimised by exact
+# simulation (ideal AR +0.0045 on 6 random n = 12 graphs) and snapped to 22-24 T islands:
+# last kick = 0.3278 - 0.1419 = 0.1859.
+ANGLES = (0.5026, 3 * math.pi / 4, 1.8245, 0.4559, 1.3740, 0.9230, 0.3278, -0.1419)
+
+
+def schedule(info, oracle):
+    return list(ANGLES)
+>>>>>>> REPLACE

@@ -1,0 +1,15 @@
+Lattice-kick last layer: after every ZZ+YY edge gate of the final layer both endpoints get an rx(pi/4) (a single T on the lattice), i.e. a colour-interleaved, Trotter-split pi/4 mixer piece, and the final node mixer is shifted by -0.5 rad to offset the accumulated three kicks per node on a cubic graph. It adds no cx and only a few T, testing whether Clifford+T-lattice kicks can replace one fine-tuned mixer.
+
+<<<<<<< SEARCH
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+=======
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)] + ([("rx", 0, math.pi / 4), ("rx", 1, math.pi / 4)] if k == 2 else [])
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    return [("rx", 0, 2.0 * beta)]
+=======
+    kick = (-0.5) if layer["index"] >= 2 else 0.0
+    return [("rx", 0, 2.0 * beta + kick)]
+>>>>>>> REPLACE

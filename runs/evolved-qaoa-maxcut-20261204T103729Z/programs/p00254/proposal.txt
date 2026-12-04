@@ -1,0 +1,81 @@
+Biggest noise loss in the parent is its 108 cx: the third layer is a full 2-cx RZZ+YY pass at a generic gamma (~1.07) followed by a global mixer. I replace that layer by a "Clifford closing with interleaved X kicks": gamma_3 = pi/2 exactly, so exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg) costs ONE cx per edge and no T, and the final mixer is split into a small X kick applied to both endpoints right after every CZ (so a qubit gets 3 kicks, one per colour class, Trotterising the last mixer between the colour passes) with no global rx left (beta_3 = 0). The middle layer keeps the YY pair-flip term inside its cx pair with gamma_2 = pi/4 and beta_2 = pi/8 on the Clifford+T grid (1 T each), which pays the T cost of the 36 kick rotations of the closing pass (a variant that also kicked the middle layer reached higher ideal AR but broke the T limit), and the free angles (gamma_1, beta_1, kappa_2, kick) were re-optimised jointly by exact simulation on n=12 cubic graphs (ideal AR ~0.889 there). This removes 18 cx (108 -> 90) and ~4 cx layers of depth, which under depolarising noise (AR ~ (1-p2)^cx) is meant to offset the ideal-AR loss at the higher noise levels (honest caveat: the quick estimate says the gain is marginal at n=12; it opens a cheaper cx-depth niche, ~20 instead of 24), while T-count stays within budget because the CZ layer is Clifford. It differs from the parent (three full 2-cx layers) and from p00192 (T-word separators, no YY) by combining the Clifford+T-snapped YY pair-flip layer with a CZ closing whose entire final mixer lives in the colour-interleaved kicks (no residual global rx).
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+    # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+    # cx (rx_c(kappa) x rz_t(-gamma)) cx = exp(-i kappa XX/2) exp(+i gamma ZZ/2);
+    # conjugating with S on both qubits maps XX -> YY and leaves ZZ unchanged.
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1),
+            ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+=======
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    kick = theta[3 * p + k] if len(theta) > 3 * p + k else 0.0
+    if k == p - 1 and kappa == 0.0 and abs(abs(w) - 1.0) < 1e-12 and abs(gamma - math.pi / 2) < 1e-12:
+        # Clifford closing: exp(+i (pi/4) w ZZ) = CZ.(Sdg x Sdg) (w = +1) or CZ.(S x S) (w = -1),
+        # one cx and no T; the last mixer is Trotterised into X kicks after every colour class.
+        ph = "sdg" if w > 0 else "s"
+        out = [("cz", 0, 1), (ph, 0), (ph, 1)]
+    elif kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        out = [("rzz", 0, 1, -gamma * w)]
+    else:
+        # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+        # cx (rx_c(kappa) x rz_t(-gamma)) cx = exp(-i kappa XX/2) exp(+i gamma ZZ/2);
+        # conjugating with S on both qubits maps XX -> YY and leaves ZZ unchanged.
+        out = [("sdg", 0), ("sdg", 1),
+               ("cx", 0, 1),
+               ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+               ("cx", 0, 1),
+               ("s", 0), ("s", 1)]
+    if kick != 0.0:
+        # colour-interleaved mixer: X kick on both endpoints after the edge gate
+        out += [("rx", 0, kick), ("rx", 1, kick)]
+    return out
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+YY3 = ([0.4566, math.pi / 4, 1.0686],
+       [1.0858 / 2.0, math.pi / 8, 0.4062 / 2.0],
+       [0.0, 0.1773, 0.0792])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p
+=======
+# Clifford-closed variant: layer 3 is a 1-cx CZ pass (gamma = pi/2) with interleaved X kicks;
+# layer 2 keeps the YY pair-flip term and also gets interleaved kicks. Order:
+# (gammas), (betas), (kappas), (kicks). Exact-simulation optimum on random n = 12 cubic graphs.
+YY3 = ([0.5012, math.pi / 4, math.pi / 2],
+       [0.5665, math.pi / 8, 0.0],
+       [0.0, 0.1746, 0.0],
+       [0.0, 0.0, 0.2695])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k, q = YY3
+        return list(g) + list(b) + list(k) + list(q)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p
+>>>>>>> REPLACE

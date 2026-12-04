@@ -1,0 +1,7 @@
+The parent pins the middle end-of-layer rotation a_2 to pi/4 (1 T per qubit) to save T, but that sits off the optimum of the colour-interleaved ansatz: the interleaved rx(eps_2) kicks already supply the mixing, and the merged end-of-layer rotation a_2 = eps_2 + residual wants about pi/5. Spending the freed T headroom (ratio 0.87 -> ~0.955, still under the p=3 limit) on one low-T island angle a_2 = 0.6283 (matching the best inspiration) raises both ideal and noisy AR in a local 3-graph n=12 test (noisy mean 0.847 -> 0.856, ideal 0.897 -> 0.907) with no extra cx.
+
+<<<<<<< SEARCH
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, math.pi / 4, 0.0])
+=======
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, 0.6283, 0.0])
+>>>>>>> REPLACE

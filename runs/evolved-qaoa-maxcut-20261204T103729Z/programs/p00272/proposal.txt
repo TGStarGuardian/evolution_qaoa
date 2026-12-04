@@ -1,0 +1,16 @@
+Idea: "end-of-pass frame trims" -- a per-pass single-qubit X trim emitted by mixer_node that costs no new gate. In this kick-interleaved family every qubit already ends each edge pass with an rx (the last edge's kick or post rotation) and starts the next pass with another one, so an extra node-level rx(d_k) after pass k is absorbed by the transpiler into an existing rotation: cx count, cx depth and sx count are unchanged and only the T cost of 12 already-synthesised rotations moves. Physically it decouples the LAST kick of a colour sweep from the interior kicks (the interior kicks act as a Trotterised mixer between non-commuting colour classes, while the last one sets the frame in which the next phase separator / the Clifford CZ closure acts), a boundary degree of freedom that neither standard QAOA (one beta per layer), ma-QAOA (per-gate angles, no free merging) nor the parent (same kick everywhere) has. Exact optimisation on 12-node cubic graphs gives d = (0, +0.07, 0) as the T-affordable choice (+0.001 ideal AR at zero cx/sx cost, T ratio ~0.97; d_1 = 0.07 sits on a low-T island of the merged rotations); the trim before the Clifford closure is the one that matters, the first-pass trim is ~0 and the final one does not fit in the T budget.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+# End-of-pass frame trims: merge into the last kick/post rx of the pass (no new rotation, no cx, no sx).
+TRIM = (0.0, 0.07, 0.0, 0.0)
+
+
+def mixer_node(layer, theta, node):
+    d = TRIM[min(layer["index"], 3)]
+    if abs(d) < 1e-12:
+        return []
+    return [("rx", 0, d)]
+>>>>>>> REPLACE
