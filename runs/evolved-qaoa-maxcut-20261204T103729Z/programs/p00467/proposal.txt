@@ -1,0 +1,23 @@
+Sandwiched Clifford closure: the closing 1-cx CZ.(Sdg x Sdg) = exp(+i pi/4 ZZ) pass now carries an rx kick on BOTH sides of every CZ (pre = 0.1175, post = 0.1775) instead of only after it. Because the closure is applied colour class by colour class, each qubit's kick sequence through the closing pass becomes boundary-differentiated: a small "entry" kick before its first CZ, a large merged kick (post + pre) between consecutive CZs, and a smaller "exit" kick after its last CZ. This is a Trotter-symmetric (Strang-split) arrangement of the final mixer around the Clifford phase separator, so the effective final layer approximates exp(-i beta B/2) exp(-i pi/4 C) exp(-i beta B/2) rather than a one-sided product, cancelling the leading commutator error of the interleaved-kick construction; unlike ma-QAOA it adds no free per-instance parameters, and unlike CD/ADAPT terms it costs zero extra cx (the pre-kicks merge into existing single-qubit gates, cx count and depth unchanged). The angles are Clifford+T-aware: the exit kick 0.1775 and the merged middle kick 0.295 both sit on 22-T gridsynth islands, so the compiled T-count is identical to the parent's (ratio 0.88/0.876/0.87 on test graphs; an off-island choice like 0.10/0.225 costs +17% T and breaks the limit). In an exact statevector check on 10 random 3-regular n=12 graphs it raises ideal AR from 0.9255 to 0.9277 (+0.0022), which should carry over to all noise levels since no two-qubit gates are added.
+
+<<<<<<< SEARCH
+    kick = theta[6]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    # Strang-split closure: rx(pre) . CZ.(S^-+ x S^-+) . rx(post) on both endpoints.
+    pre, post = CLOSE_PRE, CLOSE_POST
+    ph = "sdg" if w > 0 else "s"
+    return [("rx", 0, pre), ("rx", 1, pre), ("cz", 0, 1), (ph, 0), (ph, 1),
+            ("rx", 0, post), ("rx", 1, post)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANG = (0.5025, 3 * Q, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANG = (0.5025, 3 * Q, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+# Symmetric (entry/exit) kicks around each closing CZ; middle kicks merge to pre + post = 0.295.
+# post = 0.1775 and pre + post = 0.295 both sit on 22-T gridsynth islands (T-count unchanged).
+CLOSE_PRE, CLOSE_POST = 0.1175, 0.1775
+>>>>>>> REPLACE

@@ -1,0 +1,10 @@
+The current program scores AR ~0.58 because initial_edge applies a CZ to |+>^n, entangling the start state into a graph state that the tuned 3-pass angles were never optimised for (all strong inspirations use an empty initial_edge and reach AR ~0.89-0.92). Removing that stray CZ restores the plain |+>^n start the schedule angles (ANGLES3, optimised for it) assume, and also saves one cx per edge, giving a large jump in AR and cx/T budget headroom.
+
+<<<<<<< BLOCK initial_state
+def initial_node(theta, node):
+    return [("h", 0)]
+
+
+def initial_edge(theta, edge):
+    return []
+>>>>>>> BLOCK

@@ -1,0 +1,11 @@
+Clifford-only closure on frustrated edges: an edge lying in a triangle (edge ctx "triangles" > 0) is frustrated (at most two of a triangle's three edges can be cut), so the small post-Clifford closing X kick on it mostly re-mixes amplitude that the earlier T-word layers already balanced; we therefore make the closing step on triangle edges purely Clifford (CZ + S-dagger pair, no kick), keeping the full tuned kick on the triangle-free edges, which dominate cubic graphs and carry most of the cut gain. This is a Clifford+T-aware local-context rule rather than another rescaling of gamma/beta: the closing kicks of frustrated vertices are removed instead of re-tuned, which deletes non-lattice rotations (lower T-count, a new MAP-Elites niche) at zero cx cost; a quick ideal-AR test on 6 random n=12 cubic graphs lost ~0.007 AR, so the trade is lower T for slightly lower AR.
+
+<<<<<<< SEARCH
+    kick = theta[6]
+    if w > 0:
+=======
+    kick = theta[6]
+    if edge["triangles"] > 0 and w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    if w > 0:
+>>>>>>> REPLACE

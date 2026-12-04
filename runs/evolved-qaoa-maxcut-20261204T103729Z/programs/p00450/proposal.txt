@@ -1,0 +1,88 @@
+Transplant the strongest inspiration (p00250: two 2-cx lattice T-word passes plus a 1-cx Clifford CZ closure with colour-interleaved kicks) and add a new mechanism: a per-node trim rx after each pass via mixer_node, merging with the node's last interleaved kick (no extra cx or rotation), so the unsandwiched closing kick can differ from the interleaved ones.
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+
+
+# Clifford entangler ladder: ZZ angles (G0, pi/2, pi/2); layers 1 and 2 are 1-cx CZ passes.
+# All mixing is done by X kicks on both endpoints after every edge gate (colour-interleaved),
+# so the only free parameters past layer 0 are single-qubit and nearly noise-free.
+G0 = 0.6375                          # 22-T gridsynth island
+KICKS = (0.5025, 0.5025, 0.2535)     # 22-T islands
+# Last-kick trim: a per-node rx applied after each edge pass. It merges with the node's LAST
+# interleaved kick of that pass (zero cx, zero extra rotations): the kick that closes a pass is
+# not sandwiched between entanglers and wants a smaller angle. Merged angles: 0.5025 (layer 0),
+# 0.3275 (layer 1, 22-T island), exactly 0 (layer 2: the closing kick is cancelled, saving T).
+TRIMS = (0.0, -0.175, -KICKS[2])
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    kick = KICKS[k]
+    tail = [("rx", 0, kick), ("rx", 1, kick)]
+    if k == 0:
+        # exp(+i G0 w ZZ/2)
+        return [("rzz", 0, 1, -G0 * w)] + tail
+    if abs(abs(w) - 1.0) > 1e-9:
+        return [("rzz", 0, 1, -(math.pi / 2) * w)] + tail
+    if w > 0:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg): 1 cx, Clifford
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)] + tail
+    return [("cz", 0, 1), ("s", 0), ("s", 1)] + tail
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    trim = TRIMS[min(layer["index"], 2)]
+    if trim == 0.0:
+        return []
+    return [("rx", 0, trim)]
+=======
+def structure(info):
+    return {"p": 3}
+
+
+Q = math.pi / 4
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2)
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+# Per-node trim after each pass: merges with the node's last interleaved kick (no extra cx/rotation).
+TRIMS = (0.0, 0.0, -0.1)
+
+
+def cost_edge(layer, theta, edge):
+    theta = ANG
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = theta[6] if k == 2 else theta[3 * k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        t, c = (1, 0) if k == 0 else (0, 1)
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+    kick = theta[6]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    tr = TRIMS[min(layer["index"], 2)]
+    if tr == 0.0:
+        return []
+    return [("rx", 0, tr)]
+>>>>>>> REPLACE

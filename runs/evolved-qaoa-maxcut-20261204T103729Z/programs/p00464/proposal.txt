@@ -1,0 +1,20 @@
+Role-alternating word passes: in the parent both 2-cx "T-word" passes use local qubit 0 as the target (which receives the lattice frame shifts and the uncancelled RX by-product of the word) and local qubit 1 as the control (which receives the free kick), so every edge treats its two endpoints with the same asymmetry twice and the by-product mixing piles up on the same endpoint. Here the first pass swaps the roles (target = local qubit 1, control kick on local qubit 0) while the second pass keeps the parent orientation, so over the two passes each endpoint of every edge is once the "by-product-mixed" target and once the "kicked" control: the effective mixer per qubit is balanced without adding any cx or any new synthesised rotation (same 5 cx per edge, same rotation count). This is a direction-pattern degree of freedom of the cx-pair itself, not present in standard, multi-angle or ADAPT QAOA where the ZZ term is symmetric. The six angles were re-optimised jointly by exact simulation on random 12-node cubic graphs for the new orientation (the CZ-pass kicks become clearly asymmetric, 0.37 vs 0.27, compensating the orientation of the preceding pass). In my quick 3-graph test ideal AR was on par with the parent (0.9026 vs 0.9033) at unchanged cx count and depth and T ratio ~0.92, so the expected gain is small; a 4th Clifford CZ sweep (p=4) was also tried and gives +0.013 ideal AR but breaks the T-count limit (ratio 1.25) and could not be funded by lattice-snapped kicks.
+
+<<<<<<< SEARCH
+        return [("rx", 0, pre * Q), ("cx", 1, 0),
+                ("rz", 0, a * Q), ("rx", 0, b * Q), ("rz", 0, a * Q),
+                ("cx", 1, 0), ("rx", 0, post * Q), ("rx", 1, theta[k])]
+=======
+        # role alternation: pass 0 targets local qubit 1, pass 1 targets local qubit 0
+        t, c = (1, 0) if k == 0 else (0, 1)
+        return [("rx", t, pre * Q), ("cx", c, t),
+                ("rz", t, a * Q), ("rx", t, b * Q), ("rz", t, a * Q),
+                ("cx", c, t), ("rx", t, post * Q), ("rx", c, theta[k])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES = (0.5686, 0.4711, 0.3331, 0.3408, 0.2356, -0.1533)
+=======
+# Role-alternating orientation (pass 0 target = local qubit 1): joint exact-simulation re-optimisation.
+ANGLES = (0.5464, 0.4040, 0.3715, 0.2695, 0.2275, -0.1556)
+>>>>>>> REPLACE

@@ -1,0 +1,24 @@
+Idea: "readout-edge counter-rotation". In the colour-interleaved-kick family every qubit receives an rx kick after each of its entanglers; the kicks of the early colours are later conjugated by the remaining entanglers and so become neighbour-conditioned flips (the useful, local-search-like part), but each qubit's LAST kick, after its final CZ, has no entangler left to condition it: it is a plain unconditioned X rotation right before readout and, at the strength that is optimal for the conditioned kicks, it over-rotates. The schedule therefore adds one global NEGATIVE node rotation after the Clifford CZ closing pass (theta[5] = -0.153) that takes back roughly half of that last kick while leaving all conditioned kicks at full strength, which in turn lets the conditioned kicks be re-tuned larger (0.48 -> 0.57 in pass 1, 0.30/0.26 -> 0.33/0.34 in the CZ pass). The counter-rotation merges into the rotation the transpiler already synthesises at the end of every qubit line, so it adds no cx, no sx and no T; all frame shifts stay on the pi/4 lattice. Unlike a standard final QAOA mixer (same sign as the others, applied to a state with no pending kicks) this is a sign-reversed partial undo that decouples "kick strength inside the entangling sweep" from "net rotation at readout". Angles jointly re-optimised by exact statevector simulation on random 12-node cubic graphs, no oracle calls: ideal AR on 12 held-out graphs 0.9155 versus 0.9095 for the parent, identical cx count and depth.
+
+<<<<<<< SEARCH
+    if layer["index"] == 0:
+        return [("rx", 0, theta[4])]
+    return []
+=======
+    if layer["index"] == 0:
+        return [("rx", 0, theta[4])]
+    if layer["index"] == layer["p"] - 1 and theta[5] != 0.0:
+        # readout-edge counter-rotation: partially un-does each qubit's last, unconditioned kick
+        return [("rx", 0, theta[5])]
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES = (0.4842, 0.4104, 0.2952, 0.2627, 0.3017)
+=======
+# Appended theta[5]: readout-edge counter-rotation after the CZ pass (negative: takes back part of
+# each qubit's last, unconditioned kick; merges into the final synthesised rotation, zero extra T).
+# Joint exact-simulation re-optimisation on random 12-node cubic graphs with theta[5] included:
+# held-out ideal AR 0.9155 (parent angles 0.9095).
+ANGLES = (0.5686, 0.4711, 0.3331, 0.3408, 0.2356, -0.1533)
+>>>>>>> REPLACE

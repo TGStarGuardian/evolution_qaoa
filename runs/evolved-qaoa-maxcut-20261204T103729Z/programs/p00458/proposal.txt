@@ -1,0 +1,7 @@
+Restore the pass-0 post-rotation to the off-lattice 2.3825 instead of the 3*pi/4 snap: the snap saves T-count but costs AR, and the sibling program p00250 with 2.3825 scores higher (0.0267 vs 0.0221) at slightly higher T, still well under the limit.
+
+<<<<<<< SEARCH
+ANG = (0.5025, 3 * Q, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

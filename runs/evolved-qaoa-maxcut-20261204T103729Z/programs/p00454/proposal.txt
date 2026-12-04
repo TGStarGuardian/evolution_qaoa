@@ -1,0 +1,7 @@
+The schedule block is dead code (cost_edge overrides theta with ANG), and a coordinate scan shows the angles sit at a local optimum pinned against the T-count limit (most shifts push T above the p=3 reference). The only direction that stays under the limit at no AR loss is the layer-2 pre-rotation, which I shift slightly lower (1.8245 to 1.7945), trading a little T-count headroom for equal accuracy as a probe of the Clifford-island boundary.
+
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANG = (0.5025, 2.3825, 1.7945, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

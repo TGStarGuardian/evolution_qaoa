@@ -1,0 +1,28 @@
+Idea (word + double Clifford closure, "one T-word, two graph-state passes"): the parent spends 2 non-Clifford 2-cx word passes plus two 1-cx CZ passes (p=4, ~108 cx, depth at the hard limit, ideal AR only ~0.87). Here the second 2-cx T-word pass is deleted and the circuit becomes p=3 = one Clifford+T word pass (2 cx/edge) followed by TWO 1-cx Clifford CZ (gamma = pi/2) passes, each with its own colour-interleaved, endpoint-asymmetric rx kicks. All non-Clifford entangling "work" is concentrated in the first pass, where the state is still a product state and a conditional-rotation word is most expressive; the two later passes are pure graph-state (CZ) entanglers whose only tunable content is the cheap single-qubit kicks between edge-colour classes (non-commuting with the CZs, so the colour order itself acts as a mixer). This is not standard/ma-/LR-QAOA: two of the three phase separators are fixed Clifford gates and the variational freedom sits in interleaved kicks. Cost: 4 cx per edge instead of 6 (72 instead of 108 cx at n=12, cx depth ~16 instead of ~24, far from the hard limit, T-count roughly halved). In a quick ideal-simulation test on n=12 graphs, with all angles kept on low-T gridsynth islands the ideal AR is ~0.895-0.90 (vs ~0.87 for the parent), and the 36 fewer cx gates give a further noise advantage that grows with p2.
+
+<<<<<<< SEARCH
+    return {"p": 4}
+=======
+    return {"p": 3}
+
+
+# word pass: (kick0, post0, pre0); CZ pass 1 kicks (endpoint 0, 1); CZ pass 2 kicks (endpoint 0, 1)
+W0 = (0.5025, 2.3825, 1.8245)
+CZK = ((0.3850, 0.3850), (0.2630, 0.2630))
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    th = ANG
+=======
+    th = ANG
+    if abs(abs(w) - 1.0) <= 1e-9:
+        sg = 1.0 if w > 0 else -1.0
+        if layer["index"] == 0:
+            kick0, post0, pre0 = W0
+            return [("rx", 1, pre0), ("cx", 0, 1),
+                    ("rz", 1, sg * Q), ("rx", 1, 3 * Q), ("rz", 1, sg * Q),
+                    ("cx", 0, 1), ("rx", 1, post0), ("rx", 0, kick0)]
+        ka, kb = CZK[min(layer["index"], 2) - 1]
+        phs = "sdg" if w > 0 else "s"
+        return [("cz", 0, 1), (phs, 0), (phs, 1), ("rx", 0, ka), ("rx", 1, kb)]
+>>>>>>> REPLACE

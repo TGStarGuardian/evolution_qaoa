@@ -1,0 +1,8 @@
+The dominant loss of this program is its middle pass: the 1-cx dressed CZ (gamma = pi/2) is a maximally entangling, over-rotated phase separator, and its dressing (pre = 0, post = kick = 0.385) was copied from the old closing layer rather than chosen for the stronger, earlier phase kick. No 1-cx gate can realise a partial ZZ angle, so the only freedom is the local frame around the CZ. A Clifford+T-aware search tested Clifford pre-frames on both qubits (multiples of pi/4, which add no T) and post/kick angles restricted to the two 22-T gridsynth islands (0.385, 0.5025), so T-count stays the same. Continuous optimisation found pre ~0.1, post ~0.46, kick ~0.43 (+0.002..0.003 ideal AR at n=12), but those angles broke the T limit in smoke. Every non-trivial Clifford pre-frame lost >10 AR points, so the CZ frame stays as it is. The best T-neutral choice is an asymmetric dressing: the target gets the larger post-rotation 0.5025, which re-opens the mixer after the over-rotated phase, and the control keeps the 0.385 kick (+0.001 ideal AR on n=12 test graphs). cx count, depth and T-count are unchanged.
+
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 0.3850, 0.0, 0.2630)
+=======
+# asymmetric island dressing of the over-rotated CZ pass: (kick, post, pre) = (0.385, 0.5025, 0)
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 0.5025, 0.0, 0.2630)
+>>>>>>> REPLACE

@@ -1,0 +1,28 @@
+Idea (commuting Clifford closing layer with a single end mixer; sx-noise and T-count reduction). Profiling the parent shows that besides the 90 cx, the compiled circuit carries ~264 sx gates (each with error p2/10, i.e. ~26 cx-equivalents of error probability), and that 72 of them plus 36 generic (~33 T each) rz rotations come from the closing layer alone, because an rx kick is interleaved after every CZ on both endpoints. Since the closing CZ+S^dagger gates are all diagonal and commute, I remove the interleaved kicks from the closing layer and apply one rx per qubit at the very end (mixer_node of the last layer): the closing layer becomes a pure Clifford graph-state-like phase layer followed by a single transversal mixer. This cuts ~48 sx and ~24 synthesised rotations (smoke check: T-count ratio 0.94 -> 0.90 only, as the transpiler already merged many of those kicks) at unchanged cx count/depth; the two kick angles of the earlier layers and the end-mixer angle were re-tuned for the new structure (0.5481, 0.2325, 0.1848). Honest note: in my quick ideal simulations the interleaved closing kicks are worth more AR than the sx noise they cost, so this variant is expected to score below the parent in AR; it is submitted as a somewhat cheaper member of the family (new niche) and as evidence that the closing-layer interleaving is essential. Other things I measured for the search: (i) commuting pre/post rx through the cx pair into the middle block is exact and saves ~50 sx (+0.005 noisy AR) but nearly doubles T (violates the limit); (ii) one-sided kicks, pi/4-snapped RZZ angles and one-sx (b=2) words in layer 1 all lose >0.04 ideal AR.
+
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANG = (0.5481, 2.3825, 1.8245, 0.2325, 1.3740, 0.9230, 0.2630)
+END_MIX = 0.1848
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    kick = theta[6]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    # commuting Clifford closing layer: no interleaved kicks, one end mixer in mixer_node
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    if layer["index"] == layer["p"] - 1:
+        return [("rx", 0, END_MIX)]
+    return []
+>>>>>>> REPLACE

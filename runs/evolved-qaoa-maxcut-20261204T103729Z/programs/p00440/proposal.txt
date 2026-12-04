@@ -1,0 +1,9 @@
+Asymmetric closing CZ kicks on gridsynth islands: the two endpoints of each Clifford-pass edge get unequal rx kicks (strong 0.263, weak 0.1775), spreading the mixing by edge orientation at fixed synthesis cost.
+
+<<<<<<< SEARCH
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, 0.263), ("rx", 1, 0.1775)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, 0.263), ("rx", 1, 0.1775)]
+>>>>>>> REPLACE

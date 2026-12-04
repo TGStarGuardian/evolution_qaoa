@@ -1,0 +1,21 @@
+Idea: "frame-edge node rotations" - two zero-gate-cost global X-frame corrections that the per-edge interleaved kicks cannot express. In the parent every mixer rotation is an edge-conditioned kick emitted after each edge gate, so a qubit always receives the same angle three times per pass; nothing lets the circuit (i) re-centre the Bloch frame once between the last T-word pass and the Clifford CZ sweep, or (ii) take back part of the final kick, which acts right before readout and is no longer followed by any phase gate (it is pure over-rotation for the measured cut). I add a single node rotation m1 = +0.07125 after pass 2 (boundary between the fractional-phase passes and the CZ local-search sweep) and a negative readout counter-rotation c = -0.074 after pass 3, and let the CZ-sweep kick grow to 0.32775 (larger kicks between CZs, smaller net rotation before measurement: the sweep becomes a non-uniform kick sequence k,k,k+c per qubit). Both node rotations merge into already-existing synthesized single-qubit runs, so cx count, cx depth and sx count are unchanged (no added noise); all three numbers were placed on low-T gridsynth islands of the compiled rz by a scan (T ratio ~0.96, was 0.94). Exact simulation on held-out n=12 cubic graphs: ideal AR 0.9257 -> 0.9296 at identical cx cost. Unlike multi-angle QAOA, there are no per-gate free parameters: it is a 2-parameter boundary correction specific to interleaved-kick circuits.
+
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.32775)
+# frame-edge node rotations (merge into existing 1q runs: no extra cx / sx):
+# after pass 2 (before the CZ sweep) and readout counter-rotation after the CZ sweep.
+NODE_ROT = (0.0, 0.07125, -0.074)
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    m = NODE_ROT[min(layer["index"], 2)]
+    if m == 0.0:
+        return []
+    return [("rx", 0, m)]
+>>>>>>> REPLACE

@@ -1,0 +1,17 @@
+Frustration-gated phase separator (per-edge gate-type selection): the parent replaced the whole middle-layer T-word (2 cx, gamma ~ pi/3) by a 1-cx Clifford dressed CZ (gamma = pi/2) and lost ~3 AR points versus the T-word family (p00250). Here the compiled gate TYPE of each middle-layer edge is chosen from its local frustration. Edges lying on a triangle are frustrated: no assignment cuts all three edges of an odd cycle, so the precise phase angle on them carries little cut information and they tolerate a saturated, cheap Clifford phase (dressed CZ, 1 cx, almost no T); edges on no triangle keep the accurate 2-cx T-word that drives the bipartite-like bulk of the cut. Unlike triangle damping/rescaling of angles (exhausted), this changes the circuit structure itself and spends cx/T budget only where the phase accuracy pays: on the n=8 smoke graph it keeps almost all of the T-word AR (ideal 0.9489 vs 0.9490) while removing 6 cx, lowering cx depth (20 -> 19) and T-count, which should help most at the high-noise levels (the opposite assignment, CZ on unfrustrated edges, lost 2 AR points, confirming the frustration logic).
+
+<<<<<<< SEARCH
+    if k == 1:
+        # dressed CZ: 1 cx instead of the 2-cx T-word
+        kick, post, pre = theta[3], theta[4], theta[5]
+=======
+    if k == 1 and edge["triangles"] > 0:
+        # dressed CZ: 1 cx instead of the 2-cx T-word (unfrustrated edges only)
+        kick, post, pre = CZ_ANG
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 0.3850, 0.0, 0.2630)
+=======
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+CZ_ANG = (0.3850, 0.3850, 0.0)
+>>>>>>> REPLACE

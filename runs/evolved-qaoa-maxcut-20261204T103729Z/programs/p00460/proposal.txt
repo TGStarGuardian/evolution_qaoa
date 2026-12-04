@@ -1,0 +1,20 @@
+Seed-plus-single-sweep (p = 2) schedule: I tested, by exact simulation on random n = 12 cubic graphs, many extensions of the parent (a third Clifford CZ sweep, ZZ or tilted-axis terms sharing the seed cx pair, an rz-tilted initial state, asymmetric endpoint kicks, an iSWAP-class Clifford middle sweep, an rzz(pi/4) middle layer, re-tuned D1/seed angles): none beat the parent on held-out graphs, so its angles sit at a genuine optimum of this family and the extra sweep adds only ~+0.001 ideal AR for 18 more cx. The remaining lever is therefore the other direction of the cx/noise trade-off: drop the second CZ sweep entirely and re-optimise the schedule for ONE YY seed layer with interleaved kicks followed by ONE Clifford CZ sweep whose last kick cancels at readout (M2 = -D2). This is 3 cx per edge (54 cx at n = 12, cx depth ~12, about 78 synthesised rotations instead of 114, so T-count ~2/3 of the parent) versus 4 cx per edge; it loses ideal AR (~0.87 on the tuning graphs) but gains ~25% less depolarizing damage, which matters most at p2 = 1e-2, and it populates a much cheaper depth/T niche than any 3-layer program. Unlike LR-/fixed-angle QAOA it has no rzz phase separator at all: one non-Clifford pair-flip rotation seeds correlations and a single Clifford graph-state sweep with colour-interleaved local kicks does the "local search". Angles (seed, D1, M1, D2) = (2.4409, -2.6461, 1.6292, 0.4695) come from exact-simulation Powell optimisation; no oracle calls.
+
+<<<<<<< SEARCH
+    return {"p": 3}
+=======
+    return {"p": 2}
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    return list(SWEEP)
+=======
+# Seed + ONE Clifford sweep (p = 2): theta = [YY, D1, M1, D2, M2] with M2 = -D2 (readout pruning).
+_D2S = 0.4695
+SWEEP2 = [2.4409, -2.6461, 1.6292, _D2S, -_D2S]
+
+
+def schedule(info, oracle):
+    return list(SWEEP2)
+>>>>>>> REPLACE

@@ -1,0 +1,36 @@
+Experiments showed the parent's kick-after-CZ ordering and low-T island angles are tightly tuned (kick-before-CZ, split kicks and asymmetric endpoint kicks all lose AR or break the T limit), so this variant keeps the seed-YY + two Clifford CZ sweeps core and only makes the Clifford sweeps robust for general inputs: a generic-weight fallback (fractional rzz with the same interleaved kicks) for non-unit weights, with the unit-weight path byte-identical in gates to the parent.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    d = theta[1 + 2 * k]
+    if abs(abs(w) - 1.0) > 1e-9 and k > 0:
+        # non-unit weight: Clifford CZ is invalid, use the fractional phase separator pi/2 * w
+        gates = [("rzz", 0, 1, -(math.pi / 2) * w)]
+    elif k == 0:
+        gates = ["sdg", "sdg"]
+        gates = [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[0] * w), ("cx", 0, 1),
+                 ("sdg", 0), ("sdg", 1)]
+    else:
+        ph = "sdg" if w >= 0 else "s"
+        gates = [("cz", 0, 1), (ph, 0), (ph, 1)]
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    m = theta[2 + 2 * layer["index"]]
+    if m == 0.0:
+        return []
+    return [("rx", 0, m)]
+>>>>>>> BLOCK

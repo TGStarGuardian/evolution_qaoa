@@ -1,0 +1,21 @@
+Idea: a "lattice SUM rule" for layer 0 instead of putting every layer-0 angle on the pi/4 lattice. The parent forced (kick, post, pre) = (pi/4, 3pi/4, pi/2), which over-rotates the control kick (pi/4 = 0.785 vs the optimum ~0.50) and costs ~0.03 of ideal AR. What the T-count sees, however, is not the template angles but the MERGED single-qubit rotations between consecutive edge-colour passes: on each qubit the trailing rotation of one colour pass (post or kick) fuses with the leading "pre" rotation of the next pass. So only the sums need to be Clifford+T friendly. I keep ONE free non-lattice angle (kick = 0.5025, a 22-T gridsynth island) and tie the others to it: post = 3pi/4 and pre = 3pi/4 - kick, so that kick + pre = 3pi/4 (a single T gate after merging) and post + pre = 3pi/2 - kick (Clifford-equivalent to the kick itself). Exact simulation on random 12-node cubic graphs: ideal AR 0.9257 (vs 0.8865 for the all-lattice parent, and equal to the best free 3-angle setting 0.9257), while the compiled T-count drops ~11% below the free-angle version (2453 vs 2758 on the same graphs); cx count and depth are unchanged. Unlike fixed-angle / ma-QAOA parametrisations, the constraint is placed on sums of angles of neighbouring gates across colour passes (a compile-aware one-parameter family), not on individual angles.
+
+<<<<<<< SEARCH
+            # by-product mixing: the word's own RX_t(x) residue (x = 1.2859) supplies the kicks
+            # x + pre = pi - 0.285, x + post = pi + 0.500; control kick pi/4: all on the lattice
+            kick, post, pre = Q, 3 * Q, 2 * Q
+=======
+            # lattice SUM rule: one free angle (kick); post = 3pi/4 and pre = 3pi/4 - kick, so the
+            # rotations that merge between colour passes land on the lattice: kick + pre = 3pi/4
+            # (one T) and post + pre = 3pi/2 - kick (Clifford-equivalent to the kick itself)
+            kick = theta[0]
+            post, pre = 3 * Q, 3 * Q - kick
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+# layer-0 entries are lattice (pi/4, 3pi/4, pi/2) and fixed inside the ansatz for unit weights
+ANGLES3 = (math.pi / 4, 3 * math.pi / 4, math.pi / 2, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# layer 0: only the kick (0.5025, a 22-T island) is free; post = 3pi/4, pre = 3pi/4 - kick
+ANGLES3 = (0.5025, 3 * math.pi / 4, 3 * math.pi / 4 - 0.5025, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

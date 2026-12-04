@@ -1,0 +1,7 @@
+Clifford+T-aware snapping of the pass-0 post-rotation: ANG[1] (2.3825) sits 0.026 rad from 3*pi/4, an odd multiple of pi/4 costing only 1 T instead of ~30 T per rx. The post1 rx follows the T-word's second cx on every edge, so this removes about one gridsynth rotation per edge from the T-count, and the other angles are untouched so the AR should stay essentially unchanged while the program moves into a cheaper T-count niche.
+
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANG = (0.5025, 3 * Q, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

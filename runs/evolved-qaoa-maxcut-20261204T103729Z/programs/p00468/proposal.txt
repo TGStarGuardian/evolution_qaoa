@@ -1,0 +1,14 @@
+Idea: closure-pass "mixer mass transfer" on a shared T-island pair. Exact-simulation probes of the 3-pass schedule on held-out 12-node cubic graphs show the schedule is flat (|dAR| < 5e-4 for +-0.04) in every angle except the Clifford-closure kick, which is clearly under-driven: the per-instance optima of three separate graphs and the joint 10-parameter optimum all move it the same way (+0.03..+0.06), while the per-instance headroom of all other angles is only ~0.003 AR, i.e. below the 1024-shot oracle noise (~0.0025 per call), so spending oracle calls cannot pay and the schedule stays oracle-free. The interior closure kicks (which have a later CZ colour class behind them and therefore act as a second Trotter sweep of the mixer) should be stronger, and the terminal kick (nothing behind it) relatively weaker, than the parent's values: the Strang end correction has to grow with the interior kick. A free re-optimisation breaks the T budget (ratio 1.08-1.30), so the pair (interior kick, terminal kick = interior + CLOSE3[2]) is moved jointly to the next pair of 22-T gridsynth islands, 0.295 and 0.197 (CLOSE3[2] = -0.098), which keeps T-count and cx depth exactly unchanged (T ratio 0.958) and raises ideal AR by +0.0013 on 12 held-out graphs (0.9271 -> 0.9284). Unlike generic angle re-tuning, this is a constrained two-angle move on the Clifford+T lattice of *merged* rotations, changing how mixing is split between interior and boundary of the 1-cx Clifford closing pass.
+
+<<<<<<< SEARCH
+CLOSE3 = (0.0, 0.071, -0.086)
+=======
+CLOSE3 = (0.0, 0.071, -0.098)
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# closure kick raised to the 0.295 island; terminal kick 0.295 + CLOSE3[2] = 0.197 (22-T island)
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2950)
+>>>>>>> REPLACE

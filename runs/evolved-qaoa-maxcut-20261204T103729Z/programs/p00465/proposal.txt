@@ -1,0 +1,18 @@
+The current program's closing Clifford layer uses ry kicks (and the opposite target/control assignment in the first word), which turns the final CZ pass into a poor mixer for the p=3 angle set; the best-scoring inspiration uses rx kicks after the CZ.(Sdg x Sdg) closure and targets qubit 1 with control 0 in the layer-0 word. I transplant both structural choices: the closing layer kicks are now rx (X-type mixer, matching the tuned kick angle 0.263) for both signs of w, and the layer-0 word uses t=1,c=0, so the angles on low-T islands are applied in the basis they were optimised for.
+
+<<<<<<< SEARCH
+        t, c = (0, 1) if k == 0 else (1, 0)
+=======
+        t, c = (1, 0) if k == 0 else (0, 1)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        if k == 2:
+            return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("ry", 0, 1 * kick), ("ry", 1, 1 * kick)]
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    if k == 2:
+        return [("cz", 0, 1), ("s", 0), ("s", 1), ("ry", 0, 1 * kick), ("ry", 1, 1 * kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+>>>>>>> REPLACE

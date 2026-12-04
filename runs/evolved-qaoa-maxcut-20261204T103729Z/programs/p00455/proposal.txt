@@ -1,0 +1,7 @@
+Uniform word orientation: in the parent the two T-word layers put the non-diagonal (YY-carrying) target on opposite endpoints (layer 1 target = qubit 1, layer 2 target = qubit 0), so the generic pre/post rotations of consecutive layers land on different qubits of each edge. Here both layers use the same target/control assignment, so each edge has one "active" endpoint that receives pre/word/post in both layers and one "passive" endpoint that only receives kicks; this keeps the compiled rz angle multiset on the same low-T islands (T-count and cx depth unchanged in my test) while changing how the entangling words of consecutive layers compose on a qubit. In a quick ideal-AR test on 3 graphs (n=12) it gave 0.9014 vs 0.9008 for the parent, i.e. a gain at noise level only. Explored and rejected in the same session (all worse or over the T limit): a fourth 1-cx CZ layer (depth fits at ratio 0.98 but AR collapses with on-grid kicks and T exceeds the limit with generic ones), asymmetric closing kicks, and a pre/post split of the closing-layer kick (+0.004 ideal AR but T ratio 1.02, because it breaks the angle islands).
+
+<<<<<<< SEARCH
+        t, c = (1, 0) if k == 0 else (0, 1)
+=======
+        t, c = (1, 0)
+>>>>>>> REPLACE

@@ -1,0 +1,25 @@
+Layer 0 spends its two cx on a pure ZZ rotation; here it carries ZZ+YY on the same cx pair (S-conjugated cx.(rx_c x rz_t).cx), a counterdiabatic-like pair-flip term at zero extra cx. The extra rotation is paid for by snapping G0 to pi/4 (1 T instead of a 22-T island).
+
+<<<<<<< SEARCH
+    if k == 0:
+        # exp(+i G0 w ZZ/2)
+        return [("rzz", 0, 1, -G0 * w)] + tail
+=======
+    if k == 0:
+        # exp(+i G0 w ZZ/2) * exp(-i K0 w YY/2): same 2 cx
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1),
+                ("rx", 0, K0 * w), ("rz", 1, -G0 * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)] + tail
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+G0 = 0.6375                          # 22-T gridsynth island
+=======
+G0 = 0.6375                          # 22-T gridsynth island
+K0 = 0.1
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+G0 = 0.6375                          # 22-T gridsynth island
+=======
+G0 = math.pi / 4                     # lattice angle: 1 T, pays for the YY rotation
+>>>>>>> REPLACE

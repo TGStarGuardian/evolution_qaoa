@@ -1,0 +1,19 @@
+Frustration-aware Trotter splitting of the Clifford closing layer. In the closing layer every edge applies the 1-cx Clifford entangler exp(+i pi/4 ZZ) (CZ.Sdg.Sdg) and then an X kick on both endpoints, i.e. a first-order (kick-after) Trotter step of mixer and Clifford phase separator. On an edge that lies in a triangle (edge ctx "triangles" > 0), the three quarter-turn ZZ terms of that triangle do not commute with the X kicks applied between them, and the ordering error of the first-order splitting is largest exactly there, because the kicks of the frustrated neighbours act on the same qubits within the same closing pass. So on triangle edges only, a small part (15%) of the kick is moved in front of the entangler and the rest stays behind it. This is an asymmetric Strang-type splitting gated by a local frustration signal. Triangle-free edges keep the plain kick-after order (moving it there hurts: tested). The cx count and depth stay the same, and the extra small rx merges with the neighbouring single-qubit rotations. Exact ideal-AR checks on 16 random n=12 cubic graphs: about +0.0003 on average (seeds 200-207: 0.92678 -> 0.92741; seeds 100-107: unchanged). Other local-structure rules I tested on the closing layer all hurt the ideal AR by 0.003 to 0.06: dropping CZ on triangle edges, flipping their phase sign, ry kicks, rescaling the kicks, node-level rx/ry fields proportional to triangle count, and swapping the lattice words of layers 0 and 1 on triangle edges.
+
+<<<<<<< SEARCH
+    kick = theta[6]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    kick = theta[6]
+    if edge["triangles"] > 0:
+        # frustrated edge: split the kick around the Clifford entangler (asymmetric Strang step)
+        r = 0.15
+        if w > 0:
+            return [("rx", 0, r * kick), ("rx", 1, r * kick), ("cz", 0, 1), ("sdg", 0), ("sdg", 1),
+                    ("rx", 0, (1 - r) * kick), ("rx", 1, (1 - r) * kick)]
+        return [("rx", 0, r * kick), ("rx", 1, r * kick), ("cz", 0, 1), ("s", 0), ("s", 1),
+                ("rx", 0, (1 - r) * kick), ("rx", 1, (1 - r) * kick)]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+>>>>>>> REPLACE

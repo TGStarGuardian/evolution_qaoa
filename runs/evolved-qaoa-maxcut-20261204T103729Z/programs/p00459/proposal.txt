@@ -1,0 +1,15 @@
+Closing-kick trim: in the colour-interleaved layers every node receives three rx kicks, but the last kick of a pass is not sandwiched between entanglers and wants a different angle. A per-node trailing rx in mixer_node merges with that last kick (no extra cx or rotation), giving a new free mixer degree of freedom per layer; I add a small negative trim on the closing CZ layer only (T-budget safe), re-balancing mixing inside the existing cx budget.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+TRIMS = (0.0, 0.0, -0.08)
+
+
+def mixer_node(layer, theta, node):
+    t = TRIMS[min(layer["index"], 2)]
+    if t == 0.0:
+        return []
+    return [("rx", 0, t)]
+>>>>>>> REPLACE

@@ -1,0 +1,19 @@
+The parent's fourth layer (an extra 1-cx Clifford CZ pass with a single-qubit tail kick) pushes cx depth past the p=3 limit and costs about 0.03 to 0.06 AR relative to the p00250 family. This edit returns to the three-pass structure (T-word, T-word, Clifford CZ closure) and keeps the lattice-sum pairing on pass 1 (pre = 3*pi/4 - post), which makes the merged post+pre rx on each word target a Clifford+1T segment, so the T-count drops further. The closing CZ pass gets symmetric rx kicks on both endpoints with the small 0.2630 tail angle that p00250 uses, instead of the parent's one-sided 0.5025 tail. This combines the p00250 angle family with the pairing idea and stays within the cx-depth limit.
+
+<<<<<<< SEARCH
+    return {"p": 4}
+=======
+    return {"p": 3}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    if layer["index"] >= 3:
+        return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 1, KB_NODE)]
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, KICK_TAIL[0])]
+=======
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, th[6]), ("rx", 1, th[6])]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        kick, post = (th[0] if k == 0 else K1_PASS1), th[3 * k + 1]
+=======
+        kick, post = th[3 * k], th[3 * k + 1]
+>>>>>>> REPLACE

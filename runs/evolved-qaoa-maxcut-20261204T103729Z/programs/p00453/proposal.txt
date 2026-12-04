@@ -1,0 +1,7 @@
+Use the same target/control orientation in both T-word layers so the interleaved control kicks of layers 0 and 1 land on the same endpoint class, letting the layer-0 post-kick and layer-1 pre-rotation merge on one qubit rather than spreading over two (changes which qubit carries the non-commuting kick, a new colour-ordering mechanism).
+
+<<<<<<< SEARCH
+        t, c = (1, 0) if k == 0 else (0, 1)
+=======
+        t, c = (1, 0)
+>>>>>>> REPLACE

@@ -1,0 +1,59 @@
+Idea: move the whole circuit onto the inspiration's asymmetric Clifford+T "T-word" phase separator and graft onto it the current program's frustration-aware closing node mixer, implemented so that it MERGES into an existing kick instead of adding gates. Layers 0 and 1 become 2-cx words CX.[RZ(aQ) RX(bQ) RZ(aQ)]_t.CX with every in-pair angle on the pi/4 lattice, bracketed by target-side pre/post rx kicks and a control-side kick (effective non-lattice ZZ angle plus neighbour-interleaved mixing); in exact n=12 simulation this is ~0.008 better in ideal AR than the current ZZ+YY pair form at the same 90 cx. On top of that, the closing layer (1-cx Clifford CZ sweep with interleaved kicks) gets a per-node correction rx(M3 + FRUST*triangles) with M3 = -0.12, FRUST = +0.12: the interleaved kicks over-rotate each qubit after its LAST CZ (a qubit's final kick has no later entangler to act through, so it only blurs the measured bit), so the last kick is partly undone on unfrustrated nodes, while nodes on a triangle (which cannot satisfy all their edges) keep the full decision rotation. Because this rx is adjacent to the final kick it compiles into the same rz (cx count and depth unchanged, T ratio ~0.96), and it adds +0.0027 ideal AR averaged over 10 random cubic 12-node graphs (0.9260 -> 0.9287; parent form ~0.917). I also tested tilted-axis (complex-phase) kicks, in-pair ZY cross terms, a layer-2 kick and pre-CZ kicks: the first three give no gain and the last one (+0.002) breaks the T limit, so they are left out.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+Q = math.pi / 4
+# Layers 0, 1: Clifford+T "T-word" phase separators (2 cx, in-pair angles on the pi/4 lattice):
+# CX.[RZ(aQ) RX(bQ) RZ(aQ)]_t.CX, bracketed by target pre/post rx kicks and a control kick.
+# Layer 2: 1-cx Clifford closure CZ.(Sdg x Sdg) = exp(+i pi/4 ZZ) with interleaved rx kicks.
+# Closing node rx merges with the qubit's last kick (no extra rz after compilation): it undoes
+# part of that last kick on unfrustrated nodes and keeps it on triangle (frustrated) nodes.
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2)
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = theta[6] if k == 2 else theta[3 * k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        t, c = (1, 0) if k == 0 else (0, 1)
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+    kick = theta[6]
+    ph = "sdg" if w > 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, kick), ("rx", 1, kick)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    if layer["index"] != layer["p"] - 1:
+        return []
+    # frustration-aware closing rotation: triangle nodes cannot satisfy all their edges
+    a = theta[7] + theta[8] * min(node.get("triangles", 0), 2)
+    return [("rx", 0, a)] if a != 0.0 else []
+>>>>>>> BLOCK
+
+<<<<<<< BLOCK schedule
+# theta = (kick1, post1, pre1, kick2, post2, pre2, kick3, M3, FRUST); no oracle calls.
+# The first seven sit on low-T gridsynth islands; M3/FRUST merge into the last kick of each qubit.
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+M3 = -0.12
+FRUST = 0.12
+
+
+def schedule(info, oracle):
+    return list(ANGLES) + [M3, FRUST]
+>>>>>>> BLOCK

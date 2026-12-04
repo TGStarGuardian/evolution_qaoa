@@ -1,0 +1,9 @@
+Antisymmetric closing kick: in the final Clifford CZ pass the two endpoints currently receive identical rx kicks. Inserting a free Pauli Z on endpoint 1 before its rx kick flips that kick's sign (Z rx(a) Z = rx(-a)), so each edge pushes its two qubits' Bloch vectors in opposite directions; this is a zero-cx, zero-T (Pauli) structural change acting as a counter-diabatic-like asymmetric correction.
+
+<<<<<<< SEARCH
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("z", 1), ("rx", 0, kick), ("rx", 1, kick)]
+>>>>>>> REPLACE
