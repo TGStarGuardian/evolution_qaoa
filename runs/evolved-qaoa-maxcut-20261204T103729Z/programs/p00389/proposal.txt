@@ -1,0 +1,7 @@
+T-budget reallocation probe (kick-free Clifford closure): local exact simulation on n=12 cubic graphs shows the parent's angles are a T-locked optimum (every +-0.03 perturbation of M, ZZ1 changes ideal AR by <= 3e-4 but pushes T over the limit, and lattice-valued pi/4 kicks or YY terms destroy AR), so the schedule cannot be improved by retuning. The single most T-expensive, least AR-productive parameter is D3, the interleaved kick inside the 1-cx CZ closing layer: it costs ~600 T (about 21% of the whole budget, ~24 synthesised rotations) for only ~0.007 ideal AR. Setting D3 = 0 makes the closing pass a pure Clifford CZ sweep followed by the single frustration-aware node rotation, with identical cx count/depth and hence identical noise decay, and moves the program to a T-count ratio of ~0.77 instead of ~0.97. This is a deliberately cheaper point of the same family (a new T-count niche for MAP-Elites and a base with ~600 T of headroom that later mutations can spend on a more productive term than the closing kick); expected AR is slightly below the parent, not above it.
+
+<<<<<<< SEARCH
+D3 = 0.0895
+=======
+D3 = 0.0   # kick-free Clifford closure: frees ~600 T (T ratio ~0.77) for ~0.007 ideal AR
+>>>>>>> REPLACE

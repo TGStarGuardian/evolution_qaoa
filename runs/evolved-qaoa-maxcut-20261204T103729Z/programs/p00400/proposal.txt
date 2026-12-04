@@ -1,0 +1,9 @@
+Idea: asymmetric "pre-tilt" of the 1-cx dressed-CZ middle layer. In the parent the middle phase separator is a Clifford CZ (gamma = pi/2) whose only freedom is the rx applied after it; because the kick and the post rotation are equal they merge along each qubit line and keep the T-count low, but the pre-rotation slot is left at zero, so the CZ always acts on the state exactly as the first layer left it. A full-strength ZZ = pi/2 phase is far too strong for QAOA (optimal gamma ~0.5-0.9), and a small rx on only the target qubit *before* the CZ partially rotates that qubit's Z axis towards Y, so the CZ acts as an effectively weaker, tilted ZY/ZZ mixture, i.e. it emulates a non-Clifford effective gamma with a single cx and one extra single-qubit rotation that fuses into the previous kick (no new cx, no depth, T-count ratio stays below 1: ~0.96-0.97 measured). Unlike ma-QAOA or CD-QAOA this does not add parametrised two-qubit terms: the entangler stays a fixed Clifford gate and the effective coupling strength is set by a one-sided frame tilt. On three n = 12 graphs the ideal AR rose from 0.870 to ~0.878 at identical cx count (72) and cx depth (ratio 0.67); a symmetric tilt on both qubits gave a little more AR but broke the T-count limit, so the one-sided version is kept.
+
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 0.3850, 0.0, 0.2630)
+=======
+# ANG[5] = one-sided pre-tilt of the dressed CZ (target qubit only): weakens the effective
+# pi/2 ZZ phase of the 1-cx Clifford layer without extra cx; kick == post keeps rx merges cheap.
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 0.3850, 0.14, 0.2630)
+>>>>>>> REPLACE

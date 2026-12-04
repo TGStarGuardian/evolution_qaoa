@@ -1,0 +1,11 @@
+The Strang-like end correction is applied only after passes 2 and 3; pass 1 (the T-word layer whose last colour class also leaves its kick without a following entangler) has none. I extend the boundary-kick correction to every pass and make it degree-aware (m scaled by node degree/3, label-free), so nodes with fewer neighbours, whose last-class kick is less screened, get a proportionally smaller correction. It merges into the existing last kick (no cx, no new rotation class beyond the existing merged rx).
+<<<<<<< SEARCH
+CLOSE3 = (0.0, 0.071, -0.086)
+=======
+CLOSE3 = (0.03, 0.071, -0.086)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    return [("rx", 0, m)]
+=======
+    return [("rx", 0, m * node["degree"] / 3.0)]
+>>>>>>> REPLACE

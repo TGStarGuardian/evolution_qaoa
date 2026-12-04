@@ -1,0 +1,63 @@
+Idea: "colour-terminal counter-kicks" funded by a lattice snap. In the parent every X kick is attached to an edge, so each qubit receives the same kick after each of its three incident edges in a pass; the harness' per-layer node hook, which fires after the last colour class, is unused. I use it as a zero-cx, edge-colour-resolved correction of the interleaved mixer: after the second T-word pass each qubit gets a small extra forward rotation RX(+0.045), and after the Clifford CZ closing pass a small BACKWARD rotation RX(-0.10), i.e. the last kick of the closing sweep (which is followed by no further entangler and therefore acts as a plain, un-conditioned single-qubit rotation, unlike the earlier kicks which become neighbour-conditioned flips when commuted through later CZs) is reduced from 0.263 to 0.163. The kick strength is thus graded by how many entanglers still follow it, something no uniform-angle, ma-QAOA or triangle rule expresses, and it costs no cx (the node rotations merge into existing single-qubit runs). The extra non-lattice angles are paid for in T-count by snapping the first word's target-side post-rotation to the pi/4 lattice (3pi/4 instead of 2.3825; AR change -0.0005), keeping the T ratio at ~0.96. Exact simulation on random n=12 cubic graphs: ideal AR +0.0035 (0.9111 -> 0.9146) and +0.0014 on a second set, same 90 cx and cx depth.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    # 4 passes (double Clifford closure) exceed the T budget at n <= 12; use it only for larger n
+    return {"p": 4 if info.get("n", 0) > 12 else 3}
+
+
+Q = math.pi / 4
+# Layers 0, 1: Clifford+T "T-word" phase separators (2 cx, every gate of the word on the
+# pi/4 lattice): CX.[RZ(aQ) RX(bQ) RZ(aQ)]_t.CX = RX_t(x).exp(-i g ZZ/2).RX_t(x), non-lattice g.
+# Layers 2, 3: Clifford closure. Each is a 1-cx CZ.(Sdg x Sdg) = exp(+i pi/4 ZZ) followed
+# by X kicks on both endpoints.
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2, math.pi / 2)
+# Frustration-graded mixer sub-step: extra X kick on the control after a T-word on an edge
+# that lies in a triangle (per word layer).
+TRI_KICK = (0.051, 0.0)
+# Lattice snap: the target-side post-rotation of the first word is put on the pi/4 lattice
+# (3pi/4 instead of 2.3825); the T it frees pays for the colour-terminal node kicks below.
+POST1 = 3 * math.pi / 4
+# Colour-terminal counter-kicks (zero cx): a node rotation after the LAST colour class of a pass.
+# It grades the interleaved kick by the number of entanglers that still follow it: a small boost
+# after word pass 2, and a back-rotation after the Clifford closing pass, whose last kick is a
+# plain (un-conditioned) rotation and is over-rotated when it shares its angle with the
+# neighbour-conditioned kicks of the earlier colours.
+NODE_KICK = (0.0, 0.045, -0.1, 0.0)
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 3)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = theta[3 * k] if k < 2 else theta[4 + k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        if k == 0:
+            post = POST1
+        if edge.get("triangles", 0) > 0:
+            kick += TRI_KICK[k]
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        t, c = (1, 0) if k == 0 else (0, 1)
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+    kick = theta[4 + k]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    if node.get("degree", 3) != 3:
+        return []
+    m = NODE_KICK[min(layer["index"], 3)]
+    return [("rx", 0, m)] if m else []
+>>>>>>> BLOCK

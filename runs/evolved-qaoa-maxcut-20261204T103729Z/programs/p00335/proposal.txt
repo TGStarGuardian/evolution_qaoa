@@ -1,0 +1,54 @@
+New mechanism: "by-product-as-mixer" Clifford+T-word QAOA. Each fractional phase separator is a 2-cx T-word CX.[RZ(aQ)RX(bQ)RZ(aQ)]_t.CX = RX_t(x).exp(-i g ZZ/2).RX_t(x) (Q = pi/4; non-lattice g = 0.548 and pi/3 from 3 T gates), whose RX_t(x) by-products earlier designs cancelled exactly with two synthesised ~22-T rotations per edge. Here the by-products are NOT cancelled: they are only shifted by a lattice rotation (pi/2 = Clifford, or pi/4 = one T), and the residual, non-lattice rotation left on the target (|x - k pi/4| ~ 0.2..0.5 rad, exactly the size of a QAOA mixer step) is used as the colour-interleaved mixer kick of the target qubit, for free. Only the control qubit gets a synthesised kick, plus one node mixer after pass 1 and the kicks of the 1-cx Clifford CZ closing pass. This removes ~1/3 of all synthesised rotations (lower T-count, same 5 cx per edge, cx depth 20) at nearly the same ideal AR (0.903-0.915 in exact n = 12 simulation, lattice offsets found by exhaustive search, 5 continuous angles by Nelder-Mead). Unlike ma-QAOA / standard QAOA the mixer is not an independently synthesised rotation: it is the irrational by-product angle of a Clifford+T word, so phase separator and (half of the) mixer share the same 3 T gates.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+Q = math.pi / 4
+# pass k < 2: T-word (a, b) on the target between the two cx; (pre, post) = lattice-only frame
+# shifts on the target (multiples of pi/4): the by-product RX_t(x) of the word is deliberately left
+# uncancelled, its non-lattice remainder is the target's mixer kick.
+WORDS = ((1, 3), (3, 2))
+FRAME = ((2, 3), (1, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2)
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    if abs(w - 1.0) > 1e-9:
+        # weighted / negative edge: generic fractional phase with symmetric interleaved kicks
+        a = theta[k] if k < 2 else theta[2]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k < 2:
+        a, b = WORDS[k]
+        pre, post = FRAME[k]
+        return [("rx", 0, pre * Q), ("cx", 1, 0),
+                ("rz", 0, a * Q), ("rx", 0, b * Q), ("rz", 0, a * Q),
+                ("cx", 1, 0), ("rx", 0, post * Q), ("rx", 1, theta[k])]
+    # Clifford closing pass: exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg), one cx, with interleaved kicks
+    return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, theta[2]), ("rx", 1, theta[3])]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    if layer["index"] == 0:
+        return [("rx", 0, theta[4])]
+    return []
+>>>>>>> BLOCK
+
+<<<<<<< BLOCK schedule
+# (control kick pass 1, control kick pass 2, CZ-pass kick on local qubit 0, on local qubit 1,
+#  node mixer after pass 1). Exact-simulation optimum on random 12-node cubic graphs with the
+# lattice frame shifts FRAME fixed; no oracle calls.
+# Each angle then moved (< 0.016 rad, ideal AR unchanged) onto low-T gridsynth islands of the compiled rz.
+ANGLES = (0.4842, 0.4104, 0.2952, 0.2627, 0.3017)
+
+
+def schedule(info, oracle):
+    return list(ANGLES)
+>>>>>>> BLOCK

@@ -1,0 +1,7 @@
+Idea: the closing CZ pass's X kicks (kick4 = 0.263) are the only non-lattice rotations of layer 2 and cost about 30% of the whole T-count for roughly 0.05 AR at n=8 (smoke test). I drop that closing kick entirely, so layer 2 becomes a pure Clifford CZ echo with no synthesised rotations. This gives a much cheaper low-T niche, and its T saving can be reinvested later.
+
+<<<<<<< SEARCH
+ANGLES3 = (0.5025, 3.0 * math.pi / 4.0, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANGLES3 = (0.5025, 3.0 * math.pi / 4.0, 1.8245, 0.3850, 1.3740, 0.9230, 0.0)
+>>>>>>> REPLACE

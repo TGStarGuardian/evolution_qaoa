@@ -1,0 +1,26 @@
+Structural idea: add a per-node "closing-kick trim" mixer. The last interleaved X kick of each edge pass is not sandwiched between entanglers, so it wants a different angle than the inner kicks; a node-level rx emitted from mixer_node merges with that kick (zero cx, no extra rotation after transpiler merging) and gives three new schedule angles (trims for passes 0..2) that decouple closing kicks from inner kicks, which previous programs could not tune separately. Trims are small so merged angles stay in the flat landscape.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    k = min(layer["index"], 3)
+    if len(theta) > 7 + k and theta[7 + k] != 0.0:
+        return [("rx", 0, theta[7 + k])]
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    return list(ANGLES4 if info["p"] >= 4 else ANGLES3)
+=======
+    return list(ANGLES4 if info["p"] >= 4 else ANGLES3 + TRIMS3)
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+# closing-kick trims per pass (last pass cancels the closing kick exactly, saving T; merge into the last interleaved kick of each node)
+TRIMS3 = (0.0, 0.0, -0.2630)
+>>>>>>> REPLACE

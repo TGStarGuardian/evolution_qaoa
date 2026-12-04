@@ -1,0 +1,21 @@
+Idea: "complementary-angle T-word" for the first phase-separator layer. In the colour-interleaved circuit the single-qubit rotations that actually get synthesised are not the template angles but their MERGED sums on each qubit between consecutive entanglers: after a layer-0 word a qubit carries either rx(post) (it was the target) or rx(kick) (it was the control), and the next word on that qubit prepends rx(pre) if it is the target again. So instead of snapping individual angles (which costs AR, as the fully-lattice variants showed), I impose two lattice SUM rules that leave the physically relevant free parameter (the kick) untouched: post1 = 3pi/4 exactly, and pre1 = 3pi/4 - kick1 (the same complement rule the parent already uses for pre2 = 3pi/4 - post2 in layer 1, now applied across the control/target roles). Then every "control-then-target" junction merges to exactly rx(3pi/4) (1 T), every "target-then-control" junction is a bare rx(3pi/4) (1 T), and the only synthesised layer-0 rotations left are kick1 and 6pi/4 - kick1, which is the same gridsynth class as kick1 up to a Clifford. The rule is evaluated on the base kick, so the triangle-graded extra kick is unaffected. In exact simulation on random 12-node cubic graphs the ideal AR is unchanged (0.9046 vs 0.9046 on 4 graphs) while the T-count drops from 0.976 to 0.874 of the p=3 QAOA reference (worst case 0.988 -> 0.884), with identical cx count and depth; this removes the parent's risk of T-budget rejection (it sat at ratio 0.98-1.00) and opens a ~10% T reserve for later structural additions. Unlike known Clifford+T-aware QAOA variants (angle snapping, pi/4-grid parameter restriction), no variational angle is restricted: only gauge-like combinations that the transpiler merges are pinned to the lattice.
+
+<<<<<<< SEARCH
+        if k == 1:
+            pre = 3 * Q - post
+=======
+        if k == 1:
+            pre = 3 * Q - post
+        else:
+            # complementary-angle rule: a control kick followed by the next word's target
+            # pre-rotation merges to exactly rx(3pi/4) (1 T); post is pinned to 3pi/4 too
+            post = 3 * Q
+            pre = 3 * Q - kick
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# post1 and pre1 are overridden in cost_edge by the lattice sum rules (3pi/4, 3pi/4 - kick1)
+ANGLES3 = (0.5025, 3.0 * math.pi / 4.0, 3.0 * math.pi / 4.0 - 0.5025, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

@@ -1,0 +1,12 @@
+Triangle edges are frustrated: a full-strength ZZ phase on all three edges of a triangle cannot be satisfied, so the 2-cx non-lattice T-word on them in the first (|+>-state) pass buys little. This answer routes triangle edges in layer 0 through the 1-cx Clifford CZ.(Sdg x Sdg) entangler (gamma = pi/2) followed by the layer-0 X kick, saving a cx and ~30 T per triangle edge and shortening depth, while triangle-free edges (the majority) keep the optimised T-word.
+
+<<<<<<< SEARCH
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+=======
+    if k == 0 and edge.get("triangles", 0) > 0:
+        s_ = "sdg" if w > 0 else "s"
+        return [("cz", 0, 1), (s_, 0), (s_, 1), ("rx", 0, theta[0]), ("rx", 1, theta[0])]
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+>>>>>>> REPLACE

@@ -1,0 +1,16 @@
+The by-product lattice override in layer 0 (kick, post, pre fixed to pi/4, 3pi/4, pi/2) cost about 0.03 fitness versus the best inspiration (p00147), because the first-layer kicks are the most influential mixing angles and snapping them to the pi/4 lattice removes the freedom to compensate the non-lattice RX_t(x) residue of the T-word. The T budget is already met with large slack (ratio 0.66), so the lattice saving is worthless. I remove the override so layer 0 uses its free kick/post/pre angles, and restore the optimised angle island (0.5025, 2.3825, 1.8245) for them, keeping the current target/control assignment (t,c)=(1,0) in layer 0 that the best family uses.
+
+<<<<<<< SEARCH
+        if k == 0:
+            # by-product mixing: the word's own RX_t(x) residue (x = 1.2859) supplies the kicks
+            # x + pre = pi - 0.285, x + post = pi + 0.500; control kick pi/4: all on the lattice
+            kick, post, pre = Q, 3 * Q, 2 * Q
+        a, b = WORDS[k]
+=======
+        a, b = WORDS[k]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+ANGLES3 = (math.pi / 4, 3 * math.pi / 4, math.pi / 2, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

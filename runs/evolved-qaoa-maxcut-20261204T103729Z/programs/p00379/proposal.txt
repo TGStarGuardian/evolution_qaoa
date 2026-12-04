@@ -1,0 +1,26 @@
+The current program's dressed 1-cx CZ in pass 1 (and its zeroed pre-angle) is what puts it ~0.03 below the p00250 family; the 2-cx Clifford+T word on pass 1 is worth more AR than the cx it saves. I restore the T-word for pass 1 with the tuned (kick, post, pre) = (0.385, 1.374, 0.923) island, and add one new mechanism on top: the closing Clifford CZ pass uses an one-sided kick (qubit 0 gets 0.2630, qubit 1 none, saving rotations and T), breaking the symmetry between edge endpoints that the symmetric closing kick imposes, at zero extra cx or T cost beyond one extra rotation island.
+
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 0.3850, 0.0, 0.2630)
+=======
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+KICK_B = 0.0
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    if k == 1:
+        # dressed CZ: 1 cx instead of the 2-cx T-word
+        kick, post, pre = theta[3], theta[4], theta[5]
+        ph = "sdg" if w > 0 else "s"
+        return [("rx", 1, pre), ("cz", 0, 1), (ph, 0), (ph, 1),
+                ("rx", 1, post), ("rx", 0, kick)]
+    if k < 2:
+=======
+    if k < 2:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, KICK_B)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, KICK_B)]
+>>>>>>> REPLACE

@@ -1,0 +1,14 @@
+Idea: a "lattice-sum" schedule constraint instead of snapping angles one by one. After transpilation the single-qubit X rotations between two consecutive edge gates on a qubit merge, so the T-count is set by the SUMS of angles that meet on a wire (kick+pre, post+pre, kick, pre), not by the individual angles. The parent only put post1 on the pi/4 lattice. Here layer 0 is tied by one extra linear relation, pre1 = 3*pi/4 - kick1 (together with post1 = 3*pi/4): every "control of one word, then target of the next word" junction (kick1 + pre1) now compiles to an exact T-lattice rotation (1 T instead of ~22 T), "target then control" junctions (post1) stay on the lattice, and all remaining layer-0 junctions (pre1 alone, post1 + pre1 = 3*pi/2 - kick1, kick1 alone) equal +-kick1 modulo a Clifford pi/2 shift, so they all share the single 22-T gridsynth island of kick1 rather than needing separate islands. Physically nothing is lost: the relation is the exact by-product cancellation condition of the T-word (c1 = pi - x = 1.8557 ideal; the constraint gives 1.8537, closer to the exact-simulation optimum than the parent's island value 1.8245, which was pulled 0.03 rad away only to find an island), so the ideal AR should go up slightly while a quarter of the layer-0 synthesised rotations disappear. This differs from known QAOA parameter tricks (fixed angles, ramps, per-angle snapping): it is a compilation-aware constraint on wire-junction sums of a Clifford+T word ansatz, leaving one free continuous angle per layer-0 where there were three.
+
+<<<<<<< SEARCH
+ANGLES = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# Lattice-sum constraint for layer 0: the X rotations that meet between two consecutive edge
+# gates on a wire merge, so what is synthesised are the junction sums
+#   kick1 + pre1 (control, then target), post1 (target, then control), post1 + pre1, pre1, kick1.
+# With post1 = 3*pi/4 and pre1 = 3*pi/4 - kick1 the first two are exact T-lattice angles and the
+# other three equal +-kick1 modulo pi/2 (Clifford), i.e. they all sit on kick1's 22-T island.
+# pre1 = 1.8537 is also closer to the exact by-product cancellation c1 = 1.8557 than before.
+_K1 = 0.5025
+ANGLES = (_K1, 3 * math.pi / 4, 3 * math.pi / 4 - _K1, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

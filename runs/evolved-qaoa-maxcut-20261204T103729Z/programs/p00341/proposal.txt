@@ -1,0 +1,9 @@
+Clifford graph-state preparation: replace the product |+> start by a CZ graph state (1 cx per edge, Clifford so zero T) using the spare 4 cx layers of depth budget, so the first T-word layer acts on an entangled stabiliser state, adding expressivity (a free "pass zero") beyond the plain p=3 ansatz while the T-count stays unchanged.
+
+<<<<<<< SEARCH
+def initial_edge(theta, edge):
+    return []
+=======
+def initial_edge(theta, edge):
+    return [("cz", 0, 1)]
+>>>>>>> REPLACE

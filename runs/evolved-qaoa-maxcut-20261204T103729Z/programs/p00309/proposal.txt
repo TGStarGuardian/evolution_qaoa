@@ -1,0 +1,10 @@
+Start each qubit in a Z-rotated |+> state, (|0>+i|1>)/sqrt2 (H then one free Clifford S gate): the equatorial phase makes the first rx kicks and the Clifford CZ closures act on a state with a Y component, adding a mixer axis (a free ma-QAOA-like degree) at nearly zero T and zero cx cost.
+
+<<<<<<< BLOCK initial_state
+def initial_node(theta, node):
+    return [("h", 0), ("s", 0)]
+
+
+def initial_edge(theta, edge):
+    return []
+>>>>>>> BLOCK

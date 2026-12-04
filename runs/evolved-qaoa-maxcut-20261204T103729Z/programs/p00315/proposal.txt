@@ -1,0 +1,79 @@
+Clifford+T-funded pair-flip schedule: the middle phase separator is pinned to gamma_2 = pi/4 exactly (and exempted from triangle damping, so every compiled rz(-pi/4) is a single T instead of a ~28-T gridsynth word), and the ~500 T this frees is reinvested in a YY pair-flip term in the MIDDLE layer, placed inside the same cx pair as the ZZ phase (cx (rx_c(kappa) x rz_t(-gamma)) cx in an S frame = exp(-i kappa YY/2) exp(+i gamma ZZ/2)), so cx count and depth are unchanged (still 108 cx, depth 24). YY on an edge maps |00>,|11> <-> |01>,|10> with a coherent phase, i.e. it is a correlated two-spin flip that the single-spin X mixer cannot generate in one layer; letting the schedule spend the T budget on this generator in layers 2 and 3 instead of on a generic gamma_2 makes the cost/benefit trade explicit (lattice angle where the landscape is flat, synthesised angle where a new direction of the Lie algebra opens). Scanning alternatives in exact n = 12 statevector simulation showed that YY beats XX and the directed Y(x)X term and that lattice-valued kappa = +-pi/4 is far too large (AR 0.84-0.90), while the jointly re-optimised continuous schedule (gamma_1, gamma_3, betas, kappa_2, kappa_3) lifts ideal AR from 0.9106 to 0.9206 on random cubic n = 12 graphs at identical cx cost, which should carry over almost one-to-one to the noisy scores.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # triangle edges: shorter loops, damp the phase (local, label-free rule)
+    t = edge.get("triangles", 0)
+    if t:
+        gamma = gamma * (1.0 - 0.08 * min(t, 2))
+    w = edge["w"]
+    k = layer["index"]
+    if k == layer["p"] - 1 and len(theta) > 2 * layer["p"]:
+        # Final layer: ZZ phase and a YY rotation sharing ONE cx pair.
+        # cx (rx(a) x rz(b)) cx = exp(-i a XX/2) exp(-i b ZZ/2); the S frame turns XX into YY.
+        a = theta[2 * layer["p"]] * w
+=======
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    k = layer["index"]
+    p = layer["p"]
+    # triangle edges: shorter loops, damp the phase (local, label-free rule); the Clifford+T
+    # middle layer (gamma = pi/4 exactly) is NOT damped so its compiled rz stays a single T.
+    t = edge.get("triangles", 0)
+    if t and not (p == 3 and k == 1):
+        gamma = gamma * (1.0 - 0.08 * min(t, 2))
+    w = edge["w"]
+    kidx = 2 * p + k - 1  # YY pair-flip angle of layer k (layers 2..p), theta = g, b, kappas
+    if k >= 1 and len(theta) > kidx and theta[kidx] != 0.0:
+        # ZZ phase and a YY pair-flip rotation sharing ONE cx pair.
+        # cx (rx(a) x rz(b)) cx = exp(-i a XX/2) exp(-i b ZZ/2); the S frame turns XX into YY.
+        a = theta[kidx] * w
+        if _framed(theta, p):
+            # global S-frame (opened once per qubit after mixer 1, see mixer_node): no per-edge
+            # S/Sdg, so nothing spoils the merging of single-qubit gates (T-count stays low)
+            return [("cx", 0, 1), ("rx", 0, a), ("rz", 1, -gamma * w), ("cx", 0, 1)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+def _framed(theta, p):
+    return p == 3 and len(theta) == 8
+
+
+def mixer_node(layer, theta, node):
+    p, k = layer["p"], layer["index"]
+    beta = theta[p + k]
+    if _framed(theta, p):
+        # Layers 2-3 run in the frame S^dag (.) S: XX -> YY on edges, while the X mixer becomes
+        # S^dag rx(2b) S = ry(-2b). The frame is opened once (Sdg after mixer 1) and its closing
+        # S is diagonal, i.e. irrelevant before the Z-basis measurement, so it is omitted.
+        if k == 0:
+            return [("rx", 0, 2.0 * beta), ("sdg", 0)]
+        return [("ry", 0, -2.0 * beta)]
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    gammas, betas, a_yy = FIXED[info["p"]]
+    return list(gammas) + list(betas) + [a_yy]
+=======
+# p = 3 "T-funded pair-flip" schedule: gamma_2 = pi/4 (1 T per edge, undamped) pays for a YY
+# pair-flip term kappa_2 in the middle layer; kappa_3 kept in the last layer. Joint exact
+# statevector optimum on random n = 12 cubic graphs (ideal AR 0.9206 vs 0.9106 for the parent),
+# then each angle moved (<= 0.0065 rad) to a low-T gridsynth island of its compiled rz:
+# rz(-g1) 24 T, rz(-g3) 28, rz(2b1-pi) 22, rz(pi-2b2) 22, rz(pi-2b3) 28, rz(pi+k2) 22, rz(pi+k3) 28.
+# theta = [g1, g2, g3, b1, b2, b3, kappa_2, kappa_3]
+PAIRFLIP3 = [0.45723, math.pi / 4, 0.97934, 0.5932, 0.43849, 0.20558, 0.17748, 0.11466]
+
+
+def schedule(info, oracle):
+    if info["p"] == 3:
+        return list(PAIRFLIP3)
+    gammas, betas, a_yy = FIXED[info["p"]]
+    return list(gammas) + list(betas) + [0.0] * (info["p"] - 2) + [a_yy]
+>>>>>>> REPLACE

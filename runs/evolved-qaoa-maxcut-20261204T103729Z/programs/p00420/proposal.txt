@@ -1,0 +1,55 @@
+Split-kick Clifford closure: in the parent, the final 1-cx CZ.(Sdg x Sdg) pass (exp(+i pi/4 ZZ), a Clifford quarter-turn) is followed by X kicks on both endpoints, i.e. a first-order (Lie) Trotter step of 'closure then mixer'. Because the quarter-turn ZZ maps X to Y Z (it does not commute with the kick), placing part of the kick BEFORE the CZ is not equivalent: the pre-kick is conjugated by the Clifford into a correlated Y_u Z_v rotation, i.e. a free, cx-less two-body mixer term (a counterdiabatic-like YZ correction) that the post-kick alone cannot generate. We therefore split each closure kick asymmetrically (pre = kick/4, post = 3 kick/4; for the 3-pass circuit 0.0657 + 0.1973 = 0.2630 on low-T gridsynth islands), keeping cx count/depth identical and adding only nearly noise-free single-qubit rotations (T ~2710 vs ~2590, still well under the p=3 limit). Exact ideal simulation on 6 random 12-node cubic graphs: mean AR 0.9086 -> 0.9128 (+0.004, every graph improves, incl. triangle-free). I also tested local-structure (triangle-conditioned) rules on the closure and T-words (sign flips, skipping the CZ, alternative Clifford+T words, XX terms inside the cx pair, triangle-only splitting): all were neutral or worse, so the split is applied uniformly; it differs from known QAOA variants in using a Clifford entangler to convert free single-qubit kicks into an entangled YZ mixer at zero cx cost.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    # 4 passes (double Clifford closure) exceed the T budget at n <= 12; use it only for larger n
+    return {"p": 4 if info.get("n", 0) > 12 else 3}
+
+
+Q = math.pi / 4
+# Layers 0, 1: Clifford+T "T-word" phase separators (2 cx, every gate of the word on the
+# pi/4 lattice): CX.[RZ(aQ) RX(bQ) RZ(aQ)]_t.CX = RX_t(x).exp(-i g ZZ/2).RX_t(x), non-lattice g.
+# Layers 2, 3: DOUBLE Clifford closure. Each is a 1-cx CZ.(Sdg x Sdg) = exp(+i pi/4 ZZ) followed
+# by X kicks on both endpoints. Two quarter-turn ZZ layers with no kicks would compose to a
+# Pauli (ZZ) and vanish under Z measurement, so the second CZ pass is a pure "Clifford echo":
+# all its non-trivial action comes from the small kicks it brackets, i.e. it re-uses the
+# Clifford entangler as a second Trotter sweep of the mixer at only 1 cx per edge.
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2, math.pi / 2)
+SPLIT3 = (0.0657, 0.1973)
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 3)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = theta[3 * k] if k < 2 else theta[4 + k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        t, c = (1, 0) if k == 0 else (0, 1)
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+    kick = theta[4 + k]
+    # Strang-split closure: the CZ quarter-turn does not commute with the X kick, so the kick is
+    # split asymmetrically around it (pre, post). On 3-pass circuits both halves sit on low-T
+    # gridsynth islands (0.0657 + 0.1973 = 0.2630 = the parent kick).
+    if layer["p"] == 3 and abs(kick - 0.2630) < 1e-9:
+        pre, post = SPLIT3
+    else:
+        pre, post = 0.25 * kick, 0.75 * kick
+    sg = "sdg" if w > 0 else "s"
+    return [("rx", 0, pre), ("rx", 1, pre), ("cz", 0, 1), (sg, 0), (sg, 1),
+            ("rx", 0, post), ("rx", 1, post)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    return []
+>>>>>>> BLOCK

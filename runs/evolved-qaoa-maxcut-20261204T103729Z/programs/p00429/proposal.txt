@@ -1,0 +1,9 @@
+Closing-pass change: swap the closing 1-cx Clifford CZ pass's kick axis from rx to ry on positive edges (and mirror on negative ones), so the final kicks rotate in the plane orthogonal to the preceding S-dressing; zero cx, same T class of angle, a new basis for the last measurement rotation.
+
+<<<<<<< SEARCH
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("ry", 0, kick), ("ry", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("ry", 0, kick), ("ry", 1, kick)]
+>>>>>>> REPLACE

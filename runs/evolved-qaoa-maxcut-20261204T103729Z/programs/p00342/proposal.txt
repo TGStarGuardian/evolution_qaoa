@@ -1,0 +1,19 @@
+The parent's 1-cx dressed CZ in the middle pass loses more expressivity than it saves in noise (about 0.03 below the T-word family at p2 up to 1e-2). This refinement restores the middle-pass 2-cx T-word (rz at odd multiples of pi/4 plus an rx(3pi/4) core, which is cheap in T) with the proven kick/post/pre angles, and keeps the 1-cx Clifford CZ closing pass; the first-pass angles stay on low-T islands, and the schedule angles are made consistent with the ANG table.
+
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 0.3850, 0.0, 0.2630)
+=======
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    if k == 1:
+        # dressed CZ: 1 cx instead of the 2-cx T-word
+        kick, post, pre = theta[3], theta[4], theta[5]
+        ph = "sdg" if w > 0 else "s"
+        return [("rx", 1, pre), ("cz", 0, 1), (ph, 0), (ph, 1),
+                ("rx", 1, post), ("rx", 0, kick)]
+    if k < 2:
+=======
+    if k < 2:
+>>>>>>> REPLACE

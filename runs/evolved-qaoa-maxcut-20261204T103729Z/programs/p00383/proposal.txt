@@ -1,0 +1,24 @@
+The final layer's phase separator becomes the 1-cx Clifford entangler exp(+i pi/4 w ZZ) = CZ.(Sdg x Sdg) (gamma_3 fixed to pi/2, no YY term, no synthesised rotation), cutting cx count, cx depth and T-count at every noise level; the freed budget is exploited by keeping gamma_2 = pi/4 on the T lattice and jointly re-tuning beta_1, beta_2, kappa_2 and the closing mixer beta_3 for the Clifford closure, trading a little ideal AR for a cheaper niche.
+<<<<<<< SEARCH
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        gates = [("rzz", 0, 1, -gamma * w)]
+=======
+    if k == p - 1 and p == 3 and abs(abs(w) - 1.0) < 1e-9:
+        # Clifford closing entangler exp(+i (pi/4) w ZZ) = CZ (Sdg x Sdg): 1 cx, no T
+        if w > 0:
+            return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+        return [("cz", 0, 1), ("s", 0), ("s", 1)]
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        gates = [("rzz", 0, 1, -gamma * w)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+YY3 = ([0.4566, math.pi / 4, 1.0686],
+       [1.0858 / 2.0, math.pi / 8, 0.4062 / 2.0],
+       [0.0, 0.1773, 0.0792])
+=======
+YY3 = ([0.4166, math.pi / 4, 1.0],
+       [0.5629, 0.2727, 0.14],
+       [0.0, 0.2573, 0.0])
+>>>>>>> REPLACE

@@ -1,0 +1,13 @@
+Lattice-snap the layer-1 word's pre-rotation: pre2 0.923 -> pi/4 (a single T gate instead of a ~22-T gridsynth island), freeing T budget and removing one synthesised angle family, while keeping the other tuned island angles; no oracle calls.
+
+<<<<<<< BLOCK schedule
+# (kick1, post1, pre1, kick2, post2, pre2, kick3, kick4): exact-simulation optimum of the
+# 4-pass ansatz on random 12-node cubic graphs (ideal AR 0.918 vs 0.908 for 3 passes).
+ANGLES4 = (0.5053, 2.4081, 1.8344, 0.4567, 1.4466, 0.8906, 0.2723, 0.0931)
+# 3-pass angles on 22-T gridsynth islands; pre2 snapped to the pi/4 lattice (1 T).
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, math.pi / 4.0, 0.2630)
+
+
+def schedule(info, oracle):
+    return list(ANGLES4 if info["p"] >= 4 else ANGLES3)
+>>>>>>> BLOCK

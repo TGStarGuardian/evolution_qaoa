@@ -1,0 +1,40 @@
+Fourth Clifford echo pass: add a p=4 closing pass that is a bare 1-cx CZ.(Sdg x Sdg) quarter-turn (no kicks, so no T cost), with the p=3 mixer m2 removed so the layer-2 kick merges directly; the extra Clifford pass acts as a Pauli-frame echo that changes the effective kick sequence at zero T and only +4 cx layers (depth 20 < 24).
+
+<<<<<<< SEARCH
+    return {"p": 3}
+
+
+def cost_edge
+=======
+    return {"p": 4}
+
+
+def cost_edge
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    d = theta[6 + k - 1] + t * theta[10 + k - 1]
+=======
+    if k == 3:
+        return [("cz", 0, 1), ("sdg" if w >= 0 else "s", 0), ("sdg" if w >= 0 else "s", 1),
+                ("rx", 0, theta[15])]
+    d = theta[6 + k - 1] + t * theta[10 + k - 1]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    t = 1.0 if node["triangles"] > 0 else 0.0
+    m = theta[layer["index"]]
+=======
+    t = 1.0 if node["triangles"] > 0 else 0.0
+    if layer["index"] == 3:
+        return []
+    m = theta[layer["index"]]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+         0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+=======
+         0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+FRONT = [0.05, 0.295 - 0.5025, -0.2537, -0.60, 0.5024, 0.0, 0.5025, 0.2537,
+=======
+FRONT = [0.05, 0.0, -0.2537, -0.60, 0.5024, 0.0, 0.5025, 0.2537,
+>>>>>>> REPLACE

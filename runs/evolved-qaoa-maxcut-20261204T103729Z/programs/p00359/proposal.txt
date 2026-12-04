@@ -1,0 +1,11 @@
+The parent's edge-local kicks leave every node with no independent mixer parameter, so the middle layer is forced to use the same rx rotation on both edge endpoints. I add a node-level mixer term, a small extra rx (0.05) in the middle layer only, which acts as a free beta-like degree of freedom costing no cx. It costs some T (ratio about 0.99, still under the limit), but the middle layer gets a finer node-symmetric mixing angle than the edge-pair kicks can supply.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    if layer["index"] == 1:
+        return [("rx", 0, 0.05)]
+    return []
+>>>>>>> REPLACE

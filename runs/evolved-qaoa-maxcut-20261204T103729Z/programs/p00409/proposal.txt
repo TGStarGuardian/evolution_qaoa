@@ -1,0 +1,70 @@
+Transplant the colour-interleaved Clifford-closure family (p00350) onto the current program, replacing the 2-cx ZZ+YY middle layer with a 1-cx CZ (gamma=pi/2) closing layer in layers 1 and 2, and add a new mechanism: a small ry tilt of the initial |+> state (a Z-bias-free pre-rotation that merges with H, zero cx) so the first rzz layer acts on a slightly polarised state, compensating for the missing mixing in the cheap Clifford layers.
+
+<<<<<<< SEARCH
+def initial_node(theta, node):
+    return [("h", 0)]
+=======
+def initial_node(theta, node):
+    return [("h", 0), ("ry", 0, 0.1)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        gates = [("rzz", 0, 1, -gamma * w)]
+        if k == 0:
+            gates.append(("rx", 0, 0.12))
+        return gates
+    # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+    # cx (rx_c(kappa) x rz_t(-gamma)) cx = exp(-i kappa XX/2) exp(+i gamma ZZ/2);
+    # conjugating with S on both qubits maps XX -> YY and leaves ZZ unchanged.
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1),
+            ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    shift = 1.5 * 0.12 if layer["index"] == 0 else 0.0
+    return [("rx", 0, 2.0 * beta - shift)]
+=======
+G0 = 0.6375
+KICKS = (0.5025, 0.5025, 0.2535)
+TRIMS = (0.0, -0.175, -KICKS[2])
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    kick = KICKS[k]
+    tail = [("rx", 0, kick), ("rx", 1, kick)]
+    if k == 0:
+        return [("rzz", 0, 1, -G0 * w)] + tail
+    if abs(abs(w) - 1.0) > 1e-9:
+        return [("rzz", 0, 1, -(math.pi / 2) * w)] + tail
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)] + tail
+    return [("cz", 0, 1), ("s", 0), ("s", 1)] + tail
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    trim = TRIMS[min(layer["index"], 2)]
+    if trim == 0.0:
+        return []
+    return [("rx", 0, trim)]
+>>>>>>> REPLACE

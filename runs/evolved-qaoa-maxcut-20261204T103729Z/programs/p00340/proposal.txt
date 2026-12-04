@@ -1,0 +1,11 @@
+The closing CZ layer leaves the final-pass kicks as the only single-qubit freedom, and they are symmetric across a node's three incident edges. I add a small per-node final-layer rx(-0.06) via mixer_node, a node-level mixer after the Clifford CZ closure that merges into the existing kick rotations (no extra cx, T-count stays under the limit). It acts as a fine correction of the last-pass mixing angle that the shared edge kick cannot express.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    if layer["index"] == 2:
+        return [("rx", 0, -0.06)]
+    return []
+>>>>>>> REPLACE

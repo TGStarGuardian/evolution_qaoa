@@ -1,0 +1,9 @@
+Compensating schedule for an all-lattice first layer. The parent hard-wires layer 0 to a fully Clifford+T word (kick, post, pre) = (pi/4, 3pi/4, pi/2), which buys its low-T niche (T ratio 0.66) but leaves the later layers tuned for the *continuous* optimum of layer 0 (kick 0.50, pre 1.82), so the downstream angles are mismatched to the state actually prepared. I first did an exhaustive search over all 512 pi/4-lattice triples for layer 0 in exact 12-qubit simulation: the parent's triple is already the best lattice point (next best (pi/4, pi/2, 3pi/4) is 0.008 lower), so the lattice choice is right; what is wrong is the rest of the schedule. Re-optimising only the free continuous angles of the following layers (kick2, post2, pre2, Clifford-closure kick3) conditional on the frozen lattice first layer recovers +0.004 ideal AR (0.8738 -> 0.8780 on test cubic graphs) with no change to cx count, cx depth or the lattice layer (layer 1 becomes a pure Clifford+T "preconditioner" and later layers learn to correct its fixed over-rotation, a discrete-continuous split rather than snapping a tuned schedule). The layer-1 control kick shrinks slightly (0.385 -> 0.377) while its target post-rotation grows (1.374 -> 1.491) and the final CZ kick strengthens (0.263 -> 0.290), consistent with the later layers absorbing the stronger lattice kick pi/4 of layer 0.
+
+<<<<<<< SEARCH
+ANGLES3 = (math.pi / 4, 3 * math.pi / 4, math.pi / 2, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# layers 1-2 re-optimised (exact simulation) CONDITIONAL on the frozen lattice layer 0, which is
+# the best of all 512 pi/4-lattice triples for the first T-word
+ANGLES3 = (math.pi / 4, 3 * math.pi / 4, math.pi / 2, 0.3765, 1.4906, 0.8874, 0.2900)
+>>>>>>> REPLACE

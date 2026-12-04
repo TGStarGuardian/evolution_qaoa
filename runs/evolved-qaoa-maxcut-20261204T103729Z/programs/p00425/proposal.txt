@@ -1,0 +1,14 @@
+The final Clifford CZ closure currently ends with an X-axis kick (rx) on both endpoints, but the S/Sdg dressing of CZ rotates the Z-diagonal ZZ correlations into the Y direction; replacing the last-layer kick by a Y-axis kick (ry, the pair-flip-compatible axis, same single-qubit T cost since it merges with the dressing) turns the last Trotter sweep into a YY-type mixer that fits inside the existing 1-cx pair, a new mixer-axis mechanism on top of the Clifford-echo family.
+
+<<<<<<< SEARCH
+    kick = theta[4 + k]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    kick = theta[4 + k]
+    ax = "ry" if k == 3 else "rx"
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), (ax, 0, kick), (ax, 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), (ax, 0, kick), (ax, 1, kick)]
+>>>>>>> REPLACE

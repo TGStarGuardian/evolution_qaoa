@@ -1,0 +1,9 @@
+Closing CZ layer: replace the symmetric sdg/sdg (s/s for negative weights) dressing by an antisymmetric s/sdg pair, so a node's net Z-phase is a sum of +-S terms that partially cancel across its three incident edges instead of accumulating as S^3; this changes the Clifford frame in which the final kick rotates, at zero extra cx or T cost (all gates stay Clifford).
+
+<<<<<<< SEARCH
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+        return [("cz", 0, 1), ("sdg", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+>>>>>>> REPLACE

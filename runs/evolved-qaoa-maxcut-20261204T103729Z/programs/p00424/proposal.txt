@@ -1,0 +1,37 @@
+Two-pass "word + Clifford closure" ansatz (3 cx per edge instead of the parent's 4): the parent's middle dressed-CZ pass is removed altogether, so the circuit is one Clifford+T T-word phase separator (2 cx, ZZ and ZX-type terms sharing the cx pair, colour-interleaved rx pre/post/kick rotations) followed directly by the 1-cx Clifford CZ.S^dag (gamma = pi/2) closing pass, whose colour-interleaved rx kick is enlarged (0.263 -> 0.385) and whose word pre-rotation is shifted (1.8245 -> 1.6245) to compensate for the missing middle mixer. Motivation: local scans around the parent showed every angle of its three passes sits at a local optimum, and extra 1-cx passes (pre-pass, echo, CZ chains) or Y-type kicks all lose ideal AR, so the remaining lever is cx count: any single-cx pass is locally equivalent to gamma = pi/2 and two such passes in a row add little beyond one, while each costs a full colour sweep of noise. In my n = 10 tests this p=2 circuit keeps ideal AR ~0.858 with 25% fewer cx than the parent (cx depth ratio 0.50, T-count ratio ~0.66), i.e. more AR per cx layer and better robustness at p2 = 1e-2; it is not LR-/fixed-angle/ma-QAOA (layers are structurally different, one non-Clifford word and one pure Clifford entangler with kicks interleaved between edge colours) and it opens a much cheaper depth/T niche than the existing family.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 2}
+
+
+Q = math.pi / 4
+# pass 0: T-word (2 cx); pass 1: Clifford CZ closure (1 cx) with interleaved kicks.
+PRE0, POST0, KICK0 = 1.6245, 2.3825, 0.5025
+KICK_CLOSE = 0.3850
+G_EFF = (0.5480284, math.pi / 2)
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 1)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = KICK_CLOSE if k == 1 else KICK0
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    s = 1.0 if w > 0 else -1.0
+    if k == 0:
+        return [("rx", 1, PRE0), ("cx", 0, 1),
+                ("rz", 1, s * Q), ("rx", 1, 3 * Q), ("rz", 1, s * Q),
+                ("cx", 0, 1), ("rx", 1, POST0), ("rx", 0, KICK0)]
+    ph = "sdg" if w > 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1),
+            ("rx", 0, KICK_CLOSE), ("rx", 1, KICK_CLOSE)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    return []
+>>>>>>> BLOCK

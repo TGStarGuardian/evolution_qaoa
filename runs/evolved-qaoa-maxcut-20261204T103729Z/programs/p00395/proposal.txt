@@ -1,0 +1,66 @@
+Switch the seed family from "YY seed + two CZ sweeps" to the T-word family seen in the best inspirations: two phase separators built from a pi/4-lattice gate word between two cx (non-lattice effective gamma, kicks as by-products), then one Clifford CZ closing sweep (5 cx per edge, depth ~20). New twist: measurement-edge pruning of the closing sweep, where the last node mixer half-cancels each qubit's final rx kick (the one right before readout), saving 12 synthesised rotations of T budget.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    d = theta[1 + 2 * k]
+    if k == 0:
+        # Entangling "seed" layer: a single YY rotation per edge (2 cx, one rotation) followed by the
+        # Pauli Z x Z (= rzz(pi), free), instead of a ZZ phase separator.
+        # cx (rx on control) cx = exp(-i a XX/2); the S frame turns XX into YY; S.Z = Sdg.
+        gates = [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[0] * w), ("cx", 0, 1),
+                 ("sdg", 0), ("sdg", 1)]
+    else:
+        # Clifford phase separator gamma = pi/2: exp(+i (pi/4) ZZ) == CZ . (Sdg x Sdg), ONE cx, zero T.
+        ph = "sdg" if w >= 0 else "s"
+        gates = [("cz", 0, 1), (ph, 0), (ph, 1)]
+    # colour-interleaved kick on both endpoints (neighbour-conditioned flips once commuted through
+    # the later entanglers of the same layer)
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+=======
+Q = math.pi / 4
+# T-word (a, b): CX.[RZ(aQ) RX(bQ) RZ(aQ)]_t.CX = RX_t(x).exp(-i g ZZ/2).RX_t(x), all gates on the lattice.
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2)
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = theta[3 * k] if k < 2 else theta[6]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    s = 1.0 if w > 0 else -1.0
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        a, b = WORDS[k]
+        t, c = (1, 0) if k == 0 else (0, 1)
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+    ph = "sdg" if w > 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, theta[6]), ("rx", 1, theta[6])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    m = theta[2 + 2 * layer["index"]]
+    if m == 0.0:
+        return []
+    return [("rx", 0, m)]
+=======
+def mixer_node(layer, theta, node):
+    if layer["index"] == layer["p"] - 1:
+        # measurement-edge pruning: half-cancel the closing sweep's last kick on each qubit
+        return [("rx", 0, -0.5 * theta[6])]
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+SWEEP = [_SEED, -2.57708, math.pi / 2, 0.56449, -0.21261, _D3, -_D3]
+=======
+SWEEP = [0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630]
+>>>>>>> REPLACE

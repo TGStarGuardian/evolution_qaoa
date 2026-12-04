@@ -1,0 +1,27 @@
+The parent closes with a 1-cx Clifford CZ pass (gamma = pi/2) followed by one global rx(0.2) mixer, but a quarter-turn ZZ layer followed by a single global mixer is nearly a no-op for Z-basis statistics (the diagonal CZ(Sdg x Sdg) pass commutes with the measurement except through the one rx after it), so the parent pays 1 cx per edge for very little. Here the closing CZ pass becomes a "Floquet kicked-Clifford" sweep: the global mixer of the last layer is removed and a small X kick rx(0.263) is applied to both endpoints right after every edge's CZ, so each qubit receives three kicks interleaved between its three edge-colour passes. Because the CZs of different colour classes no longer commute with the kicks, the single Clifford pass now generates genuine multi-body ZZ*X dressing (a second-order Trotter-like mixer sweep) at the same 1-cx cost, while the parent's distinctive middle layer (ZZ + YY pair-flip sharing one cx pair on pi/4, pi/8 Clifford+T angles) is kept unchanged. Unlike standard QAOA (separate phase and mixer layers) or QAOA+ (extra entanglers), all extra expressivity comes from nearly noise-free single-qubit kicks threaded through a Clifford entangler. In quick exact simulation on three random n=12 cubic graphs the ideal AR rises from 0.860 to 0.896 at identical cx count/depth, and the T-count stays well inside the budget (about 0.84 of p=3 QAOA) because the kick angle sits on a low-T gridsynth island.
+
+<<<<<<< SEARCH
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+=======
+        # ... followed by an X kick on both endpoints, interleaved between edge-colour passes,
+        # so the Clifford closure becomes a kicked (Floquet) mixer sweep at 1 cx per edge.
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1),
+                ("rx", 0, CLOSE_KICK), ("rx", 1, CLOSE_KICK)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+=======
+CLOSE_KICK = 0.263   # low-T gridsynth island; tuned by exact simulation on n = 12 cubic graphs
+
+
+def mixer_node(layer, theta, node):
+    k = layer["index"]
+    p = layer["p"]
+    if k == p - 1 and abs(theta[k] - math.pi / 2) < 1e-9 and len(theta) > 2 * p + k \
+            and theta[2 * p + k] == 0.0:
+        # closing Clifford layer: mixing is done by the interleaved kicks in cost_edge
+        return []
+    beta = theta[layer["p"] + layer["index"]]
+>>>>>>> REPLACE

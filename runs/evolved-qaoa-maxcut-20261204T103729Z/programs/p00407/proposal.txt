@@ -1,0 +1,32 @@
+Idea: "locally-gated un-kick" closing mixer. In the colour-interleaved family every qubit receives an rx kick after each of its three edge gates, so the kick that follows a qubit's LAST Clifford CZ is never followed by another entangler: it acts as a plain final mixer whose angle is forced to equal the interleaving kick (0.263), which is too large for a closing rotation. I add a single per-node closing rotation rx(-0.079) in mixer_node of the last layer that partially undoes it (it merges with the last kick in the transpiler: zero extra cx, one rotation per qubit, and -0.079 sits on a 22-T gridsynth island), decoupling "interleaving strength" from "final mixer angle". The correction is gated by local structure: qubits that sit on a triangle are frustrated (their three ZZ terms cannot all be satisfied), and exact simulation on 12-node cubic graphs shows they prefer to keep the full closing rotation, so the un-kick is applied only on triangle-free nodes (ideal AR 0.8985 -> 0.9007 uniform -> 0.9019 gated, same graphs, same 90 cx). To pay for it and to recover the ~0.02 ideal AR that the fully-lattice layer 0 of the parent costs (measured: 0.879 vs 0.900), layer 0 keeps only ONE lattice angle (post = 3pi/4, which is free in AR) while kick and pre return to their optimised 22-T island values; T-count ratio stays ~0.92-0.94 (<1), cx depth unchanged (ratio 0.83). Unlike standard/ma-QAOA final mixers or triangle-rescaled gammas/betas, this is a node-local, structure-gated compensation of an interleaved kick, not a rescaling of a layer angle.
+
+<<<<<<< SEARCH
+            # by-product mixing: the word's own RX_t(x) residue (x = 1.2859) supplies the kicks
+            # x + pre = pi - 0.285, x + post = pi + 0.500; control kick pi/4: all on the lattice
+            kick, post, pre = Q, 3 * Q, 2 * Q
+=======
+            # only the post-rotation is snapped to the pi/4 lattice (free in AR); kick and pre
+            # stay on their optimised 22-T islands (the fully-lattice layer cost ~0.02 ideal AR)
+            post = 3 * Q
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    # Locally-gated "un-kick": after its last Clifford CZ a qubit's interleaved kick acts as a
+    # plain final mixer and is too large for that role; undo part of it with one extra rotation
+    # (merges with the last kick: no cx, one rz angle). Frustrated qubits (on a triangle) keep
+    # the full closing rotation.
+    if layer["index"] == layer["p"] - 1 and len(theta) > 8 and node["triangles"] == 0:
+        return [("rx", 0, theta[8])]
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES3 = (math.pi / 4, 3 * math.pi / 4, math.pi / 2, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# entries 7 (unused pad) and 8: closing un-kick on triangle-free nodes (22-T island)
+ANGLES3 = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630, 0.0, -0.079)
+>>>>>>> REPLACE

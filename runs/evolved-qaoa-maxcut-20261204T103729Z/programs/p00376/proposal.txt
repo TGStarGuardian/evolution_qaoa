@@ -1,0 +1,12 @@
+New mechanism: a per-node mid-circuit mixer kick RX(0.1) inserted after the second T-word pass (between it and the Clifford closure). It costs no cx, and unlike the edge kicks it acts once per qubit with a uniform angle, so it adds a degree of freedom that is independent of vertex degree; it also sits between layers 1 and 2 where the transpiler merges it with the adjacent kicks. Exact simulation on n=12 graphs shows a small ideal and noisy AR gain at ~+90 T, still inside the T budget.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    # one uniform per-qubit RX between the second T-word pass and the Clifford closure
+    if layer["index"] == 1:
+        return [("rx", 0, 0.1)]
+    return []
+>>>>>>> REPLACE

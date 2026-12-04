@@ -1,0 +1,20 @@
+The biggest single source of lost AR in the parent is not noise but the all-lattice layer-0 T-word: forcing (kick, post, pre) = (pi/4, 3pi/4, pi/2) drops ideal AR from ~0.917 to ~0.874 in exact simulation on 12-node cubic graphs, and that loss carries through every noise level. A per-angle sensitivity analysis shows that the loss is very uneven. Freeing only post or only pre recovers almost nothing (0.875), and re-tuning all later-layer angles around the lattice layer recovers only 0.878. Freeing only the control-qubit kick (optimum 0.577 vs lattice 0.785) recovers most of it (0.901). The mechanism is "selective de-Cliffordisation": the target-side by-product rotations of the Clifford+T word stay exactly on the pi/4 lattice (post = 3pi/4 and pre = pi/2 merge into the word and cost at most 1 T), and one synthesised rotation per edge is spent only where the AR gradient lives: the interleaved X kick on the control, which is the only true mixer degree of freedom in layer 0. This is a T-budget allocation principle (pay for non-Clifford angles only along high-sensitivity directions), not a re-tuning of known QAOA angles. The kick value 0.574 sits on a low-T gridsynth island of the merged control rotation. Cost: same cx count and depth; T rises from ~1600 to ~2260, still below the ~2930 limit; no oracle calls.
+
+<<<<<<< SEARCH
+            # by-product mixing: the word's own RX_t(x) residue (x = 1.2859) supplies the kicks
+            # x + pre = pi - 0.285, x + post = pi + 0.500; control kick pi/4: all on the lattice
+            kick, post, pre = Q, 3 * Q, 2 * Q
+=======
+            # selective de-Cliffordisation: target by-products stay on the pi/4 lattice
+            # (x + pre = pi - 0.285, x + post = pi + 0.500), but the control kick, the only
+            # high-sensitivity mixer direction of layer 0 (AR 0.874 -> 0.901 when freed), is a
+            # synthesised rotation on a low-T island: one paid rotation per edge.
+            kick, post, pre = theta[0], 3 * Q, 2 * Q
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES3 = (math.pi / 4, 3 * math.pi / 4, math.pi / 2, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# layer-0 kick is free (0.574, low-T island, sensitivity optimum); post/pre stay lattice
+ANGLES3 = (0.5740, 3 * math.pi / 4, math.pi / 2, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

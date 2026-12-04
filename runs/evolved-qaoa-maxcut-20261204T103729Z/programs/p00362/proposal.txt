@@ -1,0 +1,54 @@
+Transplant the best-scoring family (p00319): drop the lattice frame shifts and instead expose pre/post/kick angles per T-word pass (kick on control, post-kick and pre-kick on target, alternating target/control roles between passes so both endpoints of every edge get mixed), keep the 1-cx Clifford CZ closing pass with interleaved endpoint kicks, with edge-sign handling; angles on 22-T gridsynth islands, no oracle.
+
+<<<<<<< SEARCH
+WORDS = ((1, 3), (3, 2))
+FRAME = ((2, 3), (1, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2)
+=======
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    if abs(w - 1.0) > 1e-9:
+        # weighted / negative edge: generic fractional phase with symmetric interleaved kicks
+        a = theta[k] if k < 2 else theta[2]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k < 2:
+        a, b = WORDS[k]
+        pre, post = FRAME[k]
+        return [("rx", 0, pre * Q), ("cx", 1, 0),
+                ("rz", 0, a * Q), ("rx", 0, b * Q), ("rz", 0, a * Q),
+                ("cx", 1, 0), ("rx", 0, post * Q), ("rx", 1, theta[k])]
+    # Clifford closing pass: exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg), one cx, with interleaved kicks
+    return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, theta[2]), ("rx", 1, theta[3])]
+=======
+    if abs(abs(w) - 1.0) > 1e-9:
+        # weighted edge: generic fractional phase with symmetric interleaved kicks
+        a = theta[3 * k] if k < 2 else theta[6]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    s = 1.0 if w > 0 else -1.0
+    if k < 2:
+        a, b = WORDS[k]
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        t, c = (1, 0) if k == 0 else (0, 1)
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+    # Clifford closing pass: exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg), one cx, with interleaved kicks
+    ph = "sdg" if w > 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, theta[6]), ("rx", 1, theta[6])]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    if layer["index"] == 0:
+        return [("rx", 0, theta[4])]
+    return []
+=======
+def mixer_node(layer, theta, node):
+    return []
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+ANGLES = (0.4842, 0.4104, 0.2952, 0.2627, 0.3017)
+=======
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

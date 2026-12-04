@@ -1,0 +1,11 @@
+The closing CZ pass (a 1-cx Clifford exp(+i pi/4 ZZ)) is followed by x-axis kicks, which only rotate each qubit about the same axis as the mixer. Replacing the final kick by a y-axis kick (ry = S rx Sdg, so the conjugating S is Clifford and free in T-count) tilts the closing mixer into the y-z plane, adding a YZ-type correlation that the x-kick cannot generate after the Sdg-conjugated CZ, at identical cx depth and unchanged T budget (the one synthesised rotation per qubit just moves axis). This is a genuinely new mixer axis in the Clifford-echo closure layer.
+
+<<<<<<< SEARCH
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("ry", 0, kick), ("ry", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("ry", 0, kick), ("ry", 1, kick)]
+>>>>>>> REPLACE

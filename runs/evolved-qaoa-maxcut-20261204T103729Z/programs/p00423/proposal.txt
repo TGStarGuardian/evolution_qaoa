@@ -1,0 +1,25 @@
+Noise-budget diagnosis and a cheaper-niche variant. Measured on n=12: the parent loses ~0.034 AR to noise, of which the 90 cx carry ~77% and the 264 compiled sx gates (p2/10 each, i.e. ~26 cx-equivalents) the rest; the 1-cx Clifford CZ closing pass alone is 18 cx + 54 sx. This variant removes that whole pass (p = 2: only the two Clifford+T "T-word" passes with colour-interleaved kicks remain) and replaces it by a single cx-free closing node kick rx(KF) that merges into the last single-qubit segment of every qubit (no extra sx, no extra cx), with the six word angles re-optimised for the shortened circuit. Result: 72 cx instead of 90, cx depth ratio ~0.67 instead of 0.83, 210 sx instead of 264, T-count ~2540. In my quick tests the ideal AR falls to ~0.85, so this is expected to score below the parent in raw fitness; it is submitted as a lower-depth MAP-Elites niche point and as a clean measurement that the Clifford CZ closure is worth ~0.03 noisy AR for its 18 cx (i.e. it is NOT the removable noise source). Negative results from the same session, to save others the tries: a second lattice-angle CZ pass (p=4, kicks/phases on pi/4 multiples) collapses AR to ~0.70; free Z-tilts of the kicks or a free closing phase (rz merged into existing rotations, zero T/sx cost) are exactly stationary at 0 / pi/2 (even symmetry) and give no gain; pairing pre+post to pi/2 or pi for 1-sx segments costs >0.05 AR; tilted or rzz-pre-entangled initial states lose AR.
+
+<<<<<<< SEARCH
+    return {"p": 3}
+=======
+    return {"p": 2}
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANG = (0.4833, 2.4497, 1.7107, 0.3351, 1.247, 1.0145, 0.0)
+KF = 0.0527
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    # cx-free closing kick: merges into the last single-qubit segment of each qubit.
+    if layer["index"] == layer["p"] - 1 and KF != 0.0:
+        return [("rx", 0, KF)]
+    return []
+>>>>>>> REPLACE

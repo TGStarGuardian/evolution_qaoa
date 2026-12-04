@@ -1,0 +1,14 @@
+Final-layer node mixer: the closing CZ pass ends with per-endpoint rx kicks that already act on each qubit's last gate before readout, so a small extra uniform rx on every qubit after the last layer merges into them (no new cx, no extra synthesised rotation per qubit) and rotates the measurement basis slightly toward the cut-aligned direction, correcting the asymmetry left by the colour-ordered endpoint kicks; it is a new degree of freedom (a measurement-basis tilt) on top of the colour-interleaved CZ-closing family.
+
+<<<<<<< SEARCH
+    if layer["index"] == 0 and theta[8] != 0.0:
+        return [("rx", 0, theta[8])]
+    return []
+=======
+    k = layer["index"]
+    if k == 0 and theta[8] != 0.0:
+        return [("rx", 0, theta[8])]
+    if k == 2:
+        return [("rx", 0, -0.06)]
+    return []
+>>>>>>> REPLACE

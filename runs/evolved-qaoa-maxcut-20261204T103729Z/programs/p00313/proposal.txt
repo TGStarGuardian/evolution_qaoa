@@ -1,0 +1,51 @@
+Idea: "telescoped closing kick" (measurement-edge trim). In the colour-interleaved family every qubit receives the same rx kick after each of its three closing CZs, but the three kicks play different roles: the first two are followed by further entanglers (they act as interleaved mixers), whereas the third is followed only by measurement, so it is a pure read-out basis rotation whose optimum is not tied to the mixing angle. Because the templates cannot see which colour class an edge is in, the kick cannot be made class-dependent inside cost_edge; instead I use the so-far empty mixer_node of the last layer to append one rx(TRIM) per qubit, which the transpiler merges into that qubit's LAST kick only (no new gate, no cx, zero extra depth and zero extra noise). This decouples "mixing kick" (raised 0.263 -> 0.295) from "read-out kick" (0.295 - 0.1175 = 0.1775). Both values sit on 22-T gridsynth islands, so the T-count is unchanged (ratio 0.90) and cx count/depth are identical to the parent; in local n=12 tests the ideal AR rises by ~+0.003 on held-out graphs, which transfers 1:1 to all noise levels since the gate count is unchanged. Unlike ma-QAOA or triangle-dependent rescaling, this adds a single global angle that distinguishes rotations by their temporal position relative to measurement, not by graph context.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+Q = math.pi / 4
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2)
+# Closing pass: mixing kick after every CZ, and a per-qubit trim (emitted once per node after the
+# last pass) that merges into each qubit's final kick only: read-out kick = KICK3 + TRIM = 0.1775.
+# 0.295 and 0.1775 are both 22-T gridsynth islands.
+KICK3 = 0.2950
+TRIM = 0.1775 - KICK3
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 3 * Q - 1.3740, KICK3)
+
+
+def cost_edge(layer, theta, edge):
+    theta = ANG
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = theta[6] if k == 2 else theta[3 * k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        if k == 1:
+            pre = 3 * Q - post
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        t, c = (1, 0) if k == 0 else (0, 1)
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+    kick = theta[6]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    # telescoped closing kick: only after the final pass, merges with the last rx of each qubit
+    if layer["index"] == layer["p"] - 1 and node["degree"] > 0:
+        return [("rx", 0, TRIM)]
+    return []
+>>>>>>> BLOCK

@@ -1,0 +1,7 @@
+Re-adding a YY pair-flip term in layer 0 (kappa_1 was exactly 0, so the first layer had no counter-diabatic-like XX/YY mixing). It fits inside the existing 2-cx pair of each edge, costs only single-qubit rotations (T slack is ~800 T under the cap), and gives the first layer one more free direction, so the p=3 ansatz becomes a YY-in-all-layers variant.
+
+<<<<<<< SEARCH
+       [0.0, 0.1773, 0.0792])
+=======
+       [0.06, 0.1773, 0.0792])
+>>>>>>> REPLACE

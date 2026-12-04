@@ -1,0 +1,28 @@
+Structural idea: the closing CZ pass currently kicks both endpoints per edge (2 rx per edge, degree-dependent accumulation). Move to a single-sided edge kick (qubit 0 only, saving ~18 non-Clifford rotations) plus one uniform node-level rx mixer per qubit after the last pass with its own schedule angle; this gives a uniform final mixing rotation independent of edge orientation, with lower T-count and equal cx.
+
+<<<<<<< SEARCH
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    kick = 0.2
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    if layer["index"] == 2:
+        return [("rx", 0, theta[7])]
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES = (0.3850, 1.3740, 0.9230, 0.5025, 3 * math.pi / 4, 1.8245, 0.2630)
+=======
+ANGLES = (0.3850, 1.3740, 0.9230, 0.5025, 3 * math.pi / 4, 1.8245, 0.2630, 0.12)
+>>>>>>> REPLACE

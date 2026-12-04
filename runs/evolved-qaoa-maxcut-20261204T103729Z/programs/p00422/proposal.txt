@@ -1,0 +1,27 @@
+Idea: "half-echo" Clifford closure. The parent leaves 17% of the cx-depth budget and 29% of the T budget unused, so I spend exactly that slack on a fourth pass that is as cheap as an entangling pass can be: a second 1-cx Clifford CZ.(S^dag x S^dag) = exp(+i pi/4 ZZ) sweep, followed by a small X kick on ONE endpoint of each edge only. Two bare quarter-turn ZZ passes compose to the Pauli ZZ, which is invisible to a Z-basis cut measurement, so the second CZ pass does no phase separation of its own: all of its action comes from the kicks it brackets (those of pass 3 before it, its own after it), i.e. the Clifford entangler is re-used as an extra Trotter sweep of a ZZ-dressed mixer at 1 cx per edge. Unlike the known double closure (which needs kicks on both endpoints and blows the T budget at n = 12), kicking a single endpoint halves the synthesised rotations of the echo pass (one per edge instead of two) and, because every qubit of a cubic graph is still endpoint 0 or 1 of three edges spread over the colour classes, the kicks remain colour-interleaved on essentially every qubit. Combined with the parent's fully-lattice T-words this fits under both hard limits (cx depth ratio ~1.0, T ratio ~0.88). In exact simulation on random cubic graphs it raises the ideal AR by ~0.009-0.011 (n = 10 and n = 12) over the parent; the 18 extra cx cost part of that at the highest noise level, so the net noisy gain is small but the AR per unit of *budget* is higher. This differs from standard/multi-angle QAOA, CD-QAOA and QAOA+ in that the added layer has no free two-qubit angle at all (pure Clifford echo) and an intentionally asymmetric, half-density mixer.
+
+<<<<<<< SEARCH
+    return {"p": 3}
+=======
+    # 4th pass = half-kicked Clifford echo (1 cx per edge, one synthesised kick per edge)
+    return {"p": 4}
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    ph = "sdg" if w > 0 else "s"
+    if layer["index"] <= 2:
+        return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, kick), ("rx", 1, kick)]
+    # half-echo: second quarter-turn ZZ pass, kick on endpoint 0 only
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, theta[3])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+KICKS = (0.6278, 0.3278, 0.2977)
+=======
+# 4th entry: half-echo kick (one endpoint per edge), on a low-T gridsynth island.
+KICKS = (0.6278, 0.3278, 0.2977, 0.126)
+>>>>>>> REPLACE

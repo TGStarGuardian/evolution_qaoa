@@ -1,0 +1,16 @@
+Asymmetric endpoint kicks on the first Clifford CZ sweep: the two endpoints of each edge now get independent colour-interleaved rx angles (D2 on local qubit 0, a new free angle E2 on local qubit 1), adding a degree of freedom to the cheap 1-cx sweep (as in p00339's closing pass) without changing cx count or the last-sweep measurement-edge pruning; E2 defaults near D2 and is placed on a low-T island.
+
+<<<<<<< SEARCH
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+=======
+    if d != 0.0:
+        d1 = theta[7] if (k == 1 and len(theta) > 7) else d
+        gates += [("rx", 0, d), ("rx", 1, d1)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+SWEEP = [_SEED, -2.57708, math.pi / 2, 0.56449, -0.21261, _D3, -_D3]
+=======
+_E2 = 0.457
+SWEEP = [_SEED, -2.57708, math.pi / 2, 0.56449, -0.21261, _D3, -_D3, _E2]
+>>>>>>> REPLACE

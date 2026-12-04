@@ -1,0 +1,13 @@
+Make the CZ-layer kick one-sided (rx on qubit 1 only, same angle): symmetric kicks on both endpoints are replaced by an orientation-biased kick that halves rotation insertions per edge (fewer distinct merged rx angles, lower T) while still giving each node a neighbour-conditioned decision rotation.
+
+<<<<<<< SEARCH
+    gates = [("cz", 0, 1), (ph, 0), (ph, 1)]
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+=======
+    gates = [("cz", 0, 1), (ph, 0), (ph, 1)]
+    if d != 0.0:
+        gates += [("rx", 1, d)]
+    return gates
+>>>>>>> REPLACE

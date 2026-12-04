@@ -1,0 +1,17 @@
+Idea: ensemble-transfer schedule with a measured "no-oracle" decision and a T-lattice-compensated re-tune. By exact simulation of this very ansatz on random 12-node cubic graphs I measured how much a PERFECT per-instance re-optimisation of all seven angles would gain over fixed angles: only +0.0026 AR on average (L-BFGS to convergence, 12 graphs), i.e. about the shot noise of a single 1024-shot oracle call and the fitness price of ~8 calls. The landscape of the T-word + Clifford-closure ansatz is thus so concentrated that any oracle-driven tuning must lose fitness, and the cost-optimal schedule is the ensemble optimum itself. The parent is not at that optimum: it snapped post1 to 3*pi/4 (for T-count) without letting the other angles compensate. The per-instance optima show the dominant soft direction is the anti-correlated pair (post1 up, pre1 down), i.e. post1 and pre1 act on the same target qubit through the word and partly trade off; so with post1 held on the lattice I re-optimised the remaining six angles JOINTLY on the mean AR of 12 random cubic graphs, which moves pre1 by +0.04 (1.8245 -> 1.866) to absorb the snap, then placed every angle on a gridsynth island (22 T each, pre2 28 T instead of the parent's 30 T), so T-count does not increase. Un-snapping post1 was tested and rejected: it breaks the T-count limit. Differs from fixed-angle/transfer QAOA in that the transfer optimum is taken under Clifford+T lattice constraints of a non-QAOA T-word parametrisation, with lattice-snap errors compensated along the measured soft direction.
+
+<<<<<<< BLOCK schedule
+# (kick1, post1, pre1, kick2, post2, pre2, kick3, kick4): exact-simulation optimum of the
+# 4-pass ansatz on random 12-node cubic graphs (ideal AR 0.918 vs 0.908 for 3 passes).
+ANGLES4 = (0.5053, 2.4081, 1.8344, 0.4567, 1.4466, 0.8906, 0.2723, 0.0931)
+# 3-pass angles: post1 stays on the lattice (3*pi/4, single T); the other six are the JOINT
+# ensemble optimum given that snap (mean ideal AR of random 12-node cubic graphs, exact
+# simulation): pre1 shifts by +0.04 to compensate the post1 snap along the soft post1/pre1
+# direction. All on gridsynth islands (22 T; pre2 28 T). Perfect per-instance re-tuning would add
+# only ~0.0026 AR (about one oracle call's shot noise), so the oracle is deliberately NOT used.
+ANGLES3 = (0.5023, 3.0 * math.pi / 4.0, 1.8660, 0.3844, 1.3740, 0.9144, 0.2628)
+
+
+def schedule(info, oracle):
+    return list(ANGLES4 if info["p"] >= 4 else ANGLES3)
+>>>>>>> BLOCK

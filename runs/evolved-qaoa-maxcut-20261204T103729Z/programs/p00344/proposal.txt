@@ -1,0 +1,29 @@
+Return to a single Clifford closure: two T-word passes (words (1,3),(3,2), lattice gates, 3 T each) then one 1-cx CZ closing pass with kicks, replacing the double-echo; the second T-word gives extra non-Clifford mixing per cx pair, trading the weak echo pass for a richer layer. Angles are the 22-T-island optimum for this layout.
+
+<<<<<<< SEARCH
+        a = theta[0] if k == 0 else theta[2 + k]
+=======
+        a = theta[3 * k] if k < 2 else theta[6]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    if k < 1:
+        kick, post
+=======
+    if k < 2:
+        kick, post
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    kick = theta[2 + k]
+    if w > 0:
+=======
+    kick = theta[6]
+    if w > 0:
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    return list(ANGLES_ECHO)
+=======
+    return list(ANGLES3)
+>>>>>>> REPLACE

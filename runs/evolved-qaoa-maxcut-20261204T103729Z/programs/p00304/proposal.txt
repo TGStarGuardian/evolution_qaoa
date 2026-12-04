@@ -1,0 +1,15 @@
+Closing CZ layer: use an asymmetric kick, rx on one endpoint and ry on the other, so the Clifford closure mixes in two different directions at identical cx and T cost, a Y-type mixer component in the ADAPT spirit.
+
+<<<<<<< SEARCH
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+
+
+def mixer_edge
+=======
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("ry", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("ry", 1, kick)]
+
+
+def mixer_edge
+>>>>>>> REPLACE

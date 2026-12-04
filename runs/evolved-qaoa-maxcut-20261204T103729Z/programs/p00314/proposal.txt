@@ -1,0 +1,9 @@
+Noise-aware re-centring of the Clifford-closure kick on a T-island. I rebuilt an exact statevector model with the evaluator's exact edge order and orientation (greedy line-graph colouring, u<v, classes in colour order; it reproduces the parent's ideal AR 0.923 on held-out graphs) and scanned each interleaved kick while holding post - kick = c fixed. The parent sits at the ideal optimum of the T-word kicks, but the landscape along the last kick (the one bracketing the 1-cx CZ quarter-turn closure) is asymmetric: its ideal optimum lies ~0.01 rad above 0.263, and the decline above it is shallow, while depolarising noise damps the ZZ correlations built by the earlier passes so the closure benefits from slightly stronger final mixing. Off-island angles are not allowed (any non-island value pushes the T-count over the hard limit: 0.275 gives ratio 1.14), and the only 22-T gridsynth island (all four quadrant offsets) above 0.263 within 0.04 rad is 0.295, so the final kick is moved there. This is a direct test of whether the noisy optimum of the closure kick shifts upward relative to the ideal one, at identical cx and T cost and zero oracle calls.
+
+<<<<<<< SEARCH
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# Closure kick moved to the next 22-T island (0.295) above the ideal value 0.263: stronger final
+# mixing to compensate the noise-damped ZZ correlations entering the Clifford closure.
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2950)
+>>>>>>> REPLACE

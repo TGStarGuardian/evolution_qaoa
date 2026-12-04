@@ -1,0 +1,7 @@
+Idea: in the two T-word phase-separator passes the target/control roles were swapped between pass 0 and pass 1 (target = qubit 1 then qubit 0). Using the same orientation (target = local qubit 0, control = qubit 1) in both passes makes every edge's T-word, by-product RX and kick sit on the same endpoint in both passes, so adjacent single-qubit rotations of consecutive passes on a qubit merge more often in the transpiler (fewer sx/x gates under the p2/10 single-qubit noise), and the compiled cx orientation is uniform. The ideal AR is unchanged on a test graph (0.9280 vs 0.9279) while the noisy AR at p2=1e-2 improves (0.829 vs 0.824), with the same cx count/depth and T-count.
+
+<<<<<<< SEARCH
+        t, c = (0, 1) if k == 0 else (1, 0)
+=======
+        t, c = (0, 1)
+>>>>>>> REPLACE

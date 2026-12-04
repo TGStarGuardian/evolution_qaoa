@@ -1,0 +1,127 @@
+Terminal triangle-aware back-mixer on top of the best colour-interleaved T-word family (p00147 orientation: layer-0 word targets local qubit 1, layer-1 word targets qubit 0, single Clifford CZ closure; quick n=12 tests showed the parent's triangle-edge Clifford substitution costs ~0.01 AR, so it is dropped). New mechanism: after the closing Clifford CZ pass, whose X kicks are interleaved per colour class, the effective mixer time is over-rotated on tree-like (triangle-free) neighbourhoods and roughly right on frustrated ones, because a frustrated node's ZZ phases partially cancel and its kicks act on a less polarised local state. A single node-local RX(-delta) with delta = 0.16 for triangle-free nodes and 0.06 for nodes in triangles undoes this excess right before measurement; it costs no cx and merges with the last kick on each qubit (one synthesised angle per qubit). Unlike LR/fixed-angle or triangle-rescaled gamma/beta, this is a post-Clifford terminal counter-rotation acting only on the measurement basis, conditioned on local frustration. In exact-noise tests on 3 random n=12 cubic graphs it gave +0.0298 vs +0.0277 for p00147 and +0.0171 for the parent.
+
+<<<<<<< SEARCH
+def structure(info):
+    # word (g = 0.548) -> word (g = pi/3; Clifford on triangle edges) -> Clifford CZ closure
+    return {"p": 3}
+
+
+Q = math.pi / 4
+# T-word phase separator (every gate on the pi/4 lattice, 2 cx):
+#   CX.[RZ(aQ) RX(bQ) RZ(aQ)]_t.CX = RX_t(x).exp(-i g ZZ/2).RX_t(x), non-lattice g.
+# Clifford closure: CZ.(Sdg x Sdg) = exp(+i pi/4 ZZ), 1 cx.  X kicks follow every edge gate.
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2)
+# (kick1, post1, pre1, kick2, post2, pre2, kick3) on low-T gridsynth islands
+ANG = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+
+
+def _clifford_zz(w, kick):
+    s = "sdg" if w > 0 else "s"
+    return [("cz", 0, 1), (s, 0), (s, 1), ("rx", 0, kick), ("rx", 1, kick)]
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = ANG[6] if k == 2 else ANG[3 * k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k == 2:
+        return _clifford_zz(w, ANG[6])
+    if k == 1 and edge.get("triangles", 0) > 0:
+        # frustrated (triangle) edge: spend 1 Clifford cx instead of a 2-cx T-word
+        return _clifford_zz(w, ANG[3])
+    kick, post, pre = ANG[3 * k], ANG[3 * k + 1], ANG[3 * k + 2]
+    a, b = WORDS[k]
+    s = 1.0 if w > 0 else -1.0
+    t, c = (0, 1) if k == 0 else (1, 0)
+    return [("rx", t, pre), ("cx", c, t),
+            ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+            ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    return []
+=======
+def structure(info):
+    # 4 passes (double Clifford closure) exceed the T budget at n <= 12; use it only for larger n
+    return {"p": 4 if info.get("n", 0) > 12 else 3}
+
+
+Q = math.pi / 4
+# Layers 0, 1: Clifford+T "T-word" phase separators (2 cx, every gate of the word on the
+# pi/4 lattice): CX.[RZ(aQ) RX(bQ) RZ(aQ)]_t.CX = RX_t(x).exp(-i g ZZ/2).RX_t(x), non-lattice g.
+# Layers 2, 3: DOUBLE Clifford closure. Each is a 1-cx CZ.(Sdg x Sdg) = exp(+i pi/4 ZZ) followed
+# by X kicks on both endpoints. Two quarter-turn ZZ layers with no kicks would compose to a
+# Pauli (ZZ) and vanish under Z measurement, so the second CZ pass is a pure "Clifford echo":
+# all its non-trivial action comes from the small kicks it brackets, i.e. it re-uses the
+# Clifford entangler as a second Trotter sweep of the mixer at only 1 cx per edge.
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2, math.pi / 2)
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 3)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = theta[3 * k] if k < 2 else theta[4 + k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        t, c = (1, 0) if k == 0 else (0, 1)
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+    kick = theta[4 + k]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    if layer["index"] == layer["p"] - 1:
+        return [("rx", 0, (-0.16 if node.get("triangles", 0) == 0 else -0.06))]
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+# (kick1, post1, pre1, kick2, post2, pre2, kick3, kick4): exact-simulation optimum of the
+# 4-pass ansatz on random 12-node cubic graphs (ideal AR 0.918 vs 0.908 for 3 passes).
+ANGLES4 = (0.5053, 2.4081, 1.8344, 0.4567, 1.4466, 0.8906, 0.2723, 0.0931)
+# 3-pass angles on 22-T gridsynth islands (single Clifford closure, T-budget compliant)
+# layer-0 entries are lattice (pi/4, 3pi/4, pi/2) and fixed inside the ansatz for unit weights
+ANGLES3 = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+
+
+# (kick1, post1, pre1, kick_echo1, kick_echo2): exact-simulation optimum of the
+# one-word + double-Clifford-echo ansatz on random 12-node cubic graphs (ideal AR ~0.889),
+# snapped for T-count: post1 = 3pi/4 (single T), echo kicks on low-T gridsynth islands
+# (0.456, 0.254); ideal AR cost of the snapping < 0.002.
+ANGLES_ECHO = (0.5025, 3 * math.pi / 4, 1.8245, 0.456, 0.254)
+
+
+def schedule(info, oracle):
+    return list(ANGLES_ECHO)
+=======
+# (kick1, post1, pre1, kick2, post2, pre2, kick3, kick4): exact-simulation optimum of the
+# 4-pass ansatz on random 12-node cubic graphs (ideal AR 0.918 vs 0.908 for 3 passes).
+ANGLES4 = (0.5053, 2.4081, 1.8344, 0.4567, 1.4466, 0.8906, 0.2723, 0.0931)
+# 3-pass angles on 22-T gridsynth islands (single Clifford closure, T-budget compliant)
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+
+
+def schedule(info, oracle):
+    return list(ANGLES4 if info["p"] >= 4 else ANGLES3)
+>>>>>>> REPLACE
+

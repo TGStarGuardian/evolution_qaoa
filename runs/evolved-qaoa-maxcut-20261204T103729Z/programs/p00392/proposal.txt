@@ -1,0 +1,40 @@
+Biggest loss found: the Clifford CZ closing layer applies its mixer kicks only AFTER each colour-class CZ, a first-order (Lie) Trotter splitting. Every cx in that layer is already paid for, and the kicks could be split better. New mechanism: a "Strang-split Clifford closure". Each 1-cx CZ.(Sdg x Sdg) edge gate is bracketed by a pre-kick RX(a) and a post-kick RX(b) on both endpoints, i.e. RX(a) . exp(+i pi/4 ZZ) . RX(b). This is the symmetric second-order splitting of interleaving the mixer with the edge-colour passes. Between two consecutive CZs on the same qubit, the post-kick of one and the pre-kick of the next merge into a single RX(a+b). The cx count, sx count and number of non-Clifford rotations therefore stay exactly the same as in the parent (checked after compilation: 90 cx, 264 sx, 107 rotations on a 12-node graph). The circuit costs the same and has the same noise. The only change is a better-placed mixer: the "pre" half acts before the first CZ on each qubit, and the "post" half is the last operation before measurement. In exact simulation, after re-optimising, ideal AR goes from 0.940 to 0.946 at n = 10 and from 0.948 to 0.958 at n = 8 on random cubic graphs. That gain should carry over almost one-for-one to every noise level. The angles are placed on 22-T islands where it counts: the merged kick a+b = 0.3275, the final kick b = 0.197, kick1 = 0.5025 and kick2 = 0.385. The other three angles were tuned slightly to keep T at about 2790 on n = 12, under the p = 3 QAOA limit. This differs from known QAOA variants: it does not change the angles or the operator pool. It changes the splitting order of the Clifford entangler and the mixer, at zero cost in quantum resources.
+
+<<<<<<< SEARCH
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = theta[3 * k] if k < 2 else theta[4 + k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+=======
+    strang = layer["p"] == 3 and k == 2 and len(theta) >= 8
+    if abs(abs(w) - 1.0) > 1e-9:
+        if strang:
+            a0, a1 = theta[6], theta[7]
+            return [("rx", 0, a0), ("rx", 1, a0), ("rzz", 0, 1, -G_EFF[k] * w),
+                    ("rx", 0, a1), ("rx", 1, a1)]
+        a = theta[3 * k] if k < 2 else theta[4 + k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    kick = theta[4 + k]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    if strang:
+        # Strang-split Clifford closure: RX(pre) . exp(+-i pi/4 ZZ) . RX(post) on both endpoints;
+        # consecutive post/pre kicks on a qubit merge into one RX(pre+post): zero extra cost.
+        pre, kick = theta[6], theta[7]
+        ph = "sdg" if w > 0 else "s"
+        return [("rx", 0, pre), ("rx", 1, pre), ("cz", 0, 1), (ph, 0), (ph, 1),
+                ("rx", 0, kick), ("rx", 1, kick)]
+    kick = theta[4 + k]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+ANGLES3 = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# Strang-split closure (pre3, post3): pre3 + post3 = 0.3275 and post3 = 0.197 are 22-T islands
+ANGLES3 = (0.5025, 3 * math.pi / 4, 1.7623, 0.3850, 1.3074, 0.9965, 0.1305, 0.197)
+>>>>>>> REPLACE

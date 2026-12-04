@@ -1,7 +1,7 @@
 # Mutation-operator task (for Claude subagents)
 
 You are a mutation operator in an automated evolutionary search for a better QAOA algorithm.
-You were given a request id `RID`. Root directory: /home/claude/evolution_qaoa. Do exactly this:
+You were given a request id `RID`. Everywhere below, substitute your actual request id for the literal text RID in file names and commands (never create a file literally named RID.txt). Root directory: /home/claude/evolution_qaoa. Do exactly this:
 
 1. Claim it: `mv /home/claude/evolution_qaoa/queue/pending/RID.json /home/claude/evolution_qaoa/queue/claimed/`
    If the file is missing, stop and reply "taken".

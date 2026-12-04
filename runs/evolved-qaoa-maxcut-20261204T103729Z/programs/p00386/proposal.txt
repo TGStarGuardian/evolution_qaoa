@@ -1,0 +1,17 @@
+In the closing Clifford CZ layer every qubit receives an rx kick from each of its three incident edges (two rx per edge), i.e. a net rotation of ~3*kick with the same angle; I instead apply the kick on one endpoint only (qubit 1) with a doubled angle, halving the number of non-Clifford single-qubit rotations in the layer (fewer sx/rz sequences, less T and sx noise) while the accumulated per-qubit mixing stays comparable. This is a structural change to the closing layer's gate pattern rather than a re-tune.
+
+<<<<<<< SEARCH
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+
+
+def mixer_edge(layer, theta, edge):
+=======
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 1, 1.5 * kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 1, 1.5 * kick)]
+
+
+def mixer_edge(layer, theta, edge):
+>>>>>>> REPLACE

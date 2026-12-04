@@ -1,0 +1,29 @@
+Idea: colour-order compensation by per-layer "trim" rotations. In the parent every X kick is emitted right after each edge gate, so a qubit's three kicks are interleaved with its three edge gates in edge-colour order: the kick that follows the LAST colour class of a pass is special, because nothing in that pass comes after it (it is a pure pre-measurement / pre-next-pass rotation, not a Trotterised mixer step conjugated by later ZZ gates). The interleaved kicks therefore over-rotate at the end of each pass. I add a uniform single-qubit trim RX(m_k) in mixer_node at the end of passes 1 and 2 (m_1 = +0.071, m_2 = -0.085), which the transpiler merges into the last kick of each qubit: zero extra cx, zero extra depth, no new noise, and only a modest T increase (T ratio ~0.94, inside the budget). Effectively the last colour class gets its own mixer angle (kick + m_k) while the earlier classes keep the island angle - a "first-in/last-out asymmetric interleaved mixer" that is neither a standard QAOA mixer layer (kicks stay interleaved) nor ma-QAOA (still two global numbers, instance independent, no oracle). Exact n=12 simulation on fresh cubic graphs gives +0.002..+0.004 ideal AR at unchanged cx count.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    # end-of-pass trim: merges into the last interleaved kick of each qubit (no cx, no depth)
+    k = layer["index"]
+    if layer["p"] == 3 and len(theta) >= 10 and abs(theta[7 + k]) > 1e-12:
+        return [("rx", 0, theta[7 + k])]
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    return list(ANGLES4 if info["p"] >= 4 else ANGLES3)
+=======
+# End-of-pass trims (m0, m1, m2) appended to ANGLES3: the kick after the last colour class of a
+# pass is not conjugated by any later ZZ gate of that pass, so it wants its own angle:
+# slightly more after the second T-word pass, clearly less after the Clifford closure.
+TRIMS3 = (0.0, 0.071, -0.085)
+
+
+def schedule(info, oracle):
+    if info["p"] >= 4:
+        return list(ANGLES4)
+    return list(ANGLES3) + list(TRIMS3)
+>>>>>>> REPLACE

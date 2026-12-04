@@ -1,0 +1,28 @@
+Transplant the free, noise-free single-qubit post/pre target rotations of the T-word layers from p00147 onto the current all-lattice program: the word cores stay on the pi/4 lattice (cheap, 2 cx), but the Rx dressing around each word is now a tunable parameter (post0, pre0, post1, pre1 set on low-T islands), which adds mixer expressivity inside the existing cx pairs at no cx cost and with T-count headroom (ratio 0.71 vs 1.0 limit), recovering the ideal AR lost by locking everything to the lattice.
+
+<<<<<<< SEARCH
+        post, pre = PREPOST[k]
+=======
+        post, pre = theta[3 * k + 1], theta[3 * k + 2]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    kick = theta[k]
+    if abs(abs(w) - 1.0) > 1e-9:
+=======
+    kick = theta[3 * k] if k < 2 else theta[6]
+    if abs(abs(w) - 1.0) > 1e-9:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+KICKS = (0.6278, 0.3278, 0.2977)
+
+
+def schedule(info, oracle):
+    return list(KICKS)
+=======
+# (kick0, post0, pre0, kick1, post1, pre1, kick2); post/pre free on low-T islands
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+
+
+def schedule(info, oracle):
+    return list(ANGLES)
+>>>>>>> REPLACE

@@ -1,0 +1,42 @@
+Asymmetric colour-interleaved mixer inside the FIRST, fractional-gamma layer: every rzz(-gamma_1) edge gate is immediately followed by a small X kick rx(delta_1) on ONE endpoint only (local qubit 0, a label-free orientation rule), so the mixer of layer 1 is Trotter-split between the three edge-colour classes and, commuted through the later classes, acts as neighbour-conditioned flips exp(-i delta X_u Z_N(u)), while the residual node mixer drops onto the Clifford+T lattice (2 beta_1 = pi/4, 1 T per qubit). In the parent this interleaving existed only in the Clifford CZ closing layer; layer 1, where the state is still close to |+>^n and the phase separator is largest, is where correlated flips buy the most cut, and they cost ZERO extra cx (90 cx, depth ~20, unchanged). Kicking both endpoints gains more AR (ideal 0.914) but needs 36 extra synthesised rotations and breaks the T budget; the one-sided version adds only 18, paid for by the lattice beta_1 and by re-centring every free angle on a 22/28-T gridsynth island (T ~2530 vs ~2680 reference at n=12). Joint exact-statevector re-optimisation with the YY pair-flip layer and the CZ local-search layer on random n=12 cubic graphs: ideal AR 0.897 -> 0.901 on the same graphs with identical cx cost. Unlike QAOA, ma-QAOA or ADAPT, the mixer here is not a layer but a sparse, orientation-asymmetric set of rotations distributed inside the edge-colour schedule of a fractional phase separator.
+
+<<<<<<< SEARCH
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+=======
+    delta = theta[4 * p + k] if len(theta) > 4 * p + k else 0.0
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        gates = [("rzz", 0, 1, -gamma * w)]
+        if delta != 0.0:
+            # one-sided colour-interleaved mixer sub-step (no extra cx): a kick on local qubit 0
+            # right after the edge gate, i.e. the mixer is Trotter-split between colour classes.
+            gates.append(("rx", 0, delta))
+        return gates
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k, a = CZLS
+        return list(g) + list(b) + list(k) + list(a)
+=======
+# One-sided interleaved first layer (theta = gammas, betas, kappas, alphas, deltas):
+# layer 1: rzz(-gamma_1) + kick delta_1 on local qubit 0 after each edge, node mixer 2 beta_1 = pi/4
+# (1 T); layers 2, 3 as in CZLS. Joint exact-statevector optimum on random n = 12 cubic graphs,
+# free angles moved (<= 0.02 rad) onto 22/28-T gridsynth islands of their compiled rz.
+ILV1 = ([0.5613, math.pi / 4, math.pi / 2],
+        [math.pi / 8, 0.5979 / 2.0, 0.0],
+        [0.0, 0.1973, 0.0],
+        [0.0, 0.0, 0.2634 / 2.0],
+        [0.1776, 0.0, 0.0])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k, a, d = ILV1
+        return list(g) + list(b) + list(k) + list(a) + list(d)
+>>>>>>> REPLACE

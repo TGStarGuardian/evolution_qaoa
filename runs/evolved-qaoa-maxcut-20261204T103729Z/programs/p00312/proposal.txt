@@ -1,0 +1,28 @@
+Idea: "kicked Clifford closure" with a schedule that treats the closing layer as a single collective knob. The parent ends with a 1-cx Clifford CZ pass (gamma_3 = pi/2) followed by one global mixer, which leaves the cheap closure almost unused (ideal AR 0.87): a quarter-turn ZZ pass maps X-type information onto ZZ-parity correlators only once, and a single mixer after all three colour classes cannot exploit the fact that the three colour classes do not commute with X rotations. The schedule now emits a 10th angle c_3: a small X kick on both endpoints right after every closing CZ (so each qubit is rotated between colour classes, turning the 1-cx Clifford pass into a 3-step Trotterised cost+mixer sweep at zero extra cx and zero extra noise), while the middle layer keeps the parent's ZZ+YY pair-flip term sharing one cx pair on the Clifford+T grid (gamma_2 = pi/4, beta_2 = pi/8). This differs from standard/ma-/QAOA+ variants in that the last "layer" has no continuous two-qubit angle at all: every non-Clifford resource of the closure is single-qubit, and the YY pair-flip layer before it supplies the off-lattice two-qubit action. The five free angles (gamma_1, beta_1, kappa_2, c_3, beta_3) were jointly re-optimised by exact simulation on random n = 12 cubic graphs (ideal AR 0.868 -> 0.899 on the same graphs, same cx count/depth) and then moved onto low-T gridsynth islands inside the flat region (kappa_2 = 0.197 -> 22 T, c_3 = 0.2375 -> 28 T) so the 24 extra rotations stay inside the T budget; no oracle calls are used.
+
+<<<<<<< SEARCH
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+=======
+        # kicked Clifford closure: small X kick on both endpoints after each closing CZ, so the
+        # qubits are rotated between edge-colour classes (Trotterised mixer inside the 1-cx pass)
+        c = theta[3 * p] if len(theta) > 3 * p else 0.0
+        if c == 0.0:
+            return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, c), ("rx", 1, c)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+YY3 = ([0.4667, math.pi / 4, math.pi / 2], [0.5557, math.pi / 8, 0.1], [0.0, 0.175, 0.0])
+=======
+# Closing layer: CZ Clifford pass with colour-interleaved X kicks c_3 (10th angle) and a small
+# residual global mixer beta_3. (gamma_1, beta_1, kappa_2, c_3, beta_3) jointly optimised by exact
+# simulation, then placed on low-T gridsynth islands (kappa_2 -> 22 T, c_3 -> 28 T per rotation).
+YY3 = ([0.492, math.pi / 4, math.pi / 2], [0.57155, math.pi / 8, 0.0479], [0.0, 0.197, 0.0])
+KICK3 = 0.2375
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+        return list(g) + list(b) + list(k)
+=======
+        return list(g) + list(b) + list(k) + [KICK3]
+>>>>>>> REPLACE

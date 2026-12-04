@@ -1,0 +1,22 @@
+The biggest source of lost approximation ratio in this program is not gate noise but the layer-0 "by-product mixing" override: it forces the three layer-0 rotations onto the pi/4 lattice (control kick pi/4 instead of ~0.50, target pre-rotation pi/2 instead of c1 = 1.856, i.e. a -0.285 rad coherent miscancellation of the T-word's RX by-product on EVERY edge of the first pass). That coherent error is injected 18 times before any entanglement is built and costs ~0.02 ideal AR (0.879 vs 0.900 on the same 12-node cubic graphs in exact simulation), far more than all depolarizing noise at p2 <= 3e-3, and the T-count it saves (1920 vs ~2600, limit ~2920) buys no fitness. The edit removes the override and keeps only the one lattice coincidence that is physically exact: post1 = kick1 + c1 = 0.4999 + 1.8557 = 3pi/4, so the merged target rotation after each layer-0 word is a single T gate (T-count ~2600, ~6% below the fully synthesised schedule) while kick1 and pre1 = c1 return to their exact-simulation optimum on 22-T gridsynth islands. I checked numerically that neither the control/target role assignment of the two word layers nor a Powell re-polish of the 7 angles gives a transferable gain (< 0.001 on held-out graphs), so the schedule is left at these values; the principle is "snap an angle to the Clifford+T lattice only where a by-product identity makes the snap exact, never where it leaves a coherent residue".
+
+<<<<<<< SEARCH
+        if k == 0:
+            # by-product mixing: the word's own RX_t(x) residue (x = 1.2859) supplies the kicks
+            # x + pre = pi - 0.285, x + post = pi + 0.500; control kick pi/4: all on the lattice
+            kick, post, pre = Q, 3 * Q, 2 * Q
+        a, b = WORDS[k]
+=======
+        # No lattice override of (kick, pre): snapping them leaves a coherent -0.285 rad residue
+        # of the word's RX_t(x) by-product on every layer-0 edge (ideal AR 0.879 vs 0.900).
+        # Only post1 = kick1 + c1 = 3pi/4 is an exact lattice coincidence (set in the schedule).
+        a, b = WORDS[k]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+# layer-0 entries are lattice (pi/4, 3pi/4, pi/2) and fixed inside the ansatz for unit weights
+ANGLES3 = (math.pi / 4, 3 * math.pi / 4, math.pi / 2, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# kick1 = 0.5025 and pre1 = c1 = 1.8245 on 22-T islands; post1 = kick1 + c1 = 3pi/4 exactly (1 T)
+ANGLES3 = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

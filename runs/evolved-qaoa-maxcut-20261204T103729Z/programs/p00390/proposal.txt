@@ -1,0 +1,7 @@
+Both T-word layers currently alternate which endpoint carries the word (target t=0 in layer 0, t=1 in layer 1). I make the target the same endpoint (local qubit 0) in both word layers, so the by-product RX_t residues and pre/post rotations of the two layers act on the same qubit of each edge and can merge/commute differently across passes, changing the effective Trotter ordering of the mixer at no extra cx or T cost.
+
+<<<<<<< SEARCH
+        t, c = (0, 1) if k == 0 else (1, 0)
+=======
+        t, c = (0, 1)
+>>>>>>> REPLACE

@@ -1,0 +1,14 @@
+The parent's pass-1 "pairing" (pre1 = 3*pi/4 - post1) forces a Clifford+T-friendly merged rx but costs about 0.005 fitness, and T-count is only a hard limit (not scored) with ample headroom (~0.90 of the cap). So I remove the pairing and decouple pre1 from post1, restoring the free pre1 angle (pre1 = 0.9230, a cheaper T island than nearby values).
+
+<<<<<<< SEARCH
+        if k == 1:
+            pre = 3 * Q - post
+        a, b = WORDS[k]
+=======
+        a, b = WORDS[k]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 3 * Q - 1.3740, 0.2630)
+=======
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

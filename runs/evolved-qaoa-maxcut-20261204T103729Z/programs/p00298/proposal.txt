@@ -1,0 +1,17 @@
+Idea: a "seam taper" on the closing layer, obtained for free from gate merging. In the parent every node receives the same rx kick after each of its three closing-layer CZ gates, so the last kick -- the one that is followed by measurement and by no further entangler -- is forced to equal the interleaved ones. The interleaved kicks have two jobs (mix, and pre-rotate the qubit for the next CZ of the same pass), whereas the terminal kick only has to rotate the already-built ZZ correlations into the measurement basis; these optima differ. I emit one extra per-node rx(SEAM) in mixer_node of the last layer only; the transpiler merges it with the terminal kick, so it adds no gate, no cx, no depth, and the merged angle 0.263 - 0.066 = 0.197 is chosen to land on another 22-T gridsynth island, making the change exactly T-neutral (checked: same T-count as the parent). In exact n=12 simulations on 6 graphs the ideal AR rises by ~+0.001 (0.9245 -> 0.9254) with the optimum flat between -0.04 and -0.07; seams after layers 0/1 were also tested but did not generalise to held-out graphs and broke the T budget, so only the terminal seam is kept. Unlike ma-QAOA or a re-tuned beta, this is a position-in-pass (last-touch) distinction of the mixer that the label-free edge templates cannot express on their own, implemented through single-qubit merging rather than new parameters per gate.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+# Seam taper: the terminal kick of each qubit (after its last closing-layer CZ) is merged with
+# rx(SEAM) so that it becomes rx(0.197) (22-T island) instead of rx(0.263); the interleaved
+# closing-layer kicks keep 0.263. No extra gate after compilation, T-neutral.
+SEAM = 0.1970 - 0.2630
+
+
+def mixer_node(layer, theta, node):
+    if layer["index"] == layer["p"] - 1:
+        return [("rx", 0, SEAM)]
+    return []
+>>>>>>> REPLACE

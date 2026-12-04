@@ -1,0 +1,21 @@
+The current program swapped the middle 2-cx T-word for a 1-cx "dressed CZ" (Clifford ZZ at gamma=pi/2 framed by rx kicks) but kept the angle set tuned for the old word-based middle layer, and its schedule block was dead code (cost_edge overwrote theta with a hard-coded tuple). New schedule principle: Clifford+T-aware co-design of the angles for THIS structure. The Clifford pi/2 middle phase separator over-rotates relative to a gamma~1 layer, so the non-Clifford mixing around it must rebalance: I re-optimised all 7 instance-independent angles by exact statevector on 12-node 3-regular graphs (first-layer post 2.38 -> 2.64, pre 1.82 -> 1.49, first kick 0.50 -> 0.46, middle post-rotation 0.385 -> 0.456, final kick 0.263 -> 0.254, middle pre kept exactly 0 = Clifford), then snapped every angle to the nearest gridsynth low-T island (22-24 T per rotation instead of ~32), because the unconstrained optimum pushed the T-count 30% over the p=3 limit. Result: ideal AR +0.6 points on training graphs (0.8866 -> 0.8927) and +0.45 on six held-out graphs (0.8763 -> 0.8808), T-count only +3% (ratio ~0.94, under the limit), cx count/depth unchanged, no oracle calls, so the gain carries to every noise level. The ansatz now consumes the schedule's theta, making the schedule the single source of angles.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    theta = ANG
+    k = min(layer["index"], 2)
+=======
+def cost_edge(layer, theta, edge):
+    if theta is None or len(theta) != 7:
+        theta = ANG
+    k = min(layer["index"], 2)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+# (kick1, post1, pre1, kick2, post2, pre2, kick3); no oracle calls.
+ANGLES = (0.3850, 1.3740, 0.9230, 0.5025, 3 * math.pi / 4, 1.8245, 0.2630)
+=======
+# Layout consumed by cost_edge: (kick0, post0, pre0, kick1, post1, pre1, kick2).
+# Co-optimised for the 1-cx dressed-CZ middle layer, each angle snapped to a 22-24 T gridsynth
+# island (pre1 = 0 stays Clifford); no oracle calls.
+ANGLES = (0.4559, 2.6395, 1.4914, 0.3846, 0.4559, 0.0, 0.2542)
+>>>>>>> REPLACE

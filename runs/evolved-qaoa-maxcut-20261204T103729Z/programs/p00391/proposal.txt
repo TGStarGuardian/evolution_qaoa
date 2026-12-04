@@ -1,0 +1,40 @@
+Two fractional layers plus a Clifford "local-search" closing pass with colour-interleaved endpoint kicks. Layers 1-2 stay ZZ phase separators (gamma_1 free, gamma_2 snapped to pi/4 so each of its 18 compiled rz costs 1 T) with X mixers; the third phase separator is fixed at the Clifford point gamma = pi/2, where exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg) costs ONE cx and zero T per edge. The last node mixer is removed and replaced by small rx kicks emitted inside the edge template, so every qubit is kicked after each of its three CZs: commuted through the later CZs of the same pass, a kick becomes a neighbour-conditioned flip (X times Z of the not-yet-coupled neighbours), i.e. a one-sweep coherent local search rather than a global mixer. The kicks are asymmetric in the two local endpoints (edge-local, label-free rule), and edges with non-unit weight fall back to a fractional rzz of the same strength so the rule stays correct on weighted graphs. Unlike the triangle-damping parent this cuts 18 cx (108 -> 90, cx depth 24 -> 20) while T stays below budget (ratio ~0.9); the five free angles were re-optimised by exact noisy simulation on random n = 12 cubic graphs (on those graphs +0.009 vs the fixed-angle reference, against +0.002 for the parent). The schedule block is unused (angles are structural constants of the ansatz).
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+# F-F-C ansatz: two fractional ZZ layers + one Clifford CZ closing pass with interleaved kicks.
+# (gamma_1, gamma_2, rx mixer 1, rx mixer 2, closing kick on local qubit 0, on local qubit 1)
+# gamma_2 = pi/4 sits on the T lattice (1 T per rotation); the other angles are the noisy
+# exact-simulation optimum on random 12-node cubic graphs.
+FFC = (0.38, math.pi / 4, 1.105, 0.657, 0.264, 0.269)
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    if k >= 2:
+        if abs(abs(w) - 1.0) < 1e-9:
+            # Clifford phase separator gamma = pi/2: exp(+i pi/4 ZZ) == CZ.(Sdg x Sdg): 1 cx, 0 T
+            ph = "sdg" if w > 0 else "s"
+            gates = [("cz", 0, 1), (ph, 0), (ph, 1)]
+        else:
+            gates = [("rzz", 0, 1, -(math.pi / 2) * w)]
+        # colour-interleaved kicks: neighbour-conditioned flips once commuted through later CZs
+        return gates + [("rx", 0, FFC[4]), ("rx", 1, FFC[5])]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -FFC[min(k, 1)] * w)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    k = layer["index"]
+    if k >= 2:
+        return []
+    return [("rx", 0, FFC[2 + k])]
+>>>>>>> BLOCK

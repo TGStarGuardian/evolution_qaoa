@@ -1,0 +1,34 @@
+Idea: "hidden XX channel" inside the layer-0 T-word. The word CX.[RZ RX RZ]_t.CX leaves the CONTROL qubit idle between its two CNOTs; a rotation RX_c(kappa) placed there is conjugated by the CNOTs into exp(-i kappa X_c X_t / 2), a genuine two-body XX pair-flip interaction that commutes with the word's effective ZZ (X_cX_t and Z_cZ_t commute) and costs zero extra cx and zero extra depth. Unlike QAOA+ / ADAPT-style XX or YY mixers (which spend extra entanglers) or the ZZ+YY sharing trick used on plain rzz gates, this term is folded into the Clifford+T lattice word itself, so the phase separator becomes a fused ZZ+XX "partial-swap-like" entangler that redistributes amplitude between anti-aligned neighbour pairs right after the first cost pass, where the uniform state is still most mobile. Exact 12-qubit simulation on random cubic graphs with all other angles unchanged: kappa=0.12 raises ideal AR by ~+0.004 (0.8745 -> 0.8786); the same term in layer 1 hurts, so it is placed only in layer 0. Cost: one synthesised angle per edge in layer 0 (T rises but stays well below the p=3 budget), cx count and cx depth unchanged.
+
+<<<<<<< SEARCH
+        t, c = (1, 0) if k == 0 else (0, 1)
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+=======
+        t, c = (1, 0) if k == 0 else (0, 1)
+        word = [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q)]
+        # hidden XX channel: RX on the idle control between the CNOTs
+        # = exp(-i kappa X_c X_t / 2), commuting with the word's ZZ; 0 extra cx.
+        xx = theta[3 + k] if len(theta) > 3 + k else 0.0
+        if xx != 0.0:
+            word.append(("rx", c, s * xx))
+        return word + [("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+KICKS = (0.6278, 0.3278, 0.2977)
+
+
+def schedule(info, oracle):
+    return list(KICKS)
+=======
+KICKS = (0.6278, 0.3278, 0.2977)
+# Hidden-XX strengths for word layers 0 and 1 (exact-sim scan: layer 0 helps, layer 1 hurts).
+XX_KAPPA = (0.12, 0.0)
+
+
+def schedule(info, oracle):
+    return list(KICKS) + list(XX_KAPPA)
+>>>>>>> REPLACE

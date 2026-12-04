@@ -1,0 +1,8 @@
+The parent spends a 1-cx Clifford CZ on triangle edges in the middle pass (replacing the 2-cx T-word), a triangle-aware rule that earlier runs showed gives at most ~0.001 and that breaks the uniform Trotter sweep: the interleaved X-kick mixer is only well-tuned when every edge in a pass applies the same gamma = pi/3, so the heterogeneous edges de-tune the angles on exactly the frustrated neighbourhoods where the mixer matters most. I remove the triangle special-case so pass 2 is a uniform 2-cx T-word sweep (3 T per edge), and use the freed T/cx accounting consistently; the structure keeps the colour-interleaved kicks and the Clifford CZ closure unchanged.
+
+<<<<<<< SEARCH
+    if k == 1 and edge.get("triangles", 0) > 0:
+        # frustrated (triangle) edge: spend 1 Clifford cx instead of a 2-cx T-word
+        return _clifford_zz(w, ANG[3])
+=======
+>>>>>>> REPLACE

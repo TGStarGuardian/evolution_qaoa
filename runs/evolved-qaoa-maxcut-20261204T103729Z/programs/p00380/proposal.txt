@@ -1,0 +1,18 @@
+Adds a node-level mixer layer between the colour passes: a small rx on every qubit after pass 1 (angle 0.06) and after pass 2 (angle 0.0), i.e. a fully symmetric global mixing term interleaved with the T-word/CZ passes, complementing the edge-local asymmetric kicks and costing no cx; angles are appended to the exact-simulation schedule.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    k = layer["index"]
+    if k < 2 and len(theta) > 8 + k and abs(theta[8 + k]) > 1e-12:
+        return [("rx", 0, theta[8 + k])]
+    return []
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+ANGLES = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630, 0.2630)
+=======
+ANGLES = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630, 0.2630, 0.06, 0.0)
+>>>>>>> REPLACE
+

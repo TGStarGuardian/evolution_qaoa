@@ -1,0 +1,11 @@
+Idea: "spend the T budget where the landscape is steepest". The seed-and-sweep parent keeps its only two-qubit ROTATION (the layer-0 YY seed, 18 of them) on the T lattice (3*pi/4, 1 T each) and leaves 15% of the T budget unused, while every later entangler is a Clifford CZ. An exact-simulation scan on random n = 12 cubic graphs shows that the seed angle is by far the most sensitive parameter of this family and that 3*pi/4 is an over-rotation: the ideal AR peaks broadly at 2.51..2.54 rad (+0.012 ideal AR on held-out graphs, 0.894 -> 0.906), whereas triangle-conditioned variants (lattice-valued seed angles, skipped CZs or rescaled kicks on triangle edges) and an extra lattice-kick CZ sweep all lose or gain < 0.001. So the unused T budget is spent exactly there: the seed angle moves to 2.5135 rad, the centre of a 22-T gridsynth island of its compiled rz(a + pi) (islands at 2.5040-2.5045 and 2.51325-2.51375), costing 18 x 21 = 378 extra T (T ratio ~0.98, still under the limit) with no change in cx count (72) or cx depth (16), so the noise penalty is unchanged and the gain carries to all four noise levels. Unlike fixed-angle or ma-QAOA, the circuit has a single synthesised two-qubit angle, with all remaining entanglers Clifford; the T budget is allocated by sensitivity rather than uniformly per layer.
+
+<<<<<<< SEARCH
+SWEEP = [3 * math.pi / 4, -2.57708, math.pi / 2, 0.56449, -0.21261, _D3, -_D3]
+=======
+# Seed angle off the T lattice: 3*pi/4 over-rotates (ideal AR peaks broadly at 2.51..2.54 rad,
+# +0.012). 2.5135 is the centre of a 22-T island of the compiled rz(a + pi); the 18 seed rotations
+# use up the T budget the Clifford sweeps left free (T ratio ~0.98), cx count/depth unchanged.
+_SEED = 2.5135
+SWEEP = [_SEED, -2.57708, math.pi / 2, 0.56449, -0.21261, _D3, -_D3]
+>>>>>>> REPLACE

@@ -1,0 +1,8 @@
+Idea: triangle-parity phase flip inside the Clifford CZ closing layer. The closing CZ sweep is dressed with S/Sdg (a ZZ rotation of pi/2 made local); on edges that lie on a triangle (odd cycle, frustrated) I swap the dressing to the opposite Clifford phase (Sdg <-> S, i.e. an extra free Z on both endpoints, zero T, zero cx). This flips the sign of the local ZZ-conditioned phase for exactly the frustrated edges, so the closing sweep favours anti-alignment on odd cycles, which cannot all be satisfied, instead of treating every edge identically; it is a discrete Clifford local-context rule rather than another continuous gamma/beta rescaling.
+<<<<<<< SEARCH
+    ph = "sdg" if w >= 0 else "s"
+=======
+    ph = "sdg" if w >= 0 else "s"
+    if edge.get("triangles", 0) > 0:
+        ph = "s" if ph == "sdg" else "sdg"
+>>>>>>> REPLACE

@@ -1,0 +1,49 @@
+Idea: "dead-colour-class reactivation". In the parent, the last kick of the final Clifford layer is exactly cancelled by the final mixer (m3 = -d3), so the whole LAST edge-colour pass of CZ gates (about 6 cx per graph, a full cx layer) sits directly before the Z-basis measurement: it is diagonal, hence does nothing in the ideal circuit, yet its depolarizing cx errors (X/Y components) flip measured bits and its readout-adjacent depth costs AR at every noise level. We restructure the final layer as kick-FIRST (rx kicks on both endpoints, then the 1-cx CZ.(Sdg x Sdg) quarter turn) and shift the first layer-2 kick into the layer-1 mixer (m2 -> m2 - d3), which reproduces the parent unitary exactly; then we give the final pass something to do by a small post-measurement-basis "readout kick" rx(0.08) on every qubit, so the final colour class of CZs is no longer wasted but performs one more Trotter sub-step of the Clifford-echo mixer. The extra 12 synthesised rotations are paid for in T-count by dropping the tiny (0.033 rad) inner YY rotation of the front Cartan layer, which removes 18 synthesised rotations (net T roughly unchanged, ratio 0.99) at negligible AR cost. Unlike known QAOA variants this targets the measurement-adjacent structure: no entangling gate of the circuit is left diagonal-before-measurement, a general design rule for interleaved-kick ansatze. Quick 2-graph tests: parent-equivalent at m3 = 0, +0.002 at m3 = 0.08 (within trajectory noise), compliant cx depth and T-count.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+# Final "readout kick": makes the last CZ colour pass non-diagonal before measurement.
+FINAL_KICK = 0.08
+
+
+def cost_edge(layer, theta, edge):
+    # theta = [m1, m2, m3, zz1, d1, yy1, d2, d3, tzz, td1, td2, td3, tm1, tm2, tm3]
+    k = layer["index"]
+    w = edge["w"]
+    t = 1.0 if edge["triangles"] > 0 else 0.0
+    if k == 0:
+        # Front-loaded Cartan layer (pure ZZ: the tiny YY angle is traded for FINAL_KICK's T-cost)
+        d = theta[4] + t * theta[9]
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1),
+                ("rz", 1, (theta[3] + t * theta[8]) * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1), ("rx", 0, d), ("rx", 1, d)]
+    # Clifford tail: exp(+i pi/4 sign(w) ZZ) = CZ.(Sdg x Sdg), ONE cx, interleaved kicks.
+    d = theta[6 + k - 1] + t * theta[10 + k - 1]
+    ph = "sdg" if w >= 0 else "s"
+    if k == 2:
+        # kick-FIRST in the final layer, so the last colour pass is followed by FINAL_KICK
+        return [("rx", 0, d), ("rx", 1, d), ("cz", 0, 1), (ph, 0), (ph, 1)]
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    t = 1.0 if node["triangles"] > 0 else 0.0
+    k = layer["index"]
+    if k == 2:
+        m = FINAL_KICK
+    else:
+        m = theta[k] + t * theta[12 + k]
+        if k == 1:
+            # the first kick of the (kick-first) final layer is pulled out of the layer-1 mixer
+            m -= theta[7]
+    if abs(m) < 1e-12:
+        return []
+    return [("rx", 0, m)]
+>>>>>>> BLOCK

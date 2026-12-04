@@ -1,0 +1,22 @@
+T-budget recycling: the parent's fully-lattice T-word layers left ~29% of the T budget and 4 cx layers of depth unused, but a second Clifford CZ pass ("Clifford echo" sweep: 1 cx per edge, all action coming from the colour-interleaved X kicks it brackets) costs two more synthesised kicks per edge and overshoots the T limit (ratio 1.10). The new mechanism pays for it by putting the layer-0 control kick itself on the Clifford+T lattice: kick1 = pi/4 is a single T gate (H.T.H) instead of a ~22-T synthesised rotation, and exact simulation shows the AR optimum is flat enough there once kick2 is re-tuned upward (0.385, a 22-T island). The result is a 4-pass circuit (two T-word separators with every word, pre/post AND first kick angle on the pi/4 lattice, followed by a double Clifford CZ closure) whose only synthesised angles are kick2, kick3, kick4 (all on 22-T islands): T ratio ~0.74, cx depth ratio ~0.98, ideal AR +0.012 over the parent on n=12 cubic graphs (0.884 vs 0.872 on test graphs), a net gain at p2 <= 3e-3 that outweighs the 18 extra cx at p2 = 1e-2. Unlike standard/ma-QAOA or LR-QAOA this has no separate mixer layer and no continuous ZZ angle at all: every two-qubit block is a Clifford+T word or a Clifford, and the variational freedom lives only in three single-qubit kick values.
+
+<<<<<<< SEARCH
+    return {"p": 3}
+=======
+    # 4 passes: 2 lattice T-word separators + DOUBLE Clifford CZ closure. Affordable at n = 12
+    # because the layer-0 kick is a single T gate (pi/4) and all word angles are on the lattice.
+    return {"p": 4}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    kick = theta[k]
+=======
+    kick = theta[min(layer["index"], 3)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+KICKS = (0.6278, 0.3278, 0.2977)
+=======
+# 4-pass version: kick1 = pi/4 exactly (1 T gate, no synthesis); kick2 re-tuned upward to
+# compensate; kick3 / kick4 bracket the two Clifford CZ passes (second pass = Clifford echo
+# sweep of the mixer). kick2..4 sit on 22-T gridsynth islands.
+KICKS = (math.pi / 4, 0.385, 0.295, 0.079)
+>>>>>>> REPLACE

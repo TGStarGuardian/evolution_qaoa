@@ -1,0 +1,17 @@
+Idea: "readout-tapered kick". In the Clifford-closure family every X kick of the closing CZ pass has the same angle, although the kicks play two physically different roles: a kick followed by a later CZ on the same qubit is conjugated by that Clifford entangler into a neighbour-conditioned (ZX-type) flip, i.e. it is part of the entangling dynamics, whereas the kick after a qubit's LAST CZ is a bare single-qubit rotation right before readout (the only true "final mixer"). A two-point exact-simulation probe on n = 12 cubic graphs showed the AR has a clearly non-zero first-order slope in the readout kick alone (increasing it by 0.12 / 0.24 rad loses 0.012 / 0.032 AR), so the tied optimum is a compromise and the readout kick wants to be smaller (parabola vertex at about -0.086 rad). The new mixer_node in the last layer therefore adds a small negative rx that the transpiler merges into each qubit's last kick (same number of synthesised rotations, no extra gate, cx count/depth unchanged), tapering the readout kick from 0.2630 to 0.17725 rad, which is the centre of a 22-T gridsynth island of the compiled rz, so the T-count is unchanged too. Unlike a QAOA beta schedule (one angle per layer), this distinguishes rotations inside one layer by their causal position relative to the entanglers (interleaved vs. pre-measurement), with zero quantum cost.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+# Readout taper: the kick after a qubit's last CZ is a bare pre-measurement rotation, not a
+# CZ-conjugated (neighbour-conditioned) one; its optimum is smaller. The correction merges into
+# that last kick: 0.2630 -> 0.17725 rad (22-T island of the compiled rz), no extra rotation.
+READOUT_KICK = 0.17725
+
+
+def mixer_node(layer, theta, node):
+    if layer["index"] == layer["p"] - 1 and layer["p"] == 3:
+        return [("rx", 0, READOUT_KICK - theta[6])]
+    return []
+>>>>>>> REPLACE

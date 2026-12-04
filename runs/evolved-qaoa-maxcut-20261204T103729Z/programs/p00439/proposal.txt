@@ -1,0 +1,28 @@
+Collective-readout Clifford closure: the closing quarter-turn pass exp(+i pi/4 sum ZZ) = prod CZ.(Sdg x Sdg) is kept (1 cx per edge, zero T), but the 36 per-edge X kicks that were interleaved between its colour classes are replaced by ONE X rotation per qubit applied after the whole Clifford pass (mixer_node of the last layer). Because all CZ gates of the closing pass commute, the interleaved kicks were only a Trotterised approximation of "Clifford-dressed" mixers; collecting them into a single post-Clifford rotation per qubit turns the last layer into a measurement-basis change of the Clifford-conjugated state (the final mixer acts in the frame where the quarter-turn has mapped X_u to Y_u prod_{v~u} Z_v, i.e. a 4-body correlated-flip readout) and cuts the synthesised rotations of the closing layer by 3x (36 -> 12, about 800 T fewer). This is a structural Clifford+T trade, not a re-tuning: it opens a low-T niche (T ratio ~0.6) with the same cx depth, unlike ma-QAOA/Clifford-only circuits since the two T-word layers stay non-Clifford.
+
+<<<<<<< SEARCH
+    kick = theta[4 + k]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    # Clifford closure with no per-edge kicks: the readout rotation is collected in mixer_node
+    ph = "sdg" if w > 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    if layer["index"] == layer["p"] - 1:
+        return [("rx", 0, theta[6])]
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES3 = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANGLES3 = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.15)
+>>>>>>> REPLACE

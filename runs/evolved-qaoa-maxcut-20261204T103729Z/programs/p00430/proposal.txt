@@ -1,0 +1,18 @@
+Inter-sweep X refocus: the CZ closing sweep (gamma = pi/2, Clifford) is extremely sensitive to the single-qubit frame it is fed, because its interleaved kicks act as neighbour-conditioned flips only relative to the state left by the second T-word pass. Instead of adding entanglers (which cost cx and therefore noise, the dominant AR loss at p2 = 1e-2), this change inserts a free, cx-less global X rotation (rx node mixer) between the second fractional pass and the Clifford closing sweep, re-aligning the frame before the cheap 1-cx sweep. It differs from the existing node-mixer-after-pass-1 variant (which acts before pass 2) by acting at the boundary between the non-Clifford and Clifford parts of the circuit, where the kicks of pass 2 (control-only) leave the target qubits under-rotated; a small symmetric X refocus (0.043 rad, exact-simulation optimum on random n = 12 cubic graphs, ideal AR +0.0007) costs zero cx, zero depth and only 12 extra merged rotations (most absorb into the adjacent rx of pass 2/3 after transpilation).
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    # inter-sweep X refocus between the fractional T-word passes and the Clifford CZ sweep
+    if layer["index"] == 1 and len(theta) > 8 and theta[8] != 0.0:
+        return [("rx", 0, theta[8])]
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630, 0.2630)
+=======
+ANGLES = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630, 0.2630, 0.0431)
+>>>>>>> REPLACE

@@ -1,0 +1,11 @@
+Local-context Clifford-sign rule: in the closing 1-cx CZ pass, an edge that sits in a triangle (frustrated locally, since a triangle cannot be fully cut) uses the opposite quarter-turn, exp(-i pi/4 ZZ) instead of exp(+i pi/4 ZZ), by swapping S and Sdg (still 1 cx, Clifford, zero extra T). The reversed sign makes the closing entangler lean away from over-cutting triangle edges, which the uniform sign pushes toward, at no cost in cx or T.
+
+<<<<<<< SEARCH
+    kick = theta[4 + k]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    kick = theta[4 + k]
+    if (w > 0) != (edge.get("triangles", 0) > 0 and k == 2):
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+>>>>>>> REPLACE

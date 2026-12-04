@@ -1,0 +1,8 @@
+Pre-kicked Clifford closure: in the final CZ closing layer, place the small RX kicks on both endpoints BEFORE the Clifford CZ.(Sdg x Sdg) entangler instead of after it. The Clifford entangler then conjugates the kick (X on one endpoint becomes X.Z on the neighbour, i.e. kicks spread into a Y/Z-type correlated pair term exp(-i k XZ)-like) so the same single-qubit rotation budget (identical cx and T count, all angles unchanged) generates an extra entangling mixer component that the post-kick ordering cannot, a free QAOA+/XZ-type mixer inside the existing 1-cx closure.
+<<<<<<< SEARCH
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+        return [("rx", 0, kick), ("rx", 1, kick), ("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    return [("rx", 0, kick), ("rx", 1, kick), ("cz", 0, 1), ("s", 0), ("s", 1)]
+>>>>>>> REPLACE

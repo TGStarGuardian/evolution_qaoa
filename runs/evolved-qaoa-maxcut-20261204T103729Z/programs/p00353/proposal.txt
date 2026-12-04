@@ -1,0 +1,25 @@
+The parent's dressed 1-cx CZ in pass 1 (kick/post/pre = 0.385/0.385/0.0, an untuned parametrisation) cost about 0.03 fitness against the p00250 family, so I revert it: pass 1 returns to the two-cx T-word with its tuned post/pre angles (1.3740, 0.9230), keeping the 1-cx Clifford CZ closing pass. A tested alternative (single-sided 1.5x kick in the closing pass) was clearly worse on smoke, so symmetric kicks stay.
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 0.3850, 0.0, 0.2630)
+=======
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    if k == 1:
+        # dressed CZ: 1 cx instead of the 2-cx T-word
+        kick, post, pre = theta[3], theta[4], theta[5]
+        ph = "sdg" if w > 0 else "s"
+        return [("rx", 1, pre), ("cz", 0, 1), (ph, 0), (ph, 1),
+                ("rx", 1, post), ("rx", 0, kick)]
+    if k < 2:
+=======
+    if k < 2:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    ph = "sdg" if w > 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, kick), ("rx", 1, kick)]
+>>>>>>> REPLACE

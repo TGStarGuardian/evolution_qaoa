@@ -1,0 +1,18 @@
+The current program replaced the pass-1 two-cx T-word by a dressed 1-cx CZ with zeroed pre-rotation and a post/kick of 0.385, which lost about 0.03 fitness against the best family member (p00250, +0.0267). The idea is to revert pass 1 to the T-word (the two cx plus the rz(3Q)/rx(3Q)/rz(3Q) core) with tuned pre/post angles, while keeping the Clifford CZ closing pass. In addition, pass 1 now uses lattice-sum pairing (pre = 3*pi/4 - post). The adjacent rx(post) and rx(pre) on the shared target qubit of consecutive edges merge into a Clifford+T rotation, which removes about 4 percent of the T-count at an AR cost of roughly 0.001.
+
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 0.3850, 0.0, 0.2630)
+=======
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 3 * Q - 1.3740, 0.2630)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    if k == 1:
+        # dressed CZ: 1 cx instead of the 2-cx T-word
+        kick, post, pre = theta[3], theta[4], theta[5]
+        ph = "sdg" if w > 0 else "s"
+        return [("rx", 1, pre), ("cz", 0, 1), (ph, 0), (ph, 1),
+                ("rx", 1, post), ("rx", 0, kick)]
+    if k < 2:
+=======
+    if k < 2:
+>>>>>>> REPLACE

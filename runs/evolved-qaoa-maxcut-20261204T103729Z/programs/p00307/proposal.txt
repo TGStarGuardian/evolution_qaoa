@@ -1,0 +1,11 @@
+In the closing Clifford CZ sweep (layer 3) only the first endpoint of each edge gets the interleaved rx kick, so the neighbour-conditioned flips become directional (control-only), halving the synthesised rotations of that sweep and lowering T-count at modest AR cost.
+
+<<<<<<< SEARCH
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+=======
+    if d != 0.0:
+        gates += [("rx", 0, d)] if k == 2 else [("rx", 0, d), ("rx", 1, d)]
+    return gates
+>>>>>>> REPLACE

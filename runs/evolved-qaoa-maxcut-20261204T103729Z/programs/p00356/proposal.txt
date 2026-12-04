@@ -1,0 +1,51 @@
+The dominant noise loss of the parent is its third full layer: 18 generic 2-cx RZZ(+YY) gates (36 cx, a third of all cx and 8 of the 24 cx layers) spent on a long, nearly saturated gamma_3 ~ 1.07 whose job is mostly a final "polish". I replace it by a 1-cx Clifford closing pass, exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg), with the last mixer Trotterised into colour-interleaved X kicks on both endpoints right after every CZ, followed by a small residual node rx chosen so that it merges with the final kick into rx(pi/4) (1 T per qubit instead of a synthesised angle). Unlike the earlier CZ-closure programs (which pair it with T-word or plain RZZ layers), here the closure sits on top of the parent's YY pair-flip middle layer (gamma = pi/4 Clifford, kappa YY inside the same cx pair), so the non-Clifford, beyond-ZZ dynamics happen in layer 2 and the Clifford quarter-turn pass converts them into cut correlations at half the cx price. All five free angles (gamma_1, beta_1, beta_2, kappa_2, kick, residual beta_3) were re-optimised jointly by exact simulation on random n = 12 cubic graphs and the synthesised kick / beta_2 moved onto 22-T gridsynth islands to stay inside the T budget (ideal AR 0.903 vs 0.913 for the parent), while the cx count drops 108 -> 90 and cx depth 24 -> ~20, which should recover the ideal-AR gap at the high-noise levels and opens a lower-depth MAP-Elites niche.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    gamma = theta[k]
+=======
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    if p == 3 and k == 2 and len(theta) > 3 * p:
+        # Clifford closing pass: exp(+i (pi/4) w ZZ) with 1 cx, then colour-interleaved X kicks
+        kick = theta[3 * p]
+        if abs(abs(w) - 1.0) > 1e-9:
+            return [("rzz", 0, 1, -(math.pi / 2) * w), ("rx", 0, kick), ("rx", 1, kick)]
+        if w > 0:
+            return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+        return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    gamma = theta[k]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+YY3 = ([0.4566, math.pi / 4, 1.0686],
+       [1.0858 / 2.0, math.pi / 8, 0.4062 / 2.0],
+       [0.0, 0.1773, 0.0792])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k)
+=======
+# Layer 3 is a 1-cx Clifford CZ closure with per-edge X kicks (theta[9]); its node mixer is a
+# small residual rx that merges with the last kick on each qubit into rx(pi/4) (1 T). Jointly re-optimised by exact
+# simulation on random n = 12 cubic graphs; kick and 2*beta_2 then moved onto 22-T islands.
+CZ_KICK = 0.1770                     # 22-T gridsynth island
+YY3 = ([0.4829, math.pi / 4, math.pi / 2],
+       [0.5476, 0.6280 / 2.0, (math.pi / 8 - CZ_KICK) / 2.0],
+       [0.0, 0.2320, 0.0])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k) + [CZ_KICK]
+>>>>>>> REPLACE

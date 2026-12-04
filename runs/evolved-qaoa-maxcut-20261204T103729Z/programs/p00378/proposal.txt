@@ -1,0 +1,13 @@
+Single-endpoint closing kick: in the final Clifford CZ layer each edge currently applies rx(kick) on both endpoints (every node gets three such rotations, each costing sx gates and ~30 T). Since the CZ+S layer commutes the kicks to a common frame, a single rx on one endpoint per edge carries the same mixing role with half the rotation count, lowering T-count and sx noise while the kick strength is rebalanced (kept at 0.263; T-count ratio drops to 0.75, a cheaper niche, at some AR cost).
+
+<<<<<<< SEARCH
+    kick = theta[6]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    kick = theta[6]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick)]
+>>>>>>> REPLACE

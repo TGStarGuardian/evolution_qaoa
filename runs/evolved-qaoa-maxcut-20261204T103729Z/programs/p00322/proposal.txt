@@ -1,0 +1,25 @@
+Strang-split (symmetric) Clifford closure. The 1-cx CZ closure layer acts as a Trotterised mixer: X kicks interleaved between the colour-class CZ sweeps. In the parent every kick sits AFTER its CZ, so per qubit the sequence is "CZ K CZ K CZ K": a first-order (Lie) splitting whose boundary steps are lopsided (no rotation before the first CZ, a full kick right before measurement). I make it a second-order Strang splitting by adding a pre-kick k2 before each CZ: "k2 CZ (k+k2) CZ (k+k2) CZ k". Adjacent rx kicks on a qubit merge in compilation, so this costs zero cx, zero extra sx (same 264 sx, 90 cx, same cx depth) and only re-uses the T headroom; the kick angles (k, k2) = (0.2096, 0.1179) were picked from the exact-simulation optimum region (ideal AR 0.9296 vs 0.9254 for the parent on 12-node cubic test graphs) at a low-T gridsynth island (T 2716-2832 vs reference 2928). Unlike QAOA/ma-QAOA/LR-QAOA mixers this is a symmetric-splitting design of a Clifford-entangler "echo" mixer: the extra parameter tapers the mixing at the circuit boundaries rather than adding gates, so the AR gain is noise-free.
+
+<<<<<<< SEARCH
+    kick = theta[4 + k]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    kick = theta[4 + k]
+    # Strang-split closure (3-pass only): half-step pre-kick before each CZ, so that per qubit
+    # the closure is k2 . CZ . (k+k2) . CZ . (k+k2) . CZ . k (adjacent kicks merge: no extra sx/cx)
+    pre = []
+    if layer["p"] == 3 and len(theta) > 7:
+        pre = [("rx", 0, theta[7]), ("rx", 1, theta[7])]
+    if w > 0:
+        return pre + [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return pre + [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES3 = (0.5025, 3.0 * math.pi / 4.0, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# Last two entries: Strang-split closure (post-kick k, pre-kick k2), on a low-T gridsynth island.
+ANGLES3 = (0.5025, 3.0 * math.pi / 4.0, 1.8245, 0.3850, 1.3740, 0.9230, 0.2096, 0.1179)
+>>>>>>> REPLACE

@@ -1,0 +1,20 @@
+The dominant loss (ideal AR 0.56 instead of ~0.91, i.e. about -0.33 at every noise level) is the `initial_edge` pre-layer: it applies a full quarter-turn exp(+i pi/4 ZZ) (CZ.Sdg.Sdg) to |+>^n on every edge, which turns the product start into a maximally entangled graph state with zero single-qubit X polarisation. The interleaved X-kick mixer and the T-word phase separators were tuned for a ramp that starts in the mixer ground state; started from a graph state they act as an essentially random walk (and the later gamma = pi/2 closing layer can no longer "echo" a coherent phase pattern), while the pre-layer also burns 18 cx and ~4 cx layers of depth that only add depolarising noise. I remove it, restoring |+>^n and cutting cx count by one sixth and cx depth by ~4 layers. As a second, coupled change I swap the control/target roles of the layer-0 T-word (target = local qubit 1 in layer 0, local qubit 0 in layer 1) while keeping the exact-lattice post1 = 3*pi/4: the non-commuting RX by-products of the two word layers then fall on opposite endpoints in the opposite order, so the merged pre/post rotations of consecutive layers sit on different qubits of each edge (better spreading of the by-product cancellation errors and of the sx pulses), a combination (lattice post1 + this orientation) not yet in the population. I also tested two new mechanisms in exact noisy simulation that did NOT pay off and are therefore not included: (i) moving the whole circuit into an H-conjugated "virtual-mixer frame" (kicks become error-free RZ): noisy AR gain < 0.001 but the T-word loses its lattice Euler angles (T ratio 1.56, or 0.95 with gamma2 = pi/4 at -0.04 AR); (ii) a 4th asymmetric Clifford-echo pass in the freed depth: +0.005 ideal but -0.005 noisy and T ratio 1.18.
+
+<<<<<<< SEARCH
+    if abs(abs(edge["w"]) - 1.0) > 1e-9:
+        return []
+    if edge["w"] > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1)]
+=======
+    # No entangling pre-layer: a quarter-turn ZZ on |+>^n makes a graph state with zero X
+    # polarisation, which destroys the mixer-ground-state start the kicks/words are tuned for.
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+        t, c = (0, 1) if k == 0 else (1, 0)  # roles flipped relative to the old assignment
+=======
+        # word by-products of layers 0 and 1 land on opposite endpoints of each edge
+        t, c = (1, 0) if k == 0 else (0, 1)
+>>>>>>> REPLACE

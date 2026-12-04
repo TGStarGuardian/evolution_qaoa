@@ -1,0 +1,26 @@
+Revert the regressed p=4 program to a p=3 colour-interleaved Clifford+T family: the extra CZ layer, one-sided tail kick and pass-1 lattice pairing cost ~0.06 fitness and hit the cx depth limit, so drop them, restore symmetric kicks on both endpoints of the 1-cx CZ closing layer (restoring the unpaired pass-1 pre-angle), giving more AR per cx layer at depth 20 vs 24.
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 4}
+=======
+def structure(info):
+    return {"p": 3}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 3 * Q - 1.3740, 0.2630)
+=======
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        pre = th[3 * k + 2] if PAIR_SUM[k] is None else PAIR_SUM[k] - post
+=======
+        pre = th[3 * k + 2]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    if layer["index"] >= 3:
+        return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 1, KB_NODE)]
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, KICK_TAIL[0])]
+=======
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, th[6]), ("rx", 1, th[6])]
+>>>>>>> REPLACE

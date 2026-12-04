@@ -1,0 +1,9 @@
+Lattice-compensating re-schedule: the parent hard-wires layer 0 (for unit weights) to the pi/4 lattice by-product word (kick pi/4, post 3pi/4, pre pi/2) to save T, but it still uses the downstream angles (layer-1 T-word kick/post/pre and the Clifford-closure kick) that were optimised for the old, non-lattice layer 0 (kick 0.5025, pre 1.8245). The mixing defect created by snapping layer 0 has to be absorbed downstream: with exact 12-qubit simulation of the actual ansatz (layer 0 fixed on the lattice) I re-optimised only the four angles that remain free, finding a stronger layer-1 kick/post (0.366, 1.430) and a slightly smaller pre/closure kick (0.877, 0.254), i.e. the "conditional optimum given a Clifford+T-frozen first layer" rather than a joint optimum. Each angle was then moved (<0.008 rad) to the lowest-gridsynth-T value nearby (0.2537 and 0.8768 are 22-T islands), so T-count stays at the parent's level and cx structure is unchanged. On held-out random cubic graphs (n = 12) ideal AR rises from 0.8961 to 0.8977 (+0.0017, snapped and unsnapped equal), which should carry over to all noise levels since no gates are added.
+
+<<<<<<< SEARCH
+ANGLES3 = (math.pi / 4, 3 * math.pi / 4, math.pi / 2, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# layer-1 / closure angles re-optimised *conditionally* on the lattice-frozen layer 0 (exact
+# 12-qubit simulation), then snapped to the lowest-T gridsynth values within 0.008 rad
+ANGLES3 = (math.pi / 4, 3 * math.pi / 4, math.pi / 2, 0.3663, 1.4302, 0.8768, 0.2537)
+>>>>>>> REPLACE

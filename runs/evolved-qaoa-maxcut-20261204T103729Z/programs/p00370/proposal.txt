@@ -1,0 +1,14 @@
+The interleaved rx kicks give each node three kicks per pass, but the last kick of a pass is not sandwiched between entanglers, so it wants a different angle than the interior ones. I add a per-node "last-kick trim" in mixer_node: one rx per node per pass that merges with that node's final kick at zero cx and no extra rotation. It is in the closing Clifford CZ pass only (merged kick 0.18) in the closing Clifford CZ pass. Smoke tests on two graphs gained about +0.003 delta AR.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+# Last-kick trim: merges with the node's final interleaved kick of the pass (no cx, no extra rotation).
+TRIMS = (0.0, 0.0, -0.083)   # merged final kick 0.18 (28-T island)
+
+
+def mixer_node(layer, theta, node):
+    t = TRIMS[min(layer["index"], 2)]
+    return [("rx", 0, t)] if t else []
+>>>>>>> REPLACE

@@ -1,0 +1,96 @@
+Replace the parent's YY-shared p=3 layers with a Clifford CZ ladder: layer 0 is a 2-cx ZZ pass (gamma 0.6375), layers 1-2 are 1-cx CZ (gamma=pi/2) passes, with colour-interleaved X kicks and merged last-kick trims, leaving T headroom (ratio ~0.86) and the cx depth well below the limit; the layer-0 slot keeps the cx-shared YY form (kappa=0 now, a tunable knob since YY at +-0.15 was tested and hurt or broke the T budget).
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        gates = [("rzz", 0, 1, -gamma * w)]
+        if k == 0:
+            gates.append(("rx", 0, 0.12))
+        return gates
+    # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+    # cx (rx_c(kappa) x rz_t(-gamma)) cx = exp(-i kappa XX/2) exp(+i gamma ZZ/2);
+    # conjugating with S on both qubits maps XX -> YY and leaves ZZ unchanged.
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1),
+            ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    shift = 1.5 * 0.12 if layer["index"] == 0 else 0.0
+    return [("rx", 0, 2.0 * beta - shift)]
+=======
+KICKS = (0.5025, 0.5025, 0.2535)     # colour-interleaved rx kicks after every edge gate
+KAPPA0 = 0.0                        # YY pair-flip in layer 0, sharing the ZZ cx pair
+TRIMS = (0.0, -0.175, -KICKS[2])     # merge into each node's last kick of the pass
+G0 = 0.6375
+
+
+def cost_edge(layer, theta, edge):
+    # Clifford CZ ladder (layers 1, 2 are 1-cx) with X kicks between edge-colour passes;
+    # layer 0 is exp(+i G0 w ZZ/2) exp(-i kappa w YY/2) in the same 2 cx as a plain RZZ.
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    kick = KICKS[k]
+    tail = [("rx", 0, kick), ("rx", 1, kick)]
+    if k == 0:
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1),
+                ("rx", 0, KAPPA0 * w), ("rz", 1, -G0 * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)] + tail
+    if abs(abs(w) - 1.0) > 1e-9:
+        return [("rzz", 0, 1, -(math.pi / 2) * w)] + tail
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)] + tail
+    return [("cz", 0, 1), ("s", 0), ("s", 1)] + tail
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    trim = TRIMS[min(layer["index"], 2)]
+    if trim == 0.0:
+        return []
+    return [("rx", 0, trim)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+}
+
+# p = 3 with a YY pair-flip term in the middle layer (kappa_2), whose extra T cost is paid by
+# snapping gamma_2 = pi/4 and beta_2 = pi/8 onto the Clifford+T grid (1 T per rotation).
+# Free angles re-optimised by exact simulation on random n = 12 cubic graphs.
+YY3 = ([0.4566, math.pi / 4, 1.0686],
+       [1.0858 / 2.0, math.pi / 8, 0.4062 / 2.0],
+       [0.0, 0.1773, 0.0792])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p
+=======
+def schedule(info, oracle):
+    return [0.0]
+>>>>>>> REPLACE

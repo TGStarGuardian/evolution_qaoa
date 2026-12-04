@@ -1,0 +1,42 @@
+Hybrid of the T-word phase separator (transplanted from the best family) with the parent's CZ closure: layer 1 becomes a Clifford+T "T-word" CX.[RZ(pi/4) RX(3pi/4) RZ(pi/4)]_t.CX = RX_t(x) exp(-i g ZZ/2) RX_t(x) with non-lattice effective g = 0.548 at 3 T per edge gate (instead of a synthesised rzz plus separate mixer), its RX by-products cancelled by pre/post/kick X rotations that merge into the interleaved kicks; this frees T budget and replaces the layer-1 plain mixer, while layers 2 (plain rzz, beta = pi/8) and 3 (CZ closure with kicks) keep the parent structure, with angles re-optimised by exact simulation.
+
+<<<<<<< SEARCH
+    if alpha != 0.0:
+        # Clifford "local-search" layer: gamma = pi/2 exactly, where the phase separator
+=======
+    if k == 0 and abs(abs(w) - 1.0) < 1e-9:
+        # T-word phase separator: CX.[RZ(Q) RX(3Q) RZ(Q)]_t.CX = RX_t(x) exp(-i g ZZ/2) RX_t(x), g = 0.548,
+        # every gate on the pi/4 lattice (3 T per edge gate); by-products cancelled by pre/post/kick X rotations.
+        kick, post, pre = theta[4 * p], theta[4 * p + 1], theta[4 * p + 2]
+        sg = 1.0 if w > 0 else -1.0
+        Q = math.pi / 4
+        return [("rx", 1, pre), ("cx", 0, 1),
+                ("rz", 1, sg * Q), ("rx", 1, 3 * Q), ("rz", 1, sg * Q),
+                ("cx", 0, 1), ("rx", 1, post), ("rx", 0, kick)]
+    if alpha != 0.0:
+        # Clifford "local-search" layer: gamma = pi/2 exactly, where the phase separator
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    if p == 3:
+        g, b, k, a = CZLS
+        return list(g) + list(b) + list(k) + list(a)
+=======
+    if p == 3:
+        g, b, k, a = HYB
+        return list(g) + list(b) + list(k) + list(a) + list(WORD)
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+=======
+# layer 1: T-word (angles in WORD = kick, post, pre); layer 2: plain rzz gamma, beta = pi/8; layer 3: CZ closure
+HYB = ([0.0, 0.6944106695834158, math.pi / 2],
+       [0.0, 0.39269908169872414, 0.0],
+       [0.0, 0.0, 0.0],
+       [0.0, 0.0, 0.124075792900882])
+WORD = (0.4038758697059118, 2.356194490192345, 1.7266298553476422)
+
+
+def schedule(info, oracle):
+>>>>>>> REPLACE

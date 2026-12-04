@@ -1,0 +1,16 @@
+Idea: make the second Clifford closure (the "echo" pass, layer 3) context-aware at zero cost. exp(+i pi/4 ZZ) and exp(-i pi/4 ZZ) differ by the Pauli ZZ, so on a triangle edge flipping the sign of the second quarter-turn changes the conjugation phase of the kicks relative to the first closure; for edges lying in triangles (where the first CZ pass over-frustrates the local cut) the echo then partially undoes rather than reinforces the previous Clifford entangler. Same cx count, same T-count (S vs Sdg are both Clifford), only the Clifford sign on triangle-bearing edges of the last pass changes.
+
+<<<<<<< SEARCH
+    kick = theta[4 + k]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    kick = theta[4 + k]
+    pos = w > 0
+    if k == 3 and edge.get("triangles", 0) > 0:
+        pos = not pos
+    if pos:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+>>>>>>> REPLACE

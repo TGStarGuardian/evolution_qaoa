@@ -1,0 +1,21 @@
+Collective "breathing" pulse before the Clifford closing sweep. In the current family every bit of mixing comes from per-edge kicks. Each kick's effect depends on where the qubit sits in the edge colouring (control or target, which colour class), so a qubit's net X rotation between entangling passes is set by the ordering, not by the physics. This change adds a label-free, uniform transverse-field pulse rx(m) on every qubit after the second fractional pass, just before the 1-cx CZ (gamma = pi/2) sweep. It is a global equalising correction on top of the ordering-dependent kicks, and it re-tilts all spins by the same amount before the Clifford sweep. It costs no cx and no depth, and the transpiler merges it into each qubit's last single-qubit run of pass 2. The schedule now also carries a slot for the same pulse after pass 1. Exact statevector scans on n=12 cubic graphs put that pulse at its best at 0 when the other angles stay fixed, so it is not emitted (a zero angle is skipped). For the pulse after pass 2, ideal AR has a shallow maximum around m ~ 0.06-0.09 (+0.0005 ideal AR). Re-optimising all 9 angles jointly gave +0.0017 on held-out graphs, but that moved every angle off its low-T gridsynth island and broke the T-count limit (ratio 1.37). So the parent's island angles are kept, and only m is placed on a low-T island of the merged rz runs: m = 0.086 gives T ratio ~0.97, below the p=3 limit. Unlike the standard QAOA X mixer, this pulse does not do the main mixing: it is a small global correction added on top of edge-local kicks.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    # inter-pass collective transverse-field pulse (free in cx; merges into neighbouring 1q runs)
+    k = layer["index"]
+    if k < 2 and len(theta) > 7 + k and theta[7 + k] != 0.0:
+        return [("rx", 0, theta[7 + k])]
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# + (pulse after pass 1, pulse after pass 2): exact-sim optimum of the pass-1 pulse is 0 (skipped);
+# the pass-2 pulse sits in its AR basin (0.06..0.09) at a low-T island of the merged rz runs.
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630, 0.0, 0.086)
+>>>>>>> REPLACE

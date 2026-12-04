@@ -1,0 +1,11 @@
+In the 1-cx Clifford CZ closing pass the rx kicks are moved before the CZ (kick, CZ, S/Sdg) instead of after it: the kick then acts on the pre-CZ state and CZ converts it into a conditional Z-phase, so the closing layer becomes a kick-then-entangle mixer rather than entangle-then-kick, at identical cx count and T cost.
+
+<<<<<<< SEARCH
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    if w > 0:
+        return [("rx", 0, kick), ("rx", 1, kick), ("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    return [("rx", 0, kick), ("rx", 1, kick), ("cz", 0, 1), ("s", 0), ("s", 1)]
+>>>>>>> REPLACE

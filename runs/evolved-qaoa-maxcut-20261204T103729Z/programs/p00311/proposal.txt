@@ -1,0 +1,38 @@
+Insert a bare Clifford CZ.Sdg pass (1 cx per edge, zero T, no kick or mixer) between the second sweep and the kicked final sweep, making p=4 with cx depth ~20 < 24: the extra pass acts as a Clifford echo that conjugates the last kicks by a second layer of neighbour-conditioned phases, at no T cost; angles are not retuned, so it is an exploratory structural variant.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 4}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    w = edge["w"]
+    if k == 0:
+        d = theta[1]
+        gamma_gates = [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[0] * w), ("cx", 0, 1),
+                       ("sdg", 0), ("sdg", 1)]
+    else:
+        d = theta[3] if k == 1 else (0.0 if k == 2 else theta[5])  # bare CZ pass first, kicked pass last
+        ph = "sdg" if w >= 0 else "s"
+        gamma_gates = [("cz", 0, 1), (ph, 0), (ph, 1)]
+    gates = list(gamma_gates)
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    k = layer["index"]
+    if k == 2:
+        return []
+    i = 2 + 2 * k if k < 2 else 6
+    m = theta[i] if i < len(theta) else 0.0
+    if m == 0.0:
+        return []
+    return [("rx", 0, m)]
+>>>>>>> BLOCK

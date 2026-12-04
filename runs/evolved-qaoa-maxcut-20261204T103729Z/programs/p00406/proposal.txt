@@ -1,0 +1,24 @@
+The last layer's 2-cx ZZ+YY phase separator is replaced by a 1-cx Clifford CZ pass (exp(+i pi/4 w ZZ), sign by edge weight) with interleaved rx kicks on both endpoints (22-T island 0.2535), as in the best CZ-ladder family, plus a small residual mixer beta; this saves about a third of the cx, all layer-3 synthesised ZZ/YY rotations and depth, trading some ideal AR for lower noise sensitivity.
+
+<<<<<<< SEARCH
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+=======
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if k == p - 1 and p == 3 and abs(abs(w) - 1.0) < 1e-9:
+        # Clifford closing pass: exp(+i (pi/4) w ZZ) = CZ (Sdg x Sdg) for w > 0 (1 cx), then X kicks
+        kick = 0.2535
+        if w > 0:
+            return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+        return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+YY3 = ([0.4566, math.pi / 4, 1.0686],
+       [1.0858 / 2.0, math.pi / 8, 0.4062 / 2.0],
+       [0.0, 0.1773, 0.0792])
+=======
+YY3 = ([0.4566, math.pi / 4, math.pi / 2],
+       [1.0858 / 2.0, math.pi / 8, 0.1],
+       [0.0, 0.1773, 0.0])
+>>>>>>> REPLACE

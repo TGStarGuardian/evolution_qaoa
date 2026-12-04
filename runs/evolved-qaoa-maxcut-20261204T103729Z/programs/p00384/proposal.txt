@@ -1,0 +1,9 @@
+Idea: the closing Clifford CZ sweep's interleaved rx kick is made triangle-aware at the edge level: edges lying on a triangle (whose endpoints cannot both be satisfied, so the local neighbourhood is frustrated) get a no kick, while the node-level closing mixer keeps its frustration boost. This is a new local-context mechanism acting on the Clifford layer's kick (not gamma/beta damping), costs no extra cx, and changes T-count only marginally; in quick n=12 exact simulation it gave a small gain in ideal and noisy AR.
+
+<<<<<<< SEARCH
+    d = theta[9]
+    ph = "sdg" if w >= 0 else "s"
+=======
+    d = theta[9] * (0.0 if edge.get("triangles", 0) else 1.0)
+    ph = "sdg" if w >= 0 else "s"
+>>>>>>> REPLACE

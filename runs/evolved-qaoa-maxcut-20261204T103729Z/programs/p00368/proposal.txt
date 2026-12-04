@@ -1,0 +1,49 @@
+Clifford echo closure: the parent loses ~3 ideal AR points by replacing the second non-Clifford T-word phase separator with a weak dressed CZ, while leaving 7.5 of the 24 allowed cx layers unused. This restores the T-word in pass 1 (with the pre = 3*pi/4 - post lattice pairing to save T) and spends the freed depth on a new 'Clifford echo' closure: the final gamma = pi/2 CZ+S-dagger layer (rx kicks 0.263) is followed by a SECOND CZ+S-dagger layer preceded by a small rx pre-kick (0.089) on one endpoint. Two gamma = pi/2 ZZ layers compose to the identity (CZ^2 = 1) when nothing sits between them, so the pair is a perturbative Clifford sandwich: the small kick between them conjugates through the CZs into an effective ZZ-conditioned X rotation (a two-body XZ/YZ-type correction, like a counterdiabatic term) built from Clifford entanglers only, at 1 cx per edge and total cx depth 8+8+4+4 = 24 (= p=3 QAOA). The pre-kick is placed so that, where it merges with the previous kick, the sum lands on a 22-T gridsynth island; to stay under the T budget it is applied only on triangle-free edges (the vast majority at n = 12). Ideal n = 12 statevector tests: +0.004 AR from the echo on top of the restored two-T-word structure; n = 8 smoke delta +0.015 vs seed.
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+=======
+def structure(info):
+    return {"p": 4}
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 0.3850, 0.0, 0.2630)
+
+
+def cost_edge(layer, theta, edge):
+    theta = ANG
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = theta[6] if k == 2 else theta[3 * k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k == 1:
+        # dressed CZ: 1 cx instead of the 2-cx T-word
+        kick, post, pre = theta[3], theta[4], theta[5]
+        ph = "sdg" if w > 0 else "s"
+        return [("rx", 1, pre), ("cz", 0, 1), (ph, 0), (ph, 1),
+                ("rx", 1, post), ("rx", 0, kick)]
+    if k < 2:
+=======
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 3 * Q - 1.3740, 0.2630)
+ECHO_KICK = 0.0890
+
+
+def cost_edge(layer, theta, edge):
+    theta = ANG
+    k = min(layer["index"], 3)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        if k == 3:
+            return []
+        a = theta[6] if k == 2 else theta[3 * k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k == 3:
+        # Clifford echo: second CZ+S† with one small kick (CZ^2 = 1 without it)
+        ph = "sdg" if w > 0 else "s"
+        e = ECHO_KICK if edge["triangles"] == 0 else 0.0
+        return [("rx", 1, e), ("cz", 0, 1), (ph, 0), (ph, 1)]
+    if k < 2:
+>>>>>>> REPLACE

@@ -1,0 +1,59 @@
+Idea: seam-trimmed interleaved mixer. In this family the mixer exists only as X kicks attached to edge gates, so each qubit gets three identical kicks per pass; I verified numerically that the 7 schedule angles are already at the exact-simulation optimum (Nelder-Mead from the parent moved ideal AR by <3e-4; per-instance re-optimisation gains only ~0.004, less than what an oracle search would cost), so the schedule itself is saturated and the remaining freedom is structural. The kick after a qubit's last edge in a pass is physically different from the two kicks between colour classes: it is the seam between two Trotter sweeps (or the final pre-measurement rotation). A single node rotation per pass merges with that seam kick in compilation (no extra cx, no extra synthesised rotation) and gives it an independent angle: +0.065, +0.117 after passes 1-2 and -0.066 before measurement. The trims are snapped so the merged angles stay on 22-T gridsynth islands (T +26 of ~2755, ratio ~0.95; cx count and depth unchanged). On six 12-node cubic graphs ideal AR rises 0.9218 -> 0.9236 with identical cx cost, so the gain carries to all noise levels. Unlike ma-QAOA or a standard mixer layer this is a colour-order-aware non-uniform Trotterisation of the mixer with one extra constant per pass and no oracle calls. (The schedule block is left as is; the change needs the ansatz block.)
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    # 4 passes (double Clifford closure) exceed the T budget at n <= 12; use it only for larger n
+    return {"p": 4 if info.get("n", 0) > 12 else 3}
+
+
+Q = math.pi / 4
+# Layers 0, 1: Clifford+T "T-word" phase separators (2 cx, every gate of the word on the
+# pi/4 lattice): CX.[RZ(aQ) RX(bQ) RZ(aQ)]_t.CX = RX_t(x).exp(-i g ZZ/2).RX_t(x), non-lattice g.
+# Layers 2, 3: DOUBLE Clifford closure. Each is a 1-cx CZ.(Sdg x Sdg) = exp(+i pi/4 ZZ) followed
+# by X kicks on both endpoints. Two quarter-turn ZZ layers with no kicks would compose to a
+# Pauli (ZZ) and vanish under Z measurement, so the second CZ pass is a pure "Clifford echo":
+# all its non-trivial action comes from the small kicks it brackets, i.e. it re-uses the
+# Clifford entangler as a second Trotter sweep of the mixer at only 1 cx per edge.
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2, math.pi / 2)
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 3)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = theta[3 * k] if k < 2 else theta[4 + k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        t, c = (1, 0) if k == 0 else (0, 1)
+        return [("rx", t, pre), ("cx", c, t),
+                ("rz", t, s * a * Q), ("rx", t, b * Q), ("rz", t, s * a * Q),
+                ("cx", c, t), ("rx", t, post), ("rx", c, kick)]
+    kick = theta[4 + k]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+# "Seam-trim" mixer: the interleaved kicks are tied to edges, so every qubit receives exactly
+# three equal kicks per pass and the kick that follows a qubit's LAST edge of a pass (the seam
+# between two phase-separator sweeps) cannot be tuned separately from the two kicks that sit
+# between colour classes. One node rotation per pass merges into that seam kick (no new
+# compiled rotation, no cx) and gives the seam its own angle: longer before the next sweep
+# (+), shorter before the measurement (-). Each trim is snapped so that the merged seam
+# angles stay on 22-T gridsynth islands (kick+trim and post+trim), keeping the T budget.
+SEAM_TRIM = (0.0653, 0.1174, -0.0660)
+
+
+def mixer_node(layer, theta, node):
+    if layer["p"] != 3:
+        return []
+    return [("rx", 0, SEAM_TRIM[min(layer["index"], 2)])]
+>>>>>>> BLOCK

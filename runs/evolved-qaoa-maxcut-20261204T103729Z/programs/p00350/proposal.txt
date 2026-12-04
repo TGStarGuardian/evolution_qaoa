@@ -1,0 +1,25 @@
+Idea: "last-kick trim" (per-node echo correction of the colour-interleaved mixer). In the parent every edge gate is followed by the same X kick on both endpoints, so each node receives three equal kicks per layer. But the three kicks are not equivalent: the first two are sandwiched between entanglers touching that node (they act as a Trotterised mixer inside the cost pass), whereas the third is followed by no further entangler of that pass and plays the role of the layer's closing mixer, which wants a different (smaller) angle - in the final layer it is best removed altogether, because it only rotates population away after the last Clifford CZ has refocused it. I therefore add a per-node rotation rx(TRIM_k) in mixer_node; it is adjacent to the node's last interleaved kick and merges with it in compilation, so it costs zero cx, zero cx depth and zero extra synthesised rotations (the merged angles 0.5025-0.175 = 0.3275 sit on a 22-T island, and in the last layer TRIM = -kick cancels the last kick exactly, removing 12 synthesised rotations and their T-count). The harness's node pass is what tells a qubit "this was your last edge of the layer", information the edge template cannot get from its label-free context. Exact n=12 simulation on random cubic graphs: ideal AR 0.895 -> 0.915 with the same 72 cx and depth 16 (angles G0 = 0.6375, kicks 0.5025/0.5025/0.2535, trims 0/-0.175/-0.2535, all on 22-T islands). Unlike ma-QAOA or standard QAOA (one uniform mixer per layer) this is a position-in-sweep dependent mixer: non-uniform in time within one edge-colour sweep, uniform across qubits, with only two extra fixed parameters and no oracle calls.
+
+<<<<<<< SEARCH
+G0 = 0.6945                          # 22-T gridsynth island
+KICKS = (0.5025, 0.4565, 0.2535)     # 22 / 24 / 22 T islands, decreasing ramp
+=======
+G0 = 0.6375                          # 22-T gridsynth island
+KICKS = (0.5025, 0.5025, 0.2535)     # 22-T islands
+# Last-kick trim: a per-node rx applied after each edge pass. It merges with the node's LAST
+# interleaved kick of that pass (zero cx, zero extra rotations): the kick that closes a pass is
+# not sandwiched between entanglers and wants a smaller angle. Merged angles: 0.5025 (layer 0),
+# 0.3275 (layer 1, 22-T island), exactly 0 (layer 2: the closing kick is cancelled, saving T).
+TRIMS = (0.0, -0.175, -KICKS[2])
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    trim = TRIMS[min(layer["index"], 2)]
+    if trim == 0.0:
+        return []
+    return [("rx", 0, trim)]
+>>>>>>> REPLACE

@@ -1,0 +1,24 @@
+The parent's second CZ closure pass (p=4) costs about 5 AR points ideal (0.872 vs 0.925 for the p=3 versions) and pushes cx depth to the limit, so the extra closing layer over-rotates the state; going back to p=3 with the single 1-cx Clifford CZ closure keeps the low-T island kicks and the lattice-sum pairing of pass 1 (post+pre = 3*pi/4 merges adjacent rx into Clifford+1T), while using both-endpoint closure kicks (0.2630) that restore the p00147 closure structure and the standard p=3 gamma/beta schedule.
+
+<<<<<<< SEARCH
+    return {"p": 4}
+
+
+KICK_TAIL = (0.5025, 0.0)
+K1_PASS1 = 0.3850
+KB_NODE = 0.2630
+=======
+    return {"p": 3}
+
+
+KICK_TAIL = (0.2630, 0.2630)
+K1_PASS1 = 0.3850
+KB_NODE = 0.2630
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    if layer["index"] >= 3:
+        return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 1, KB_NODE)]
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, KICK_TAIL[0])]
+=======
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, KICK_TAIL[0]), ("rx", 1, KICK_TAIL[1])]
+>>>>>>> REPLACE

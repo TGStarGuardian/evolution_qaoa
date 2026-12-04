@@ -1,0 +1,23 @@
+Explanation: Under depolarising noise the dominant AR loss scales with the number of cx gates, and the second Clifford+T word pass spends 36 cx / ~8 cx layers on a gate whose effect is largely a strong (gamma ~ pi/3) phase plus local mixing. This variant replaces that middle pass by a 1-cx "dressed CZ" pass: a maximal-phase Clifford CZ (exp(i pi/4 ZZ) after the S/Sdg correction) followed by X kicks on both endpoints that sit on the same low-T gridsynth island (0.385) used by the parent's kicks. Because the CZ is the unique 1-cx entangler, its effective action on the cost Hamiltonian is tuned only by the colour-interleaved X dressing between colour classes (each qubit sees three CZs interleaved with kicks), rather than by a ZZ angle. The program then uses one 2-cx T-word layer followed by two dressed-CZ layers (cx count ~90 -> ~72, cx depth ~20 -> ~16), unlike QAOA+, ma-QAOA or fixed-angle QAOA which all keep tunable-angle 2-cx ZZ phase separators. The dressing angles were chosen by exhaustive search over low-T island angles (ideal AR on n=10 3-regular graphs): ideal AR drops ~0.02-0.03 but the 20% cx and depth saving recovers AR at the high-noise points and lowers T-count; it opens a cheaper MAP-Elites niche (cx depth ratio ~0.67).
+
+<<<<<<< SEARCH
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 3 * Q - 1.3740, 0.2630)
+=======
+ANG = (0.5025, 2.3825, 1.8245, 0.3850, 0.3850, 0.0, 0.2630)
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        if k == 1:
+            pre = 3 * Q - post
+=======
+    if k == 1:
+        # dressed CZ: 1 cx instead of the 2-cx T-word
+        kick, post, pre = theta[3], theta[4], theta[5]
+        ph = "sdg" if w > 0 else "s"
+        return [("rx", 1, pre), ("cz", 0, 1), (ph, 0), (ph, 1),
+                ("rx", 1, post), ("rx", 0, kick)]
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+>>>>>>> REPLACE

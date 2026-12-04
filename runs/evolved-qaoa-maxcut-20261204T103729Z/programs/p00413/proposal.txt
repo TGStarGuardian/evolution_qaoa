@@ -1,0 +1,8 @@
+Closing 1-cx Clifford CZ layer: every vertex has three edges, and each edge of the final colour pass currently kicks both endpoints, so each qubit gets three rx(0.263) kicks that merge into one rotation of ~3x the angle with an off-lattice T cost. Kicking only one endpoint per edge (qubit 0) leaves a degree-dependent, edge-orientation-averaged kick of about 1.5x per vertex, lowering the 1-qubit rotation budget and T-count at no cx cost, then raising the kick angle to compensate (0.263 -> 0.40).
+<<<<<<< SEARCH
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, 1.5 * kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, 1.5 * kick)]
+>>>>>>> REPLACE

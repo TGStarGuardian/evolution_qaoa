@@ -1,0 +1,16 @@
+Transplant the node-level mixer idea from p00412 and make it a genuine extra degree of freedom: a small single-qubit RX mixer after the first layer (no cx cost, only ~12 synthesised rotations, well inside the T budget). The colour-interleaved kicks inside the cost passes only act conditionally on part of the neighbourhood, so a plain uniform X rotation after the first (seed-like) layer restores the symmetric mixing that the asymmetric kicks leave out, adding one parameter that costs no depth and no extra noise from cx gates. The angle 0.05 is small, moving the ideal AR slightly while staying on a cheap rz island.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    if layer["index"] == 0 and len(theta) > 8 and theta[8] != 0.0:
+        return [("rx", 0, theta[8])]
+    return []
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+ANGLES = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630, 0.2630)
+=======
+ANGLES = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630, 0.2630, 0.05)
+>>>>>>> REPLACE

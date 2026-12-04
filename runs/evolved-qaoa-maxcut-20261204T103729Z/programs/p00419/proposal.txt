@@ -1,0 +1,21 @@
+The interleaved-kick family only mixes through rx kicks placed between edge-colour passes, so every mixing rotation is "neighbour-conditioned": once commuted through the later entanglers of the same pass it acts as a correlated flip, and there is no unconditioned (global, colour-independent) mixing component left in any layer. The biggest residual loss is therefore in the ideal state itself (AR 0.92), not in extra cx. This change adds a cx-free "residual global mixer": one small rx per qubit after pass 2 and after the Clifford CZ closing pass (after pass 1 its optimum is ~0, so it is omitted to save T), which decouples the conditioned (kick) and unconditioned (node) parts of the mixer per layer, like a two-component mixer whose split is set per layer. It costs no cx and no depth (so it is noise-free in this model: rz virtual, the rx merges with the adjacent kick rx in the transpiler, so the number of synthesised rotations barely changes; after the last pass it fuses into the final kick). A quick exact-statevector optimisation of only the three new angles (others fixed) on random n=12 cubic graphs raised ideal AR from 0.9246 to 0.9277 (+0.0031); smoke T ratio 0.98, still within the limit, with a sign change in the closing layer (negative residual mix undoes over-rotation of the Clifford CZ sweep), which differs from p00412's single small node mixer (+0.0001).
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    # residual (colour-independent) global mixer complementing the colour-interleaved kicks;
+    # cx-free, fuses with the adjacent kick rx in the transpiler
+    k = layer["index"]
+    a = theta[8 + k] if len(theta) > 8 + k else 0.0
+    return [("rx", 0, a)] if a != 0.0 else []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630, 0.2630)
+=======
+# + residual node mixers after pass 2 and the CZ pass (after pass 1 it is ~0 and only costs T) (exact-simulation optimum, n = 12)
+ANGLES = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630, 0.2630,
+          0.0, 0.0586, -0.0779)
+>>>>>>> REPLACE

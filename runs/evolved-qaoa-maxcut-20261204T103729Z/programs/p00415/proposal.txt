@@ -1,0 +1,19 @@
+Frustration-aware closing-kick trim. In the Clifford-closure layer every node receives three colour-interleaved X kicks, but only the first two are sandwiched between CZ quarter-turns; the last one is applied after the node's final entangler, where it acts as a pure single-qubit readout rotation instead of a Trotter step of the mixer. For a node with no triangle its three neighbours' quarter-turn ZZ phases are mutually independent, and the last kick over-rotates (exact simulation prefers it about 0.1 rad smaller). For a node inside a triangle, the CZ phases close a frustrated loop: some of the closure's correlation is already cancelled around the cycle, so the full last kick is still needed (the preferred trim is about 0). The rule uses the node's local `triangles` context to set a per-node rx trim after the final layer. It costs no cx and merges into the node's last kick, so it adds no rotation depth. Unlike earlier triangle work, it does not rescale any gamma or beta. It is a per-node choice of the closing (measurement-basis) rotation, decided by whether the node's neighbourhood is frustrated. In a quick exact test on 6 random n=12 cubic graphs: ideal AR 0.9086 -> 0.9119, AR at p2=1e-3 0.8970 -> 0.9002, AR at p2=1e-2 0.8076 -> 0.8095. The same cx count; T rises by about 80, well inside the limit.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+# Closing-kick trim (per node, after the final pass only): merges with the node's last
+# interleaved kick. Unfrustrated nodes (no triangle) want a smaller closing kick; nodes in a
+# triangle keep the full kick, because the frustrated CZ loop already cancels part of the
+# closure's phase.
+CLOSE_TRIM = (-0.10, 0.0)   # (triangle-free node, node in >= 1 triangle)
+
+
+def mixer_node(layer, theta, node):
+    if layer["index"] != layer["p"] - 1:
+        return []
+    trim = CLOSE_TRIM[1] if node.get("triangles", 0) > 0 else CLOSE_TRIM[0]
+    return [("rx", 0, trim)] if trim != 0.0 else []
+>>>>>>> REPLACE

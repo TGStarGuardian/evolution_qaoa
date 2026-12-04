@@ -1,0 +1,11 @@
+<<<<<<< SEARCH
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+    # closing kick rotates about y (not x): after the CZ+S dressing the y-axis kick commutes
+    # differently with the accumulated x-rotations of the previous colour passes
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("ry", 0, -kick), ("ry", 1, -kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("ry", 0, -kick), ("ry", 1, -kick)]
+>>>>>>> REPLACE

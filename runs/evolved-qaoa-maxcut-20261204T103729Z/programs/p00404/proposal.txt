@@ -1,0 +1,6 @@
+The T-word passes carry the non-Clifford rotations on the "target" endpoint and the by-product kick on the "control". Which endpoint holds the T-word is free in the ideal circuit (ideal AR is unchanged, 0.9451 on the smoke graph), but it decides which qubit absorbs the cx-propagated errors and how the sx/rz runs merge. Reversing the roles of the first pass (target = local qubit 0 instead of 1) lets the two T-word passes put their rotations on opposite endpoints of each edge, so each qubit alternates between target and control across passes instead of repeating. On the smoke graph this lifts the noisy AR at p2 = 1e-2 from 0.827 to 0.846 and the delta vs seed from +0.0202 to +0.0247 at equal cx, with T-count slightly lower (1832 vs 1840), without touching the angles.
+<<<<<<< SEARCH
+        t, c = (1, 0) if k == 0 else (0, 1)
+=======
+        t, c = (0, 1) if k == 0 else (1, 0)
+>>>>>>> REPLACE

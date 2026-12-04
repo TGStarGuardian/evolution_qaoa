@@ -1,0 +1,33 @@
+Idea: a "gated two-point branch test" on the only angle whose per-instance optimum I measured to move between instances. Exact simulation of this ansatz on n = 12 cubic graphs shows the landscape is flat (<= 0.001 AR) under +-7% rescaling of the gammas and of the last beta, so continuous oracle tuning cannot pay for itself against 1024-shot noise; the one direction where instances disagree in sign is the strength of the final-layer YY pair-flip term (some graphs gain ~+0.002 AR by doubling it, others lose ~0.005). The schedule therefore spends exactly two oracle calls (cost 0.0006) comparing the population-optimal branch (a_yy = 0.07935) with a strong-YY branch (a_yy = 0.156, chosen on a 30-T gridsynth island so the T budget holds: +144 T at n = 12), and switches only when the strong branch wins by more than a gate set at about one standard deviation of the shot-noise difference, i.e. a one-sided sequential test with a prior for the default. Unlike variational QAOA or parameter transfer, no gradient or optimiser loop is run: the oracle answers one binary, T-budget-aware question per instance, and all other angles stay on their low-T islands.
+
+<<<<<<< BLOCK schedule
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)),
+# moved onto low-T gridsynth islands and re-optimised jointly with the final-layer YY angle.
+FIXED = {
+    1: ([0.616], [0.393], 0.0),
+    2: ([0.488, 0.898], [0.555, 0.293], 0.0),
+    3: ([0.4062, 0.8118, 0.93355], [0.5931, 0.4383, 0.22805], 0.07935),
+}
+
+# Gated two-point branch test on the final-layer YY strength (the one angle whose per-instance
+# optimum changes between cubic graphs; gamma / beta rescalings are flat to <= 0.001 AR).
+# Strong branch a_yy = 0.156 sits on a 30-T island (default 0.07935: 22 T) -> T budget still met.
+A_STRONG = 0.156
+GATE = 0.0040      # ~1 sigma of the difference of two 1024-shot estimates of E[cut] / sum|w|
+
+
+def schedule(info, oracle):
+    gammas, betas, a_yy = FIXED[info["p"]]
+    base = list(gammas) + list(betas) + [a_yy]
+    if info["p"] != 3 or info.get("oracle_budget", 0) < 2 or info.get("kind") != "3reg":
+        return base
+    strong = list(gammas) + list(betas) + [A_STRONG]
+    try:
+        f_strong = oracle(strong)
+        f_base = oracle(base)
+    except Exception:
+        return base
+    if f_strong is None or f_base is None:
+        return base
+    return strong if (f_strong - f_base) > GATE else base
+>>>>>>> BLOCK

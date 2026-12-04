@@ -1,0 +1,7 @@
+The current Cartan layer spends a tiny YY angle (0.033) that costs ~400 T (a synthesised rx per edge) yet slightly hurts ideal AR; setting it to exactly 0 turns layer 1 into a plain ZZ rotation (one cx pair, no kick), which both raises AR and frees ~400 T of the T budget. I spend part of that slack on a small first mixer rx(m1 = 0.05), previously snapped to 0 only for T reasons, and re-tune the front-loaded gamma1 to -0.60, giving a better-shaped ramp (ideal AR +0.002 on test graphs, T ~2770 < limit) with unchanged cx count and depth.
+
+<<<<<<< SEARCH
+FRONT = [0.0, 0.295 - 0.5025, -0.2537, -0.628, 0.5024, 0.033, 0.5025, 0.2537,
+=======
+FRONT = [0.05, 0.295 - 0.5025, -0.2537, -0.60, 0.5024, 0.0, 0.5025, 0.2537,
+>>>>>>> REPLACE

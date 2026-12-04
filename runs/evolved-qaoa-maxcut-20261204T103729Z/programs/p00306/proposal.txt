@@ -1,0 +1,7 @@
+The closing Clifford layer currently is CZ.(Sdg x Sdg) = exp(+i pi/4 ZZ), a pure ZZ quarter turn. I replace the single-qubit Clifford dressing by an asymmetric one, CZ.(Sdg x Z^0 ...): the closing edge entangler becomes exp(i pi/4 ZZ) times a Z-type quarter turn on one endpoint only (still 1 cx, Clifford, 0 T), followed by the same kicks. The extra Z-rotation on one endpoint does not commute with the X kicks and acts as a free Clifford "twist" of the last mixer axis (a Y-type component) at zero cost in cx or T, tilting the kicked direction of the final Trotter sweep.
+
+<<<<<<< SEARCH
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+=======
+        return [("cz", 0, 1), ("sdg", 0), ("rx", 0, kick), ("rx", 1, kick)]
+>>>>>>> REPLACE

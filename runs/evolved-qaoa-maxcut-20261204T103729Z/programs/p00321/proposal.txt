@@ -1,0 +1,7 @@
+Co-oriented T-word passes. In the parent, the two 2-cx "T-word" phase-separator passes use opposite edge orientations (pass 0 puts the ZZ-sandwiched X kick and the pre/post rotations on endpoint 1 and the plain rx kick on endpoint 0; pass 1 swaps the roles). Because CX conjugation maps the target's rz into ZZ but leaves the target's rx untouched, each word is an asymmetric "ZZ - X_target - ZZ" operator, and the mixing it induces is chiral: the target endpoint gets a strong, cost-conditioned kick while the control only gets a bare rx. Flipping the chirality between passes makes the second pass partly undo the directional mixing of the first. Here both passes use the same orientation (target = endpoint 1), so the two words compose coherently on every edge into a deeper single-direction conditional rotation. This is a zero-cost structural change (same cx count and depth, same Clifford+T angle lattice) that is unlike known QAOA variants, which use symmetric ZZ phase separators and have no notion of edge chirality. Quick n=12 check: ideal AR +0.0008 (4 graphs); on 2 graphs noisy AR +0.0033 at p2=3e-3 and +0.0010 at p2=1e-2 versus the parent (the n=8 smoke graph is worse, so this is a real test of the chirality hypothesis).
+
+<<<<<<< SEARCH
+        t, c = (1, 0) if k == 0 else (0, 1)
+=======
+        t, c = (1, 0)  # co-oriented chirality: same target endpoint in both T-word passes
+>>>>>>> REPLACE

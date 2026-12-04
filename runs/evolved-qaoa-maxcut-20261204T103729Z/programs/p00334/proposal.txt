@@ -1,0 +1,10 @@
+Triangle-gated pair-flip closure. The middle/last-layer YY term exp(-i kappa YY/2) rides inside the ZZ cx pair and acts as a coherent "flip both endpoints" move that repairs a mis-assigned edge without changing its cut status locally. On an edge that lies in a triangle (edge ctx "triangles" > 0) this move is useless at the final layer: flipping both endpoints of a triangle edge always changes the cut status of the other two triangle edges in the same direction, so in a frustrated triangle (max 2 of 3 edges cut) the pair-flip only reshuffles which edge is uncut. Exact simulation on random n = 12 cubic graphs confirms the mechanism: keeping the last-layer YY ONLY on triangle-free edges reproduces the full ideal AR (0.9039 vs 0.9041 over 8 graphs), whereas keeping it only on triangle edges loses 0.0045 AR. Gating the term by the local triangle count therefore removes one synthesised rotation (~30 T) per triangle edge at no AR or cx cost, cutting the T-count ratio from ~0.95 to ~0.92 (MAP-Elites cheaper niche at equal AR). Unlike triangle-aware damping/rescaling of gamma or beta (a continuous rescaling of standard angles), this is a structural, local-context rule that switches an operator on or off according to whether the pair-flip move it implements is locally frustration-free, which is a Clifford+T-aware use of graph structure.
+
+<<<<<<< SEARCH
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+=======
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if k == p - 1 and edge["triangles"]:
+        # final-layer pair flip is frustrated on triangle edges: drop it (saves ~30 T per edge)
+        kappa = 0.0
+>>>>>>> REPLACE

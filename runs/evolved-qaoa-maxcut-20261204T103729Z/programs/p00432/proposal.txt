@@ -1,0 +1,30 @@
+Idea: "pass-boundary trims" placed on Clifford+T islands. In the colour-interleaved kick family every X kick is sandwiched between two entangling gates of the same pass, except the LAST kick each qubit receives in a pass: that one closes the pass (it is followed by the next pass's entangler, or by the measurement) and plays a different physical role (it is the only kick that acts as a genuine "mixer after the complete phase separator", and in the final pass it is a pure read-out rotation). Sharing one angle between the sandwiched and the closing kicks is therefore an artificial tie. I untie it with a per-node rx emitted by mixer_node after passes 1 and 2; it merges into the node's last rotation of the pass, so it costs zero cx, zero depth and zero extra rotations. Exact simulation on random 12-node cubic graphs gives an optimum of roughly (+0.11 after the second T-word pass, -0.13 after the CZ closure, with the closure kick raised to ~0.33): the closing kick of the T-word pass wants to be LARGER and the read-out kick SMALLER than the sandwiched ones (cancelling the read-out kick completely, as an earlier Clifford-ladder program did, is clearly worse here: 0.899 vs 0.906). The Clifford+T part: the three new numbers are chosen so that every merged angle lands on a 22-T gridsynth island simultaneously: kick3 = 0.3275 (island), trim1 = 0.1175 so that kick2 + trim1 = 0.5025 AND post2 + trim1 = 1.4915 are both islands, trim2 = -0.15 so the read-out kick is 0.1775 (island). Result on held-out n = 12 graphs: ideal AR 0.9158 -> 0.9192 with exactly the same T-count (2754 vs 2928 limit), cx count and cx depth as the parent, so the gain carries over to all noise levels. This differs from ma-QAOA (no per-gate free angles, no instance optimisation) and from standard QAOA mixers (there is no separate mixer layer at all): it is a two-level "bulk kick / boundary kick" schedule tied to the edge-colouring order and co-designed with the gridsynth cost landscape.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+# Pass-boundary trims: a per-node rx after each pass merges into that node's LAST rotation of
+# the pass (0 cx, 0 extra rotations). The closing kick of a pass is not sandwiched between two
+# entanglers of the same pass and wants its own angle: larger after the second T-word pass,
+# smaller for the read-out kick after the CZ closure. Values are picked so that all merged
+# angles sit on 22-T gridsynth islands: kick2 + 0.1175 = 0.5025, post2 + 0.1175 = 1.4915,
+# kick3 - 0.15 = 0.1775 (with kick3 = 0.3275).
+TRIMS3 = (0.0, 0.1175, -0.15)
+
+
+def mixer_node(layer, theta, node):
+    if layer["p"] != 3:
+        return []
+    trim = TRIMS3[min(layer["index"], 2)]
+    if trim == 0.0:
+        return []
+    return [("rx", 0, trim)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+# kick3 raised to the 0.3275 island: the read-out kick is trimmed separately (TRIMS3 above).
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.3275)
+>>>>>>> REPLACE

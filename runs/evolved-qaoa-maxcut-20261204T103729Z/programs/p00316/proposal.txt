@@ -1,0 +1,16 @@
+The parent hard-wires layer 0 to lattice kicks (pi/4, 3pi/4, pi/2), which over-constrains the first T-word pass (ideal AR 0.903 vs ~0.911 for the free-kick family). Restore the three layer-0 kick angles as free parameters, keep the control/target roles (target = qubit 1, control = qubit 0) for the layer-0 word, but pin post1 = kick1 + c1 to 3pi/4 so the merged target rotation after each layer-0 word stays a single T gate; the other angles sit on low-T gridsynth islands. This frees the by-product mixing at layer 0 while keeping the cheap T lattice at the one place it costs nothing.
+
+<<<<<<< SEARCH
+        if k == 0:
+            # by-product mixing: the word's own RX_t(x) residue (x = 1.2859) supplies the kicks
+            # x + pre = pi - 0.285, x + post = pi + 0.500; control kick pi/4: all on the lattice
+            kick, post, pre = Q, 3 * Q, 2 * Q
+        a, b = WORDS[k]
+=======
+        a, b = WORDS[k]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+ANGLES3 = (math.pi / 4, 3 * math.pi / 4, math.pi / 2, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANGLES3 = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

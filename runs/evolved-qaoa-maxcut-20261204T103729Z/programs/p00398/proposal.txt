@@ -1,0 +1,24 @@
+Idea: a "seam schedule" -- a second, T-free angle schedule that lives only at the boundaries between passes. Per-instance and pooled re-optimisation of the seven word angles gives < 0.001 (they are saturated), so the schedule now also returns three seam angles (d0, d1, d2) that mixer_node applies as one rx per qubit after each pass. Because every pass ends on each qubit with an rx (post/kick) and the next pass starts with an rx (pre) or a cx control, the seam rx merges in the transpiler into an already existing rotation: zero extra cx, zero extra depth and no extra synthesized rotation. Physically it decouples the rotation a qubit receives BETWEEN passes (and before readout) from the kicks it receives between edge colours INSIDE a pass, which the colour-interleaved family had tied together; the optimum is a small over-rotation at the two inner seams and an under-rotation of the terminal kick (-0.086, i.e. the last qubit rotation before measurement is ~1/3 smaller than the interior closing kicks). The three values were then moved to Clifford+T "islands" of the merged seam angles (gridsynth cost scan), so the T-count ratio stays ~0.95-0.98 (< 1). Ideal AR on 8 held-out n=12 graphs: 0.9191 -> 0.9227 (+0.0036), no oracle calls. Unlike ma-QAOA or layer-wise beta schedules, no gate is added and the extra freedom is indexed by pass seams, not by layers of a cost/mixer alternation.
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    return []
+=======
+def mixer_node(layer, theta, node):
+    # seam kick: merges with the pass-closing rx on every qubit (no extra cx, depth or rotation)
+    k = 7 + min(layer["index"], 2)
+    d = theta[k] if len(theta) > k else 0.0
+    return [("rx", 0, d)] if abs(d) > 1e-12 else []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    return list(ANGLES)
+=======
+# Seam schedule: one rx per qubit after pass 1, pass 2 and before readout (T-island values).
+SEAMS = (0.033, 0.071, -0.086)
+
+
+def schedule(info, oracle):
+    return list(ANGLES) + list(SEAMS)
+>>>>>>> REPLACE

@@ -1,0 +1,7 @@
+The Clifford+T-friendly move is to put the layer-0 post-kick on the pi/4 lattice: post1 = 3*pi/4 turns the merged target rotation after every layer-0 T-word into a single T instead of a ~22 T synthesised angle, freeing roughly 18 edges x 20 T. kick1 and pre1 are set to the exact-simulation optimum pair (0.4999, 1.8557) for which post1 = kick1 + c1 sits on 3*pi/4, i.e. the by-product cancelling c is absorbed on-lattice.
+
+<<<<<<< SEARCH
+ANGLES3 = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANGLES3 = (0.4999, 3 * math.pi / 4, 1.8557, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

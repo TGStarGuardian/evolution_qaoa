@@ -1,0 +1,7 @@
+The ideal-simulation landscape of the 3-pass Clifford-closure ansatz is still slightly off-optimal in the layer-0 "pre" kick (the RX on the word's target before the first CX), which controls how the first T-word's by-product rotation is re-mixed. A scan of gridsynth T-counts around the exact-simulation optimum (about 1.88) shows that almost every nearby angle costs +100 T, but 1.90 sits on a 22-T island (total T unchanged, 2628 vs 2632 on a test graph), so I move pre1 from 1.8245 to 1.90 and keep all other angles on their existing islands. This gives about +0.001 ideal AR at no T/cx cost.
+
+<<<<<<< SEARCH
+ANGLES3 = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANGLES3 = (0.5025, 3 * math.pi / 4, 1.9000, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE

@@ -1,0 +1,11 @@
+Orientation-asymmetric interleaved kicks: the edge template sees its two endpoints as distinct local qubits (0 and 1), so the colour-interleaved rx kick on the second endpoint is given a different strength than on the first (in the last CZ sweep only the first endpoint is kicked), breaking the symmetric Trotter ordering of the kicks at zero cx cost and zero extra oracle calls; a heterogeneous kick pattern across the endpoints of each edge approximates a second-order (symmetrised) product formula of the neighbour-conditioned flips.
+
+<<<<<<< SEARCH
+    if d != 0.0:
+        gates += [("rx", 0, d), ("rx", 1, d)]
+    return gates
+=======
+    if d != 0.0:
+        gates += [("rx", 0, d)] if k == 2 else [("rx", 0, d), ("rx", 1, d)]
+    return gates
+>>>>>>> REPLACE

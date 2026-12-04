@@ -1,0 +1,53 @@
+Noise budget reallocation ("single T-word + double Clifford echo"): under depolarising noise AR decays with cx count, and in the parent the 2-cx T-word of layer 1 is the most expensive part of the circuit (36 of 90 cx). This variant keeps exactly one non-Clifford Clifford+T phase separator (the 2-cx (1,3) T-word, g_eff = 0.548, close to the p=1 optimum) and replaces the second T-word by a second 1-cx Clifford CZ.(Sdg x Sdg) pass, so the circuit becomes word -> CZ echo -> CZ echo with X kicks interleaved after every edge gate. The two quarter-turn ZZ passes would compose to a Pauli without the kicks, so all their action comes from the kicks they bracket: a Trotterised mixer that costs 1 cx per edge. This cuts cx from 90 to 72, cx depth from ~20 to ~16, (T-count stays near the parent, about 0.94 of the reference), opening a lower-cx-depth MAP-Elites niche; angles (kick, post, pre, kick2, kick3) were re-optimised by exact simulation on random 12-node cubic graphs then snapped to low-T gridsynth islands so the 72 echo kicks stay within the T budget (ideal AR ~0.875, a deliberate trade of ideal AR for 20% fewer noisy cx).
+
+<<<<<<< SEARCH
+def structure(info):
+    # 4 passes (double Clifford closure) exceed the T budget at n <= 12; use it only for larger n
+    return {"p": 4 if info.get("n", 0) > 12 else 3}
+=======
+def structure(info):
+    # one T-word pass + two 1-cx Clifford echo passes
+    return {"p": 3}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 3)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = theta[3 * k] if k < 2 else theta[4 + k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        a, b = WORDS[k]
+=======
+def cost_edge(layer, theta, edge):
+    # layer 0: T-word (2 cx); layers 1, 2: Clifford CZ echo with kicks theta[3], theta[4] (1 cx)
+    k = 0 if layer["index"] == 0 else 2
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        a = theta[0] if k == 0 else theta[2 + min(layer["index"], 2)]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k == 0:
+        kick, post, pre = theta[0], theta[1], theta[2]
+        a, b = WORDS[0]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    kick = theta[4 + k]
+    if w > 0:
+=======
+    kick = theta[2 + min(layer["index"], 2)]
+    if w > 0:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    return list(ANGLES4 if info["p"] >= 4 else ANGLES3)
+=======
+# (kick1, post1, pre1, kick_echo1, kick_echo2): exact-simulation optimum of the
+# word -> CZ echo -> CZ echo ansatz on random 12-node cubic graphs, each angle moved to the
+# nearest <= 24-T gridsynth island (the 72 echo kicks dominate the T-count).
+ANGLES_ECHO = (0.4559, 2.7566, 1.3736, 0.3850, 0.1973)
+
+
+def schedule(info, oracle):
+    return list(ANGLES_ECHO)
+>>>>>>> REPLACE

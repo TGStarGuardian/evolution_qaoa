@@ -1,0 +1,20 @@
+The current program pins layer 0's kick/post/pre to pi/4-lattice values (and flips the control/target roles), which costs about 0.026 fitness relative to inspiration p00192, since the by-product-cancelling rotations then no longer match the optimal c = pi - x and the kicks are mistuned. I restore free layer-0 angles on the 22-T gridsynth islands (post1 = kick1 + c1 landing on 3pi/4, a single T) and the p00192 role assignment (t,c) = (0,1) for layer 0, while keeping the double-Clifford-closure option for larger n.
+
+<<<<<<< SEARCH
+        if k == 0:
+            # by-product mixing: the word's own RX_t(x) residue (x = 1.2859) supplies the kicks
+            # x + pre = pi - 0.285, x + post = pi + 0.500; control kick pi/4: all on the lattice
+            kick, post, pre = Q, 3 * Q, 2 * Q
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        t, c = (1, 0) if k == 0 else (0, 1)
+=======
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        t, c = (0, 1) if k == 0 else (1, 0)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+ANGLES3 = (math.pi / 4, 3 * math.pi / 4, math.pi / 2, 0.3850, 1.3740, 0.9230, 0.2630)
+=======
+ANGLES3 = (0.5025, 3 * math.pi / 4, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+>>>>>>> REPLACE
