@@ -1,0 +1,21 @@
+Idea: make the last cost layer an exact Clifford CZ (gamma = pi/2, 1 cx, 0 T per edge, as in p00052) and spend the saved cx/T budget on a YY pair-flip gadget in layer 1 as well as layer 2, so two of three layers carry the richer YY phase separator while the final layer is cheap; angles on low-T islands (pi/4, pi/8) with free angles set by physics-guided guesses.
+
+<<<<<<< SEARCH
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+=======
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if k == p - 1 and kappa == 0.0 and w == 1.0 and abs(gamma - math.pi / 2) < 1e-9:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to global phase: 1 cx, Clifford
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    if kappa == 0.0:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+YY3 = ([0.4565, math.pi / 4, 1.0555],
+       [(math.pi - 2.0272) / 2.0, math.pi / 8, (math.pi - 2.75695) / 2.0],
+       [0.0, math.pi - 2.94465, math.pi - 3.0520])
+=======
+YY3 = ([0.4565, math.pi / 4, math.pi / 2],
+       [(math.pi - 2.0272) / 2.0, math.pi / 8, 0.30],
+       [0.2, math.pi - 2.94465, 0.0])
+>>>>>>> REPLACE

@@ -1,0 +1,105 @@
+Idea: "T-saturated island lattice" schedule for colour-interleaved QAOA with a Clifford CZ closing layer. Exact n=12 simulations (harness colour order) show that the strongest zero-cx structure available here is full colour interleaving, where every edge gate is followed by a small rx kick on both endpoints so the edge-colour classes act as sub-layers; with a closing layer at gamma = pi/2 (a Clifford CZ, 1 cx per edge, 90 cx in total) it reaches ideal AR ~0.932, against ~0.915 for the parent's ZZ+YY circuit, but it needs 144 synthesised rotations and the hard T limit (2928 T at n=12) has so far forced 24 of the kicks to be cut, which costs ~0.018 ideal AR (every trim of 12 kicks costs ~0.01; mixing interleaved and plain layers, pi/4-grid kicks, one-sided kicks and pair-flip-only mixing were all tested and are much worse). The new principle is in the schedule: the eps = 1e-3 gridsynth cost of rz(a) has sparse minimal islands of exactly 22 T (about 7e-4 rad wide, roughly one per 0.1 rad, invariant under a -> -a and a -> a + pi/2; typical angles cost 30-34 T). I scanned for them (0.1969, 0.3279, 0.3517, 0.3846, 0.5024, 0.6283 and pi/2 minus these) and restrict EVERY rotation of the circuit to this lattice, so the T budget buys 2928/22 = 133 rotations instead of ~120: only the last layer-1 kick of each qubit has to be folded to rx(pi/4) (1 T), and layers 2 and 3 keep the complete interleave. An exhaustive search over the lattice gives gamma = (0.5024, 1.1862 = pi/2 - 0.3846, CZ), kicks = (0.3517, 0.3846, 0.1969), each within 0.02 rad of the unconstrained optimum (the AR basin is flat on that scale), for 132 rotations x 22 T + 12 T = 2916 T <= 2928, cx 90, cx depth ratio 0.83, no oracle calls. It differs from known QAOA variants (and from the parent) in that the angles are not tuned and then snapped: the angle set is a lattice of synthesis-optimal points and the circuit is the richest one that this lattice can pay for. Local check with the real harness on 3 fresh n=12 graphs: T 2916/2928, delta noisy AR vs fixed-angle QAOA +0.027, +0.014, +0.030 (parent on the same graphs: +0.007, +0.007, +0.012); ideal AR on 12 held-out graphs 0.923 vs 0.915 (parent) at 18 fewer cx.
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    p, k = layer["p"], layer["index"]
+    gamma = theta[k]
+    delta = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if abs(delta) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # Cartan-packed gate exp(-i(-gamma w/2 ZZ + delta YY)): still exactly 2 cx.
+    # (S x S) CX [RX_u(2 delta) RZ_v(-gamma w)] CX (Sdg x Sdg); S_u commutes through the controls.
+    return [("sdg", 1), ("cx", 0, 1), ("ry", 0, 2.0 * delta), ("rz", 1, -gamma * edge["w"]),
+            ("cx", 0, 1), ("s", 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+# Colour-interleaved mixing: every edge gate is followed by a small rx(eps_k) on both endpoints, so
+# each qubit is mixed between its successive cost gates (the edge-colour classes act as sub-layers).
+# The closing layer has gamma = pi/2 exactly, i.e. a Clifford CZ (1 cx per edge): cx depth 8+8+4.
+# theta = [gamma_1, gamma_2, (unused), eps_1, eps_2, eps_3, m_1, m_2, m_3]; m_k is the value the LAST
+# kick of each qubit in layer k is folded to by the node pass (m_k = eps_k: plain full interleave).
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    p, k = layer["p"], layer["index"]
+    w = edge["w"]
+    eps = theta[p + k]
+    if k == p - 1 and w == 1.0:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to a global phase: one cx, no rotation
+        gates = [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    else:
+        gamma = theta[k] if k < p - 1 else math.pi / 2
+        gates = [("rzz", 0, 1, -gamma * w)]
+    return gates + [("rx", 0, eps), ("rx", 1, eps)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    p, k = layer["p"], layer["index"]
+    fold = theta[2 * p + k] - theta[p + k]
+    if fold == 0.0:
+        return []
+    # merges with the qubit's last interleaved kick: rx(eps_k) rx(m_k - eps_k) = rx(m_k)
+    return [("rx", 0, fold)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+}
+
+
+# Cartan-packed p=3 schedule: gamma2 = pi/4 and beta2 = pi/8 snapped to single-T angles to pay
+# (in T-count) for the YY pair-flip angles delta2, delta3 (delta1 = 0: plain RZZ in layer 1).
+# The free angles are nudged (<0.008 rad, AR cost < 1e-5) to values with low gridsynth T-count.
+PACKED3 = ([0.4562, math.pi / 4, 1.0491], [0.5428, math.pi / 8, 0.2033], [0.0, 0.1096, 0.0573])
+
+
+def schedule(info, oracle):
+    if info["p"] == 3:
+        g, b, d = PACKED3
+        return list(g) + list(b) + list(d)
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# T-saturated island lattice. The hard T limit is what caps colour-interleaved QAOA: the full
+# interleave needs 144 synthesised rotations (n = 12), the limit allows ~90 generic ones (~32 T each).
+# The eps = 1e-3 gridsynth cost of rz(a) is not ~32 everywhere: it has sparse minimal islands of
+# exactly 22 T, about 7e-4 rad wide, roughly one per 0.1 rad (cost is invariant under a -> -a,
+# a -> a + pi/2). Scanned 22-T islands: 0.1969, 0.3279, 0.3517, 0.3846, 0.5024, 0.6283 (and pi/2 - a,
+# e.g. 1.1862 = pi/2 - 0.3846). If EVERY rotation of the circuit sits on a 22-T island the budget is
+# 2928 / 22 = 133 rotations, so only 12 of the 144 kicks must leave the budget: the last layer-1 kick
+# of each qubit is folded to rx(pi/4) (one T). All five free angles are chosen on that lattice
+# (exhaustive lattice search, exact n = 12 simulation in the harness's colour order); each lies
+# within 0.02 rad of the unconstrained optimum, well inside the flat AR basin.
+# Rotations: 18 g1 + 24 e1 + 18 g2 + 36 e2 + 36 e3 = 132 (x 22 T) + 12 T = 2916 T <= 2928.
+ISLAND3 = ([0.5024, 1.1862, 0.0],            # gamma_1, gamma_2, (closing layer is the Clifford CZ)
+           [0.3517, 0.3846, 0.1969],         # interleaved kicks eps_1..3
+           [math.pi / 4, 0.3846, 0.1969])    # last-kick folds m_1..3 (m_1 = pi/4: 1 T; others: no fold)
+
+
+def schedule(info, oracle):
+    g, e, m = ISLAND3
+    return list(g) + list(e) + list(m)
+>>>>>>> REPLACE

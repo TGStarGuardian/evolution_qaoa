@@ -1,0 +1,12 @@
+Triangle-aware first layer: a triangle can cut at most 2 of its 3 edges, so on edges with triangles>0 the layer-1 phase angle is damped (x0.8, i.e. weaker frustrated-edge phase) and the interleaved rx kicks after that gate are dropped; the dropped kicks (2 x 22 T) more than pay for the one off-island rotation (~32 T), so the T limit stays safe, while triangle-free edges (the vast majority in random 3-regular graphs) keep the island-lattice program exactly.
+
+<<<<<<< SEARCH
+    eps = theta[p + k]
+    if k == p - 1 and w == 1.0:
+=======
+    eps = theta[p + k]
+    if k == 0 and edge.get("triangles", 0) > 0:
+        # frustrated (triangle) edge: damped phase, no kicks (T-neutral: saves 2 kicks, pays 1 generic rz)
+        return [("rzz", 0, 1, -0.8 * theta[0] * w)]
+    if k == p - 1 and w == 1.0:
+>>>>>>> REPLACE

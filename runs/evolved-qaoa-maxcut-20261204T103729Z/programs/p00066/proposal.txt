@@ -1,0 +1,38 @@
+Idea: a four-layer "two rotation layers + two Clifford CZ layers" colour-interleaved circuit. The parent leaves 4 of the 24 allowed cx layers unused, and its only obstacle to more depth is the T limit, not the cx limit. A cost layer with gamma = pi/2 is exactly a CZ (1 cx per edge, zero T), so a SECOND Clifford phase layer costs only 4 cx layers and no synthesised two-qubit angle: cx depth 8 + 8 + 4 + 4 = 24. The T budget for its 24 extra interleaved kicks is paid by snapping gamma_2 to pi/4 (18 rotations become 18 T gates) and by making the "last kick" of each qubit free: pi/4 in layers 1-2 (1 T), a 22-T island angle in layer 3, and exactly zero in layer 4 (the node pass cancels it). All remaining angles sit on 22-T gridsynth islands, re-optimised by exact n = 12 simulation: 18 g1 + 96 kicks + 12 folds = 126 island rotations (2772 T) + 18 + 24 T = 2814 T <= 2928. Unlike standard/LR/ma-QAOA, half of the phase separators are non-parametrised Clifford entanglers whose variational freedom lives entirely in the single-qubit kicks interleaved between edge-colour classes (a "Clifford-scaffold" QAOA); ideal AR rises by ~0.009 over the parent in exact simulation, which should slightly outweigh the 18 additional cx under noise.
+
+<<<<<<< SEARCH
+    return {"p": 3}
+=======
+    return {"p": 4}
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    if k == p - 1 and w == 1.0:
+=======
+    if k >= 2 and w == 1.0:
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+        gamma = theta[k] if k < p - 1 else math.pi / 2
+=======
+        gamma = theta[k] if k < 2 else math.pi / 2
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    g, e, m = ISLAND3
+    return list(g) + list(e) + list(m)
+=======
+# Clifford-scaffold p = 4: layers 1-2 are rotations (gamma_2 = pi/4: one T per edge), layers 3-4 are
+# Clifford CZ layers (cx depth 8 + 8 + 4 + 4 = 24). Kicks on 22-T islands; last kicks: pi/4, pi/4,
+# island, 0 (cancelled). 126 island rotations + 42 T = 2814 T.
+QP = math.pi / 4
+ISLAND4 = ([0.3279, QP, 0.0, 0.0],                # gamma_1, gamma_2, (two Clifford CZ layers)
+           [0.1969, 0.3517, 0.5024, 0.1969],      # interleaved kicks eps_1..4
+           [QP, QP, 0.3279, 0.0])                 # last-kick folds m_1..4
+
+
+def schedule(info, oracle):
+    g, e, m = ISLAND4
+    return list(g) + list(e) + list(m)
+>>>>>>> REPLACE

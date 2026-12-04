@@ -1,0 +1,9 @@
+Edges closing exactly one triangle are frustrated (a triangle can cut at most 2 of 3 edges), so their phase-separator angle is damped by 15 percent using the free local triangle context; numerics on n=12 triangle graphs gave +0.002 AR, with no change in cx or T.
+
+<<<<<<< SEARCH
+    gamma = theta[layer["index"]]
+=======
+    gamma = theta[layer["index"]]
+    if edge["triangles"] == 1:
+        gamma = 0.85 * gamma
+>>>>>>> REPLACE

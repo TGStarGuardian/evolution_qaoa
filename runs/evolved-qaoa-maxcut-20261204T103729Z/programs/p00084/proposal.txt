@@ -1,0 +1,34 @@
+Idea: "Clifford-tail" colour-interleaved QAOA with p = 4. The parent leaves 4 cx layers of depth unused, and its T budget is spent on generic rotations. I add a SECOND Clifford cost layer (gamma = pi/2, i.e. one CZ per edge, 4 cx layers) at the end, so the circuit is two analog RZZ layers followed by a two-layer Clifford "tail" (cx depth 8 + 8 + 4 + 4 = 24, exactly the limit). A plain CZ layer followed by a transversal mixer adds almost nothing (tested: the optimiser switches it off), but with the colour-interleaved rx(eps) between the edge colour classes the CZ layers stop commuting with each other and the tail becomes a genuinely non-Clifford, non-diagonal "graph-state kick" whose only continuous resources are single-qubit rotations (free in cx noise). The T-count for the extra 24 rotations is paid for with Clifford+T-aware choices: gamma_2 is snapped to pi/4 (1 T per edge instead of ~30), a_1 = a_2 = pi/4 (1 T each), a_4 = 0, and all remaining continuous angles sit on gridsynth low-T islands (22-24 T at eps = 1e-3), chosen by a discrete coordinate search over the islands with exact simulation on random n = 12 cubic graphs: ideal AR 0.922 vs 0.9085 for the parent on the same graphs (+0.013) for 18 extra cx (about -0.006 from noise). Unlike known variants (ma-QAOA, QAOA+, LR-QAOA, CD-QAOA) the extra layers are Clifford entanglers with interleaved partial mixing and all angles are instance independent; no oracle calls.
+
+<<<<<<< SEARCH
+    return {"p": 3}
+=======
+    return {"p": 4}
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    if k == p - 1 and w == 1.0:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to global phase: 1 cx, Clifford
+        gates = [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    else:
+        gamma = theta[k] if k < p - 1 else math.pi / 2
+        gates = [("rzz", 0, 1, -gamma * w)]
+=======
+    gamma = theta[k]
+    if abs(gamma - math.pi / 2) < 1e-12 and w == 1.0:
+        # Clifford tail: exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to global phase: 1 cx, 0 T
+        gates = [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    else:
+        gates = [("rzz", 0, 1, -gamma * w)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, 0.6283, 0.0])
+=======
+# p = 4 "Clifford tail": theta = [gamma_1..4, eps_1..4, a_1..4]; layers 3 and 4 are CZ layers
+# (gamma = pi/2) with interleaved rx(eps); gamma_2 = pi/4 (1 T per edge), a_1 = a_2 = pi/4, a_4 = 0;
+# every other angle sits on a gridsynth low-T island (22-24 T).
+CI3 = ([0.295, math.pi / 4, math.pi / 2, math.pi / 2],
+       [0.254, 0.328, 0.457, 0.197],
+       [math.pi / 4, math.pi / 4, 0.352, 0.0])
+>>>>>>> REPLACE

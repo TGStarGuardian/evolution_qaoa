@@ -1,0 +1,13 @@
+Idea: a lower-depth niche variant: p=2 QAOA (cx 72, depth ~16) with the existing triangle-aware angle rules and the p=2 fixed angles. Under strong noise (p2=1e-2) the one-third cx saving partly offsets the loss of expressivity, and T-count drops ~33%.
+
+<<<<<<< SEARCH
+    return {"p": 3}
+
+
+TRI_EDGE_SLOPE
+=======
+    return {"p": 2}
+
+
+TRI_EDGE_SLOPE
+>>>>>>> REPLACE

@@ -1,0 +1,62 @@
+Idea: "Clifford-capped entangler ladder". The parent loses AR because it snaps gamma_3 to pi/4 only to save T, while every layer still pays 2 cx per edge. I instead let each layer use a different member of the 2-cx Weyl family and asked (exact n=12 simulation in the harness's own edge-colour order) where the optimum goes: the last cost angle is almost indifferent between its generic value and the Clifford point gamma_3 = pi/2, and at that point the phase gate exp(i pi/4 ZZ) equals CZ followed by S^dag on both qubits, i.e. ONE cx per edge instead of two. So the final cost layer becomes a Clifford CZ layer: the circuit goes from 108 to 90 cx and cx depth from ~24 to ~19, removing about a sixth of the depolarising loss at every noise level, with zero T cost for that layer. The T budget this frees pays for a commuting YY coupling inside the middle layer's existing cx pair (exp(i g ZZ/2) exp(-i k YY/2), rx on the idle control in an S frame), which buys back the ideal AR lost by the Clifford cap; all six remaining angles were re-optimised jointly for this ladder (plain ZZ, ZZ+YY, Clifford CZ). On 3 harness n=12 graphs it gives cx 90 vs 108, T 2760 vs 2928, and noisy delta about +0.002 vs fixed-angle QAOA (parent: -0.010). Unlike YY/CD-QAOA or angle snapping for T, the Clifford point is used here to cut cx (noise), and the gate type is graded across layers rather than repeated.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+def _clifford_zz(a):
+    """exp(+i a ZZ/2) for a an odd multiple of pi/2, with ONE cx: CZ times S or S^dag on both
+    qubits (up to global phase). Returns None if a is not such an angle."""
+    m = a / (math.pi / 2.0)
+    mr = round(m)
+    if abs(m - mr) > 1e-9 or mr % 2 == 0:
+        return None
+    loc = "sdg" if mr % 4 == 1 else "s"
+    return [("cz", 0, 1), (loc, 0), (loc, 1)]
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) >= 3 * p else 0.0
+    w = edge["w"]
+    if kappa == 0.0:
+        # Clifford rung: at gamma*w = pi/2 the MaxCut phase gate is CZ-equivalent -> 1 cx, not 2.
+        cz = _clifford_zz(gamma * w)
+        if cz is not None:
+            return cz
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+    # Two-axis rung: exp(+i gamma w ZZ/2) exp(-i kappa w YY/2) in the same two cx
+    # (rz on the target = ZZ, rx on the idle control = XX, S-frame turns XX into YY).
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1), ("rz", 1, -gamma * w), ("rx", 0, kappa * w), ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    if info["p"] == 3:
+        q = math.pi / 4.0
+        return [0.442, q, q, 0.578, 0.438, 0.240]
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# Graded-entangler ladder for p = 3 (jointly optimised on random n=12 cubic graphs, exact sim):
+# layer 1 plain ZZ, layer 2 ZZ+YY, layer 3 Clifford ZZ at gamma = pi/2 (one cx per edge).
+LADDER = ([0.461, 0.947, math.pi / 2],
+          [0.570, 0.257, 0.183],
+          [0.0, 0.170, 0.0])
+
+
+def schedule(info, oracle):
+    if info["p"] == 3:
+        gammas, betas, kappas = LADDER
+    else:
+        gammas, betas = FIXED[info["p"]]
+        kappas = [0.0] * info["p"]
+    return list(gammas) + list(betas) + list(kappas)
+>>>>>>> REPLACE

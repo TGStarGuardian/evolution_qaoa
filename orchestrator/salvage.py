@@ -8,6 +8,22 @@ from evolver.proposal import apply_proposal  # noqa: E402
 q = ROOT / "queue"
 log = ROOT / "work" / "dispatched.txt"
 done = set(log.read_text().split()) if log.exists() else set()
+(q / "orphans").mkdir(exist_ok=True)
+try:
+    cur = (ROOT / "work" / "main.pid").read_text().strip()
+except OSError:
+    cur = ""
+for f in sorted((q / "done").glob("*.txt")):
+    rid = f.stem
+    if rid.split("-")[1] == cur or time.time() - f.stat().st_mtime < 60:
+        continue
+    model = "unknown"
+    for d in ("claimed", "archive", "pending"):
+        j = q / d / f"{rid}.json"
+        if j.exists():
+            model = json.loads(j.read_text())["model"]
+            break
+    f.rename(q / "orphans" / f"{model}__{rid}.txt")
 for ans in sorted((q / "orphans").glob("*__*.txt")):
     model = ans.name.split("__")[0]
     text = ans.read_text()

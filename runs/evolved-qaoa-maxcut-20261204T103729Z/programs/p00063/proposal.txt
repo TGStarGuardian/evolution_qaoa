@@ -1,0 +1,7 @@
+Clifford+T-aware parametrisation: the middle mixer angle is pinned exactly at beta2 = pi/8, so its compiled rz (pi + 2*beta = 5pi/4) is an odd multiple of pi/4 and costs 1 T instead of ~22 T on each of the 12 qubits, while the remaining five angles are re-optimised jointly around that constraint (a quick n=12 simulation shows the constrained optimum matches or slightly exceeds the unconstrained fixed-angle p=3 AR, because the landscape is flat along beta2), so T-count drops and AR is kept.
+
+<<<<<<< SEARCH
+    3: ([0.4107, 0.7962, 0.9335], [0.59305, 0.46675, 0.2512]),
+=======
+    3: ([0.4338, 0.8326, 1.0009], [0.5478, math.pi / 8, 0.1981]),
+>>>>>>> REPLACE

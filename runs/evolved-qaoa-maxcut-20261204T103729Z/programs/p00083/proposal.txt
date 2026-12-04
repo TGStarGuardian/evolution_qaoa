@@ -1,0 +1,48 @@
+Triangle-aware local angle rule (frustration-conditioned templates). A triangle is the shortest odd cycle, so one of its three edges must stay uncut: the uniform "anti-align every edge equally" phase that is right on tree-like neighbourhoods over-drives triangle edges, and the fixed angles (derived for triangle-free light cones) are mis-tuned exactly there. Since the harness hands every template its local triangle count, the ansatz can condition on it at zero quantum cost: each edge that lies in a triangle gets its own first-layer ZZ angle (weaker, 0.50 -> 0.37), its own packed-layer ZZ angle and its own interleaved kicks, and each triangle vertex gets its own three mixer angles (less mixing early, more at the end). No gate is added or removed, the single-T rx(pi/4) of the packed layer and the Clifford CZ closing layer are untouched, so cx depth and T-count are unchanged. The offsets are instance-independent constants chosen by a lattice search over 22-T gridsynth islands (so every shifted rotation stays as cheap as the parent's; the search left three active: triangle-edge ZZ1 and the first/last mixer of triangle vertices) on triangle-containing n=12 cubic graphs (ideal AR +0.001 on held-out graphs with a triangle, which is ~3/4 of random cubic graphs at n=12; triangle-free graphs are bit-identical to the parent). Unlike ma-QAOA (per-instance optimisation of all angles) or parameter transfer (one angle set per graph class), this is a fixed local-context -> angle lookup table: a light-cone-class-dependent fixed-angle rule with no oracle calls.
+
+<<<<<<< SEARCH
+    if k == 0:
+        d = theta[4]
+        return [("rzz", 0, 1, theta[3] * w), ("rx", 0, d), ("rx", 1, d)]
+    if k == 1:
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[6]), ("rz", 1, theta[5] * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    d = theta[7]
+=======
+    # frustration flag: an edge inside a triangle uses its own (fixed) angle offsets theta[8:12]
+    t = 1.0 if edge["triangles"] > 0 else 0.0
+    if k == 0:
+        d = theta[4] + t * theta[9]
+        return [("rzz", 0, 1, (theta[3] + t * theta[8]) * w), ("rx", 0, d), ("rx", 1, d)]
+    if k == 1:
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[6]),
+                ("rz", 1, (theta[5] + t * theta[10]) * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    d = theta[7] + t * theta[11]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    return [("rx", 0, theta[layer["index"]])]
+=======
+    # triangle vertices get their own mixer angles (offsets theta[12:15])
+    t = 1.0 if node["triangles"] > 0 else 0.0
+    return [("rx", 0, theta[layer["index"]] + t * theta[12 + layer["index"]])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+D3 = 0.0895
+=======
+D3 = 0.0895
+# Triangle (odd-cycle) offsets: edges in a triangle [dZZ1, dD1, dZZ2, dD3], triangle vertices [dM1..3].
+# Every shifted rotation is snapped onto a 22-T gridsynth island so the T-count does not grow:
+# triangle ZZ1 -> 0.3846, merged last-kick+mixer of triangle vertices -> 0.6941 (layer 1), 0.5024 (layer 3).
+# Kick offsets stay 0: a triangle vertex's merged rotation must not depend on which edge comes last.
+TRI_E = [-0.1179, 0.0, 0.0, 0.0]
+TRI_N = [-0.11772, 0.0, 0.15055]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    return list(M) + [ZZ1, D1, ZZ2, A2, D3]
+=======
+    return list(M) + [ZZ1, D1, ZZ2, A2, D3] + TRI_E + TRI_N
+>>>>>>> REPLACE

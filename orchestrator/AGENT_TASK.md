@@ -17,4 +17,11 @@ You were given a request id `RID`. Root directory: /home/claude/evolution_qaoa. 
    shared with the evaluator. Never start background processes. No web access.
 5. Publish: `cd /home/claude/evolution_qaoa && cp work/RID.txt queue/done/RID.txt.tmp && mv queue/done/RID.txt.tmp queue/done/RID.txt`
 
+Never submit the parent unchanged or with cosmetic edits: if your idea does not pan out in a quick
+test, still submit your best genuinely different, well-motivated variant (the search learns from
+failures too).
+
+TIME BOX: publish within 10 minutes of starting (check `date`); a good idea submitted on time beats
+a perfect one that is late. Keep each numerical experiment under ~20 s.
+
 Reply with ONE line only: your idea in at most 20 words, plus the check result (OK/FAILED).

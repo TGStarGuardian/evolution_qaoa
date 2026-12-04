@@ -1,0 +1,8 @@
+Local-context rule: edges lying in triangles are frustrated (a triangle can never be fully cut), so their phase-separator angle is damped by a factor 1/(1+0.15*triangles) while triangle-free edges keep the tuned Clifford+T-friendly angles; no extra gates, cx or T cost on triangle-free graphs, and it adapts the fixed angles to local graph structure.
+
+<<<<<<< SEARCH
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+    damp = 1.0 / (1.0 + 0.15 * edge.get("triangles", 0))
+    return [("rzz", 0, 1, -gamma * damp * edge["w"])]
+>>>>>>> REPLACE

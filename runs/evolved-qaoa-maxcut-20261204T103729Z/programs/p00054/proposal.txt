@@ -1,0 +1,74 @@
+Interleaved-mixer (Trotter-split) first layer, funded by low-T angle islands. The largest remaining AR loss is expressivity per cx: every extra layer costs 36 noisy cx, so gains must come from cx-free structure. In standard QAOA the whole cost layer runs before any mixing. But the harness already applies the edges in colour classes, so a small transverse rotation rx(delta) on both endpoints after each edge's ZZ gadget splits the first layer's mixer across its colour classes. Each qubit then mixes between its first, second and third ZZ interactions. This is a Trotterised simultaneous e^{-i(gamma C + beta B)} step inside layer 1: the early phase/mix interplay that first-order QAOA layers miss, and that an annealing-like start benefits from. It adds zero cx, zero cx depth and only sx-level noise. Its last rotation on each qubit merges into the mixer for free. This differs from ma-QAOA, ADAPT and CD-QAOA (no new entanglers or per-edge angles) and from LR/fixed-angle schedules: it is a new layer structure, phase/mix interleaving at colour-class granularity. Its T cost (+24 rotations) is paid by placing every free continuous angle on a gridsynth low-T island (24-28 T instead of 32-34), with all angles moved at most 0.01 from their optimum. Re-optimised exactly (gamma2 = pi/4 and beta2 = pi/8 snaps kept, YY pair-flip term kept in layer 2), on 6 training cubic graphs n = 12 the ideal AR goes 0.9076 -> 0.9133. On 6 held-out graphs it is +0.007 on average, at identical cx count and depth (108 / <=24) and T = 2766 (ratio 0.945 < 1).
+
+<<<<<<< SEARCH
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+    # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+    # cx (rx_c(kappa) x rz_t(-gamma)) cx = exp(-i kappa XX/2) exp(+i gamma ZZ/2);
+    # conjugating with S on both qubits maps XX -> YY and leaves ZZ unchanged.
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1),
+            ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+=======
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    delta = theta[3 * p + k] if len(theta) > 3 * p + k else 0.0
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        gates = [("rzz", 0, 1, -gamma * w)]
+    else:
+        # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+        # cx (rx_c(kappa) x rz_t(-gamma)) cx = exp(-i kappa XX/2) exp(+i gamma ZZ/2);
+        # conjugating with S on both qubits maps XX -> YY and leaves ZZ unchanged.
+        gates = [("sdg", 0), ("sdg", 1),
+                 ("cx", 0, 1),
+                 ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+                 ("cx", 0, 1),
+                 ("s", 0), ("s", 1)]
+    if delta != 0.0:
+        # Interleaved mixing: a small transverse kick on both endpoints after every edge, so the
+        # mixer is Trotter-split across the colour classes of this cost layer (no extra cx).
+        # Each qubit's last kick merges with the layer's mixer rx in compilation.
+        gates += [("rx", 0, delta), ("rx", 1, delta)]
+    return gates
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+# p = 3 with a YY pair-flip term in the middle layer (kappa_2), whose extra T cost is paid by
+# snapping gamma_2 = pi/4 and beta_2 = pi/8 onto the Clifford+T grid (1 T per rotation).
+# Free angles re-optimised by exact simulation on random n = 12 cubic graphs.
+YY3 = ([0.4667, math.pi / 4, 1.074], [0.5557, math.pi / 8, 0.2083], [0.0, 0.175, 0.0])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p
+=======
+# p = 3: YY pair-flip term in the middle layer (kappa_2), gamma_2 = pi/4 and beta_2 = pi/8 on the
+# Clifford+T grid, plus interleaved (Trotter-split) mixing kicks delta_1 inside the first cost
+# layer. Free angles re-optimised by exact simulation on random n = 12 cubic graphs, then moved
+# (<= 0.01) onto gridsynth low-T islands (24-28 T per rotation instead of 32-34) to pay for the
+# extra kicks: T = 2766 (ratio 0.945), cx count/depth unchanged.
+IL3 = ([0.5158, math.pi / 4, 1.1152],     # gammas
+       [0.3687, math.pi / 8, 0.2278],     # betas
+       [0.0, 0.2128, 0.0],                # kappas (YY pair-flip)
+       [0.1777, 0.0, 0.0])                # deltas (interleaved mixing kicks)
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k, d = IL3
+        return list(g) + list(b) + list(k) + list(d)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p + [0.0] * p
+>>>>>>> REPLACE

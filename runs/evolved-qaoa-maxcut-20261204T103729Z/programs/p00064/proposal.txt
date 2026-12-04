@@ -1,0 +1,12 @@
+Parent's gamma/eps angles are T-friendly (retuning them makes the compiled T-count explode), so keep them and move only the middle mixer rotation a_2 onto the Clifford+T grid (a_2 = pi/4, 1 T per qubit instead of ~33): T-count falls from 0.95 to ~0.87 of the p=3 limit at a small AR cost, a cheaper-T niche whose freed headroom later mutations can spend.
+
+<<<<<<< BLOCK schedule
+# theta = [gamma_1, gamma_2, (unused), eps_1, eps_2, eps_3, a_1, a_2, a_3]
+# a_1 = a_2 = pi/4 (1 T each), a_3 = 0 (Clifford); gamma/eps kept from the T-friendly parent values.
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, math.pi / 4, 0.0])
+
+
+def schedule(info, oracle):
+    g, e, a = CI3
+    return list(g) + list(e) + list(a)
+>>>>>>> BLOCK

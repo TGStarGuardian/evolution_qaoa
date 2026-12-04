@@ -1,0 +1,10 @@
+Transplant the structural idea from p00030: extend the YY pair-flip term to layer 3 as well as layer 2, and fund its 18 extra kappa_3 rotations by placing every free angle (gamma_1, gamma_3, beta_1, beta_3, kappa_2, kappa_3) at the centre of a low-T island of the gridsynth cost of its compiled rz, so the T-count stays below the p=3 limit while the extra entangling-free YY rotation adds ideal-AR expressivity; the AR landscape is flat at the 1e-3 rad scale of the islands, so snapping costs almost nothing. (A kappa_1 term in layer 1 was tested and hurt.)
+
+<<<<<<< SEARCH
+YY3 = ([0.4667, math.pi / 4, 1.074], [0.5557, math.pi / 8, 0.2083], [0.0, 0.175, 0.0])
+=======
+# Island-funded: YY term in layers 2 AND 3; free angles at low-T islands of the compiled rz.
+YY3 = ([0.4565, math.pi / 4, 1.0555],
+       [(math.pi - 2.0272) / 2.0, math.pi / 8, (math.pi - 2.75695) / 2.0],
+       [0.0, math.pi - 2.94465, math.pi - 3.0520])
+>>>>>>> REPLACE

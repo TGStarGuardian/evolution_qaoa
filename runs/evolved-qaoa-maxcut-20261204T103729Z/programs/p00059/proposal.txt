@@ -1,0 +1,39 @@
+Biggest structural gap vs the best inspiration is that the parent ignores the only local instance information the harness exposes: edges and nodes in triangles feel a different effective cost field (3-regular graphs with triangles have frustrated odd cycles, so the optimal gamma is smaller there and the optimal mixer angle differs). I transplant a triangle-aware, layer-interpolated rescaling of gamma (per edge) and beta (per node) into the ansatz block, a zero-cost change in cx depth and T-count (only the angle values change, and triangle-free edges, the majority, keep exactly the parent's snapped pi/4 and pi/8 angles), so the circuit stays on the cheap Clifford+T-friendly p=3 backbone while adapting to local frustration.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+TRI_EDGE_SLOPE = (-0.17, -0.10, -0.10)
+TRI_NODE_SLOPE = (-0.09, -0.07, 0.12)
+
+
+def _slope(table, layer):
+    k, p = layer["index"], layer["p"]
+    if p == len(table):
+        return table[k]
+    s = (k + 0.5) / p * len(table) - 0.5
+    i = min(max(int(math.floor(s)), 0), len(table) - 2)
+    f = min(max(s - i, 0.0), 1.0)
+    return (1.0 - f) * table[i] + f * table[i + 1]
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    t = edge.get("triangles", 0) or 0
+    gamma = gamma * max(0.0, 1.0 + _slope(TRI_EDGE_SLOPE, layer) * t)
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    t = node.get("triangles", 0) or 0
+    beta = beta * max(0.0, 1.0 + _slope(TRI_NODE_SLOPE, layer) * t)
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> BLOCK

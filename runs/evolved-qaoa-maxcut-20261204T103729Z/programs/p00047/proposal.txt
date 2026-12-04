@@ -1,0 +1,7 @@
+Re-allocate the T budget: the YY pair-flip is kept only in layer 2 (delta3 = 0, so the last separator is a plain rzz), removing one layer of non-Clifford edge rotations (~500 T). gamma2 = pi/4 and beta2 = pi/8 stay single-T, and the other angles are re-optimised for this structure. Numerical optimisation of ideal AR (n=10, 3 graphs) shows the layer-3 YY term is nearly redundant, giving near-parent ideal AR with a cheaper, different structure (YY only in the middle layer), leaving T headroom for later structural additions.
+
+<<<<<<< SEARCH
+PACKED3 = ([0.4562, math.pi / 4, 1.0491], [0.5428, math.pi / 8, 0.2033], [0.0, 0.1096, 0.0573])
+=======
+PACKED3 = ([0.4439, math.pi / 4, 1.0854], [0.5429, math.pi / 8, 0.2153], [0.0, 0.0798, 0.0])
+>>>>>>> REPLACE

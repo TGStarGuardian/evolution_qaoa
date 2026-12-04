@@ -1,0 +1,13 @@
+Frustration-gated Clifford phase: in the parent's colour-interleaved ansatz every edge of the middle layer pays a 2-cx, ~30-T RZZ(gamma_2 ~ 1.0). But an edge lying in a triangle (local ctx "triangles" > 0) belongs to an odd cycle that can never be fully cut, so a precise, finely-tuned phase on it buys little: the AR is dominated by the tree-like (bipartite-looking) part of the light cone. We therefore gate the phase separator on the local frustration: in the middle layer, triangle edges get the maximal Clifford phase gamma = pi/2, compiled exactly as CZ (Sdg x Sdg) (1 cx instead of 2, zero T), while unfrustrated edges keep the tuned non-Clifford RZZ; the last layer stays the all-CZ Clifford layer. This is a label-free, instance-independent local rule (not ma-QAOA: no per-instance optimisation, no oracle) that makes the Clifford/non-Clifford split of the phase separator follow the graph's frustration structure, cutting both cx count (fewer noisy gates, so a smaller AR loss at high p2) and T-count (exact simulation on n = 12 cubic graphs: T 2796 -> 2490-2710 depending on triangle content; ideal AR -0.009 on graphs rich in triangles, ~0 on triangle-free graphs where the circuit is identical to the parent), opening a cheaper MAP-Elites niche in T-count and cx count. Parent angles are kept because they sit on low-T gridsynth islands (re-tuning them was tested and inflated T by ~40%).
+
+<<<<<<< SEARCH
+    if k == p - 1 and w == 1.0:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to global phase: 1 cx, Clifford
+        gates = [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+=======
+    frustrated = edge.get("triangles", 0) > 0 and k == p - 2
+    if (k == p - 1 or frustrated) and w == 1.0:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to global phase: 1 cx, Clifford.
+        # Used in the last layer and, frustration-gated, on triangle edges of the middle layer.
+        gates = [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+>>>>>>> REPLACE

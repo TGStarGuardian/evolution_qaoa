@@ -1,0 +1,67 @@
+Motif-conditioned angles ("frustration-aware QAOA"): instead of one angle per layer for every edge and qubit, each angle is a fixed function of the edge's or node's local motif, read from the label-free context ("triangles"). An edge in a triangle can never have all three of its triangle's edges cut, so it is frustrated. The best phase-separator weight there differs from the tree-like (girth > 3) edges that the fixed-angle transfer theory assumes: frustrated edges should get a weaker phase kick and a weaker YY pair-flip, and qubits in triangles need a stronger final mixer. About 23% of the edges in random cubic graphs with n=12 are in triangles, so tree-calibrated angles are mis-set there. The angles were trained offline once on 24 random cubic graphs (n=12, ideal statevector) and are instance-independent. Each angle has two classes (in a triangle or not), so this is a 2-class motif-tied multi-angle QAOA. It is not per-instance ma-QAOA and it does not use the oracle. It keeps the Cartan-packed ZZ+YY 2-cx edge gate and the Clifford+T snaps (gamma2 = pi/4, beta2 = pi/8, plain RZZ in layer 1), so cx depth, cx count and T-count do not change. On 30 held-out graphs the ideal AR rose by +0.0017 +- 0.0004 over the parent at identical quantum cost. The trained angles have the physical signs expected: smaller gamma1 and delta on triangle edges, larger beta3 on triangle nodes.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    p, k = layer["p"], layer["index"]
+    gamma = theta[k]
+    delta = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+=======
+def _motif(ctx):
+    # 0 = tree-like (no triangle through this edge / node), 1 = frustrated (in >= 1 triangle)
+    return 1 if ctx.get("triangles", 0) > 0 else 0
+
+
+def _angle(theta, p, block, k, ctx):
+    # theta = [gamma(p), beta(p), delta(p)] for tree-like motifs, then the same 3p for triangles
+    i = block * p + k
+    if _motif(ctx) and len(theta) >= 6 * p:
+        i += 3 * p
+    return theta[i] if i < len(theta) else 0.0
+
+
+def cost_edge(layer, theta, edge):
+    p, k = layer["p"], layer["index"]
+    gamma = _angle(theta, p, 0, k, edge)
+    delta = _angle(theta, p, 2, k, edge)
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+def mixer_node(layer, theta, node):
+    beta = _angle(theta, layer["p"], 1, layer["index"], node)
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+PACKED3 = ([0.4562, math.pi / 4, 1.0491], [0.5428, math.pi / 8, 0.2033], [0.0, 0.1096, 0.0573])
+
+
+def schedule(info, oracle):
+    if info["p"] == 3:
+        g, b, d = PACKED3
+        return list(g) + list(b) + list(d)
+=======
+PACKED3 = ([0.4562, math.pi / 4, 1.0491], [0.5428, math.pi / 8, 0.2033], [0.0, 0.1096, 0.0573])
+
+# Motif-conditioned packed schedule (trained offline on 24 random cubic graphs, n = 12, ideal
+# statevector; instance-independent). Row "tree": edges/nodes in no triangle; row "tri":
+# frustrated edges/nodes (in >= 1 triangle). The Clifford+T snaps (gamma2 = pi/4, beta2 = pi/8,
+# delta1 = 0) are shared by both classes; the free angles are nudged (<0.005 rad, no AR loss) to
+# low gridsynth T-count values, so T-count and cx cost stay at the parent's level.
+MOTIF3 = {
+    "tree": ([0.4857, math.pi / 4, 1.0280], [0.5713, math.pi / 8, 0.1760], [0.0, 0.1096, 0.0627]),
+    "tri":  ([0.3844, math.pi / 4, 0.9983], [0.5639, math.pi / 8, 0.2286], [0.0, 0.0629, 0.0234]),
+}
+
+
+def schedule(info, oracle):
+    if info["p"] == 3:
+        out = []
+        for key in ("tree", "tri"):
+            g, b, d = MOTIF3[key]
+            out += list(g) + list(b) + list(d)
+        return out
+>>>>>>> REPLACE

@@ -1,0 +1,15 @@
+Local-structure rule: the closing Clifford CZ layer (gamma = pi/2) is frustrated on triangles (no assignment cuts all three edges of a triangle), so edges whose endpoints share a common neighbour skip the closing CZ (and its Sdg pair) and keep only their interleaved kicks. This removes cx gates (less noise, shorter depth), adds no rotations so T-count cannot rise, and uses only the label-free `triangles` edge context.
+
+<<<<<<< SEARCH
+    if k == p - 1 and w == 1.0:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to a global phase: one cx, no rotation
+        gates = [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+=======
+    if k == p - 1 and w == 1.0:
+        if edge.get("triangles", 0) > 0:
+            # frustrated triangle edge: skip the closing Clifford phase, keep only the kicks
+            gates = []
+        else:
+            # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to a global phase: one cx, no rotation
+            gates = [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+>>>>>>> REPLACE

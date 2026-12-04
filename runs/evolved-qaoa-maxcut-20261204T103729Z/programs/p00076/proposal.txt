@@ -1,0 +1,34 @@
+Idea: "piggy-back XX" phase separator inside a Clifford+T budget. An RZZ is compiled as cx - rz(target) - cx; an rx placed on the CONTROL between the same two cx gates is conjugated into an XX rotation, so an edge can apply exp(i*gamma*ZZ/2) * exp(-i*phi*XX/2) for exactly the same 2 cx (no extra cx count or depth). The small XX term (phi ~ 0.06) is an edge-local, Z2-symmetric correlated mixer interleaved with the phase separator, a counterdiabatic-like correction the node-only X mixer cannot generate; unlike QAOA+ / XY-mixer / CD-QAOA it adds no two-qubit gates because it lives inside the existing cx pair. In exact n=12 simulation, XX in all three layers gives about +0.006..0.010 ideal AR, but each XX costs one synthesised rotation per edge, so the T-count limit only allows one XX layer: it is placed in the last layer (where a single layer helps most) and paid for by snapping beta_2 to pi/8 (rx(pi/4) = 1 T) next to the existing gamma_2 = pi/4; the remaining continuous angles (gamma_1, gamma_3, beta_1, beta_3, phi_3) were jointly re-optimised. Expected: T-count ratio ~0.86 (below the limit), same cx count and depth, zero oracle calls, ideal AR about +0.000..0.003 over the parent in my simulation (a small and uncertain gain; the extra sx gates add slight noise).
+
+<<<<<<< SEARCH
+    gamma = theta[layer["index"]]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+    gamma = theta[layer["index"]]
+    k, p = layer["index"], layer["p"]
+    phi = XX_PHI[k] if (p == 3 and k < len(XX_PHI)) else 0.0
+    if phi == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # Piggy-back XX: cx . [rz(target) (x) rx(control)] . cx
+    #   = exp(+i gamma w ZZ/2) * exp(-i phi XX/2)   -- still only 2 cx.
+    return [
+        ("cx", 0, 1),
+        ("rz", 1, -gamma * edge["w"]),
+        ("rx", 0, phi),
+        ("cx", 0, 1),
+    ]
+
+
+# XX angle riding inside the cx pair of each cost term, per layer (0 = plain RZZ).
+XX_PHI = (0.0, 0.0, 0.064)
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    3: ([0.422, math.pi / 4, 0.937], [0.609, 0.459, 0.235]),
+=======
+    # gamma_2 = pi/4 and beta_2 = pi/8 (rx(pi/4)) are 1-T angles; the rest is re-tuned
+    # jointly with the piggy-back XX angle XX_PHI of the last layer.
+    3: ([0.416, math.pi / 4, 0.970], [0.559, math.pi / 8, 0.202]),
+>>>>>>> REPLACE

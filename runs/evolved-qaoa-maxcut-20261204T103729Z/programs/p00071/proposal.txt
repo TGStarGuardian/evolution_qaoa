@@ -1,0 +1,22 @@
+The oracle reading y at the base angles is the only instance probe, and its 1024-shot noise is multiplied by SLOPE (about -6.4) when converted into the shift t along DIR. This edit averages three oracle calls on the base point, which cuts the shot noise on t by about 1.7x for an extra 2/32*0.01 = 0.0006 of overhead. It also adds a median-style guard (the mean of the finite readings), so one bad call cannot dominate. Circuit structure and angles are unchanged, so cx depth and T-count stay within limits.
+
+<<<<<<< SEARCH
+    try:
+        y = float(oracle(tuple(base)))
+    except Exception:
+        return base
+    if not math.isfinite(y):
+        return base
+=======
+    ys = []
+    for _ in range(min(3, int(info.get("oracle_budget", 0)))):
+        try:
+            v = float(oracle(tuple(base)))
+        except Exception:
+            break
+        if math.isfinite(v):
+            ys.append(v)
+    if not ys:
+        return base
+    y = sum(ys) / len(ys)
+>>>>>>> REPLACE

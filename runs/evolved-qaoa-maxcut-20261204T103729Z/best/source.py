@@ -46,21 +46,18 @@ def structure(info):
 
 def cost_edge(layer, theta, edge):
     k = layer["index"]
-    p = layer["p"]
     w = edge["w"]
-    gamma = theta[k]
-    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
-    if kappa == 0.0:
-        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
-        return [("rzz", 0, 1, -gamma * w)]
-    # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
-    # cx (rx_c(kappa) x rz_t(-gamma)) cx = exp(-i kappa XX/2) exp(+i gamma ZZ/2);
-    # conjugating with S on both qubits maps XX -> YY and leaves ZZ unchanged.
-    return [("sdg", 0), ("sdg", 1),
-            ("cx", 0, 1),
-            ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
-            ("cx", 0, 1),
-            ("s", 0), ("s", 1)]
+
+
+    if k == 0:
+        d = theta[4]
+        return [("rzz", 0, 1, theta[3] * w), ("rx", 0, d), ("rx", 1, d)]
+    if k == 1:
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[6]), ("rz", 1, theta[5] * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    d = theta[7]
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
 
 
 def mixer_edge(layer, theta, edge):
@@ -68,38 +65,18 @@ def mixer_edge(layer, theta, edge):
 
 
 def mixer_node(layer, theta, node):
-    beta = theta[layer["p"] + layer["index"]]
-    return [("rx", 0, 2.0 * beta)]
+    return [("rx", 0, theta[layer["index"]])]
 # EVOLVE-BLOCK-END
 
 
 # EVOLVE-BLOCK-START schedule
 # Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)).
-FIXED = {
-    1: ([0.616], [0.393]),
-    2: ([0.488, 0.898], [0.555, 0.293]),
-    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
-}
-
-# p = 3 with a YY pair-flip term in the middle layer (kappa_2), whose extra T cost is paid by
-# snapping gamma_2 = pi/4 and beta_2 = pi/8 onto the Clifford+T grid (1 T per rotation).
-# Free angles re-optimised by exact simulation on random n = 12 cubic graphs.
-# Island-funded version: YY term in layers 2 AND 3. Every free angle sits at the centre of a
-# low-T "island" of the eps = 1e-3 gridsynth cost of its compiled rz (islands are ~1e-3 rad wide,
-# the AR landscape is flat on ~1e-2 rad), which pays for the 18 extra kappa_3 rotations:
-#   rz(-gamma):      gamma_1 = 0.4565 (24 T), gamma_3 = 1.0555 (28 T)
-#   rz(kappa - pi):  kappa_2 -> rz(-2.94465) (22 T), kappa_3 -> rz(-3.0520) (28 T)
-#   rz(pi - 2 beta): beta_1 -> rz(2.0272) (24 T), beta_3 -> rz(2.75695) (22 T)
-YY3 = ([0.4565, math.pi / 4, 1.0555],
-       [(math.pi - 2.0272) / 2.0, math.pi / 8, (math.pi - 2.75695) / 2.0],
-       [0.0, math.pi - 2.94465, math.pi - 3.0520])
+M = [1.07486, -1.95548, 0.26235]
+ZZ1, D1 = 0.5025, -0.26304
+ZZ2, A2 = -0.25382, math.pi / 4
+D3 = 0.0895
 
 
 def schedule(info, oracle):
-    p = info["p"]
-    if p == 3:
-        g, b, k = YY3
-        return list(g) + list(b) + list(k)
-    gammas, betas = FIXED[p]
-    return list(gammas) + list(betas) + [0.0] * p
+    return list(M) + [ZZ1, D1, ZZ2, A2, D3]
 # EVOLVE-BLOCK-END

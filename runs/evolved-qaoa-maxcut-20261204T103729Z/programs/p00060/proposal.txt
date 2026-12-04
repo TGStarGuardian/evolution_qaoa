@@ -1,0 +1,7 @@
+The parent leaves the last-layer YY pair-flip (delta3) at zero although the T budget (ratio 0.85) can pay for it. Switching on a second Cartan-packed layer (delta2 and delta3 both nonzero, still exactly 2 cx per edge, no extra depth) and jointly re-fitting the Clifford+T-friendly angles (gamma2 = pi/4, beta2 = pi/8 kept single-T) lets the last two layers fix the p=3 ZZ-only ansatz's frozen pair-flip degrees of freedom while the T-count stays under the p=3 reference.
+
+<<<<<<< SEARCH
+PACKED3 = ([0.4439, math.pi / 4, 1.0854], [0.5429, math.pi / 8, 0.2153], [0.0, 0.0798, 0.0])
+=======
+PACKED3 = ([0.4562, math.pi / 4, 1.0491], [0.5428, math.pi / 8, 0.2033], [0.0, 0.1096, 0.0573])
+>>>>>>> REPLACE

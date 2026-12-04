@@ -1,0 +1,73 @@
+Idea: "colour-Trotterised QAOA with a Clifford CZ closing layer" (Trotter-interleaved mixing, T-funded by Clifford+T snaps). Standard QAOA applies all 18 ZZ phases and then mixes once per layer. Here every edge gate is followed by a partial X-kick rx(a_k) on both endpoints, so mixing is interleaved between the edge-colour classes. Each layer becomes a ~4-step Trotter sequence of (class phase, local mix), and that gives the cost-mixer commutator terms which plain QAOA only reaches at larger p. This uses no extra cx, only single-qubit rotations. In exact n=12 simulation the fully interleaved p=3 ansatz raises ideal AR from about 0.90 to 0.93 on every held-out graph. Its optimum also drives the last cost angle to gamma_3 -> pi/2. At that angle exp(i pi/4 ZZ) is Clifford, CZ.(Sdg x Sdg), so the third phase separator costs 1 cx per edge instead of 2 and no T: cx 108 -> 90, cx depth 24 -> ~20. Interleaving needs about 3 rotations per node per layer, which would break the T limit (144 generic rotations against a budget of 90). So it is paid for by Clifford+T placement chosen jointly with the structure. Layer 1 uses T-gate kicks a_1 = pi/4 with beta_1 = -pi/8, so each node's last kick cancels exactly against its node mixer and the whole layer-1 mixing costs single T gates. gamma_2 is pi/4 (1 T per edge). Only gamma_1, a_2, a_3 and two small beta corrections are generic, giving T ~2720 < 2928. Unlike QAOA+, ADAPT or XY mixers, which add entanglers or operators, and unlike ma-QAOA, which adds free angles, this keeps one shared angle per role. It changes where the mixer acts in the colour schedule, and it ends with a Clifford CZ layer whose kicks act as a cheap correlated readout rotation. Quick noisy checks on 3 n=12 graphs (evaluator noise model) gave delta noisy AR about +0.012..+0.015 versus fixed-angle p=3 QAOA. Fewer cx and the interleaved mixing both make the circuit more robust to noise (AR at p2 = 1e-2 is about 0.83-0.84 versus 0.80).
+
+<<<<<<< BLOCK ansatz
+# Colour-Trotterised QAOA with a Clifford closing layer.
+# theta = [gamma_1..gamma_p, beta_1..beta_p, a_1..a_p]
+#  - every edge gate exp(+i gamma ZZ/2) is followed by a partial mixer kick rx(a_k) on BOTH
+#    endpoints, so the X mixing is interleaved between the edge-colour classes (a Trotterised
+#    cost/mixer sequence inside each layer, at zero extra cx);
+#  - a cost angle equal to pi/2 is Clifford: exp(i pi/4 ZZ) = CZ (Sdg x Sdg) up to phase, which
+#    compiles to ONE cx instead of two and costs no T.
+HALF_PI = math.pi / 2
+
+
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    g = theta[k] * w
+    a = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if abs(g - HALF_PI) < 1e-12:
+        gates = [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    else:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        gates = [("rzz", 0, 1, -g)]
+    if a != 0.0:
+        gates += [("rx", 0, a), ("rx", 1, a)]
+    return gates
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    if beta == 0.0:
+        return []
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> BLOCK
+
+<<<<<<< BLOCK schedule
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)),
+# kept for p != 3 (no interleaved kicks there).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+}
+
+# p = 3 colour-Trotterised schedule, optimised by exact simulation on random n = 12 cubic graphs.
+# Clifford+T placement (only gamma_1, a_2, a_3 and the small beta_2, beta_3 are generic):
+#   layer 1: generic gamma_1; kicks a_1 = pi/4 (1 T each); beta_1 = -pi/8 so a node's last kick
+#            and its mixer cancel exactly (rx(pi/4) rx(-pi/4) = 1);
+#   layer 2: gamma_2 = pi/4 (1 T per edge); generic kicks a_2;
+#   layer 3: gamma_3 = pi/2 -> Clifford CZ layer (1 cx per edge, 0 T); generic kicks a_3.
+P4 = math.pi / 4
+CT3 = ([0.261, P4, math.pi / 2],
+       [-math.pi / 8, -0.0123, -0.1111],
+       [P4, 0.4734, 0.4143])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, a = CT3
+        return list(g) + list(b) + list(a)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p
+>>>>>>> BLOCK

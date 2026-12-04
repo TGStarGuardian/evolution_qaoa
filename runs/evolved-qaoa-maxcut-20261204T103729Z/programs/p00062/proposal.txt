@@ -1,0 +1,30 @@
+Triangle-aware local rule: edges inside triangles (common neighbours) carry extra weight in the local light cone: their ZZ term is correlated with two other cut constraints, so the effective phase angle is slightly boosted by (1+0.06*triangles), while keeping the Cartan-packed YY pair-flip term (same 2 cx). Triangle-free edges, the generic case on random 3-regular graphs, keep identical angles, cx count and T-count.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    p, k = layer["p"], layer["index"]
+    # Triangle-aware scaling: edges closing triangles get a slightly boosted phase angle.
+    tri = edge.get("triangles", 0)
+    gamma = theta[k] * (1.0 + 0.06 * tri)
+    delta = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if abs(delta) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # Cartan-packed gate exp(-i(-gamma w/2 ZZ + delta YY)): still exactly 2 cx.
+    # (S x S) CX [RX_u(2 delta) RZ_v(-gamma w)] CX (Sdg x Sdg); S_u commutes through the controls.
+    return [("sdg", 1), ("cx", 0, 1), ("ry", 0, 2.0 * delta), ("rz", 1, -gamma * edge["w"]),
+            ("cx", 0, 1), ("s", 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> BLOCK

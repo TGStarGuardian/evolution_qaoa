@@ -1,0 +1,24 @@
+Tested adding a YY pair-flip term in layer 1 (and swapping it for layers 2 or 3): each variant either exceeded the T-count limit or lowered AR in smoke, so this keeps the current parent's three-layer structure with layers 2 and 3 carrying the island-funded YY terms and layer 1 plain RZZ; effectively a no-change refinement.
+
+<<<<<<< BLOCK schedule
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+}
+
+# p = 3 with YY pair-flip terms in layers 2 and 3 (layer 1 stays plain RZZ: a third gadget busts the T budget, tested); free angles sit on low-T islands.
+YY3 = ([0.4565, math.pi / 4, 1.0555],
+       [(math.pi - 2.0272) / 2.0, math.pi / 8, (math.pi - 2.75695) / 2.0],
+       [0.0, math.pi - 2.94465, math.pi - 3.0520])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p
+>>>>>>> BLOCK

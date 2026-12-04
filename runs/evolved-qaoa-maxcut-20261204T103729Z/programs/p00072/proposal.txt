@@ -1,0 +1,22 @@
+Idea: triangle-aware local angle rule ("context-conditioned fixed angles"). Fixed-angle/parameter-transfer QAOA uses one (gamma_k, beta_k) for every edge and node, which is optimal only for the triangle-free tree-like neighbourhood that dominates large 3-regular graphs; at n = 12 a sizeable fraction of edges sit in a triangle, where the two endpoints share a neighbour, so the phase an edge accumulates is partly double-counted through the common neighbour and the optimal local phase is smaller, while the mixer on triangle nodes should finish slightly stronger. The harness exposes exactly this local, label-free information (edge["triangles"], node["triangles"]), so the Cartan-packed ZZ+YY p=3 parent is kept, but on triangle edges gamma_1 and gamma_3 are scaled by 0.88 and on triangle nodes beta_3 by 1.2 (instance-independent constants; no oracle calls; cx count and depth unchanged). Clifford+T awareness: the snapped single-T angles gamma_2 = pi/4 and beta_2 = pi/8 are deliberately left untouched for all contexts, so only rotations that were already generic (~32 T) change value and the T-count stays ~0.91 of the p=3 reference. Unlike ma-QAOA (per-gate free angles optimised per instance) this adds no parameters to optimise per instance: it is a two-class local-context rule, i.e. a graph-motif-conditioned parameter transfer. Quick exact n = 12 check on 5 random graphs: mean ideal AR 0.9028 -> 0.9035 (+0.0007; per graph +0.0000, -0.0002, +0.0013, +0.0019, +0.0005), unchanged on the triangle-free graph.
+
+<<<<<<< SEARCH
+    gamma = theta[k]
+=======
+    gamma = theta[k]
+    if edge["triangles"] > 0 and k != 1:
+        # triangle edges: the shared neighbour double-counts the phase -> smaller local gamma.
+        # Layer 2 (gamma = pi/4, one T gate) is left untouched to keep the T-count low.
+        gamma = gamma * 0.88
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    beta = theta[layer["p"] + layer["index"]]
+    if node["triangles"] > 0 and layer["index"] == layer["p"] - 1:
+        # triangle nodes: slightly stronger closing mixer (already a generic angle: no extra T)
+        beta = beta * 1.2
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE

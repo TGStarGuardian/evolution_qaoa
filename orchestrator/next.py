@@ -17,9 +17,9 @@ for f in sorted((q / "pending").glob("*.json")):
     d = json.loads(f.read_text())
     if d["id"] in done:
         continue
-    out.append((d["id"], d["model"]))
     if len(out) >= mx:
         break
+    out.append((d["id"], d["model"]))
 with log.open("a") as fh:
     for rid, _ in out:
         fh.write(rid + "\n")

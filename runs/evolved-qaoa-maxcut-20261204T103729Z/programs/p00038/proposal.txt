@@ -1,0 +1,12 @@
+Triangle-aware mixer: a node sitting in triangles has correlated neighbours, so the standard beta over-rotates it. Numerical tests on small 3-regular graphs with triangles showed that shrinking beta by about 7% per triangle at the node helps (up to +0.008 AR) and costs under 0.0005 AR otherwise. Triangle-free nodes keep the snapped angles, so T-count is unchanged for them.
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    beta = theta[layer["p"] + layer["index"]]
+    tri = node.get("triangles", 0)
+    if tri:
+        beta = beta * max(0.5, 1.0 - 0.07 * tri)
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE

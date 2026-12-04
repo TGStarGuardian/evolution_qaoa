@@ -1,0 +1,12 @@
+Clifford+T-anchored mixer layer: the middle-layer transverse-field rotation is pinned to RX(pi/4) (beta_2 = pi/8 exactly), so after compilation every one of the 12 middle-layer mixer rotations becomes a single T-type rz instead of a ~32-T gridsynth rotation (about -380 T, ~15% of the budget), complementing the already-Clifford middle gamma = pi/4 in the population. Physically, the middle layer of fixed-angle p=3 QAOA on 3-regular graphs sits at beta ~ 0.42, within 7% of pi/8, and the AR landscape is flat in that direction once the neighbouring angles re-equilibrate: in an exact statevector test on six random 3-regular n=12 graphs, pinning beta_2 = pi/8 and re-optimising the other five angles (gamma = 0.437, 0.826, 0.971; beta_1 = 0.552, beta_3 = 0.217) loses only ~0.001 ideal AR versus the free optimum, while cx depth is unchanged. The oracle-driven one-call adaptation is kept but its direction is projected off the pinned coordinate (DIR[4] = 0) so the adapted beta_2 never leaves the Clifford+T grid; the other coordinates still absorb the instance-dependent shift. Unlike LR-QAOA or fixed-angle transfer, this is a T-count-aware constrained schedule: discrete-grid anchoring of a whole layer's mixer, with continuous compensation in the remaining layers.
+
+<<<<<<< SEARCH
+MU = (0.4284, 0.8410, 1.0108, 0.5651, 0.4189, 0.2259)
+DIR = (0.0187, 0.4735, 0.7036, -0.2088, -0.4344, -0.2193)
+=======
+# beta_2 pinned to pi/8 -> RX(pi/4): one T per qubit instead of a gridsynth rotation;
+# remaining angles re-optimised (exact statevector, 6 random 3-regular n=12 graphs).
+MU = (0.4372, 0.8256, 0.9710, 0.5517, math.pi / 8, 0.2173)
+# adaptation direction projected off the pinned (Clifford+T) coordinate
+DIR = (0.0187, 0.4735, 0.7036, -0.2088, 0.0, -0.2193)
+>>>>>>> REPLACE

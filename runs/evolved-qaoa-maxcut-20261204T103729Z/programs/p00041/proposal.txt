@@ -1,0 +1,10 @@
+Tried extending the Cartan-packed ZZ+YY separator to layer 1 (delta1 != 0, same 2 cx) but every T-legal variant tested (n=8 smoke) lost AR or broke the T limit, so I keep the parent's angles and only annotate the schedule, a near no-op, since no tested structural change beat the parent.
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    if info["p"] == 3:
+=======
+def schedule(info, oracle):
+    # delta1 > 0 (YY in layer 1) was tested: T-count exceeds the p=3 limit or AR drops.
+    if info["p"] == 3:
+>>>>>>> REPLACE

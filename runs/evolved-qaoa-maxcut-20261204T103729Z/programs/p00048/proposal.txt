@@ -1,0 +1,18 @@
+Structure-preserving oracle use: the single base call y is mapped by the prior line t = SLOPE*(y - Y0) to a shifted schedule along the learned direction DIR (harder instances want larger angles), but that prior shift is only a regression guess. I add one more oracle call (cost 0.0003 fitness) at the shifted point and keep the shifted angles only if their estimated cut is not worse than the unshifted base (the comparison is made at equal shot noise and the same hardware noise), otherwise I fall back to a half-sized shift. This turns the open-loop hardness correction into a two-point, self-verifying line search along DIR, protecting against instances where the prior shift overshoots, at a cost of one extra call.
+
+<<<<<<< SEARCH
+    t = min(T_MAX, max(T_MIN, SLOPE * (y - Y0)))
+    return [m + t * d for m, d in zip(MU, DIR)]
+=======
+    t = min(T_MAX, max(T_MIN, SLOPE * (y - Y0)))
+    if info.get("oracle_budget", 0) < 2 or abs(t) < 1e-9:
+        return [m + t * d for m, d in zip(MU, DIR)]
+    try:
+        y2 = float(oracle(tuple(m + t * d for m, d in zip(MU, DIR))))
+    except Exception:
+        y2 = float("nan")
+    if math.isfinite(y2) and y2 >= y:
+        return [m + t * d for m, d in zip(MU, DIR)]
+    t = 0.5 * t
+    return [m + t * d for m, d in zip(MU, DIR)]
+>>>>>>> REPLACE

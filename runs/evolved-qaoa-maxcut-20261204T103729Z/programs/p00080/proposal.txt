@@ -1,0 +1,39 @@
+Idea: "in-pair counterdiabatic" phase separator. An RZZ template compiles to cx - rz(target) - cx, and anything placed on the target between the two cx gates is conjugated by the CNOT: an ry(c) there becomes exp(-i c/2 Z_u Y_v), i.e. exactly the first-order counterdiabatic (adiabatic-gauge-potential) term of the MaxCut Hamiltonian, i[X-mixer, ZZ] ~ ZY+YZ, but at ZERO extra cx cost and zero extra depth (unlike CD-QAOA, which pays extra two-qubit gates for the YZ terms). The cost is only T-count (the merged rz-ry block has two non-Clifford angles), so the CD term is added only in the first layer, where the state is furthest from adiabatic, and the T budget is repaid by snapping the middle mixer angle to beta2 = pi/8 (rx(pi/4) = 1 T) on top of the already-snapped gamma2 = pi/4; the remaining angles were re-fitted with the CD term present (ideal statevector with the exact edge-colour interleaving on held-out n=12 graphs: 0.9015 vs 0.8936 for the parent angles; caveat: with exact interleaving most of that gain comes from the re-fit, the fitted CD angle is small, c = -0.05). Net: same 2-qubit gate count and cx depth as p=3, T-count about 78 vs 90 arbitrary rotations of the reference, and a new gate-level structure (ZY drift folded inside the ZZ cx pair) that later mutations can exploit in other layers or directions.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+def cost_edge(layer, theta, edge):
+    k, p = layer["index"], layer["p"]
+    gamma = theta[k]
+    # optional in-pair counterdiabatic angle (theta[2p + k]); 0 -> plain RZZ
+    c = theta[2 * p + k] if len(theta) >= 3 * p else 0.0
+    if abs(c) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # cx . [rz(-gamma w) ; ry(c)] on target . cx
+    #   = exp(+i gamma w ZZ/2) followed by exp(-i c/2 Z0 Y1): ZZ phase + first-order CD (ZY) term,
+    #   both inside the same two cx gates (no extra two-qubit cost).
+    return [("cx", 0, 1), ("rz", 1, -gamma * edge["w"]), ("ry", 1, c), ("cx", 0, 1)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# p = 3 with in-pair CD term in layer 0 only; gamma2 = pi/4 and beta2 = pi/8 are Clifford+T
+# (repaying the T-count of the extra first-layer rotation).
+CD3 = ([0.4153, math.pi / 4, 0.933], [0.563, math.pi / 8, 0.211], [-0.0513, 0.0, 0.0])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3 and not info.get("weighted"):
+        g, b, c = CD3
+        return list(g) + list(b) + list(c)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas)
+>>>>>>> REPLACE

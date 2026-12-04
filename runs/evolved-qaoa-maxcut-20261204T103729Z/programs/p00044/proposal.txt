@@ -1,0 +1,38 @@
+The idea is to put a free XX term inside the cx pair of every cost edge: exp(-i(a ZZ + b XX)/2) = cx(0,1); rz(-a w) on the target; rx(b) on the control; cx(0,1). That costs the same 2 cx as a bare rzz, so cx count and depth are unchanged, yet XX does not commute with neighbouring edges and acts like a counterdiabatic / QAOA+ style entangler that standard p=3 lacks. Numerical optimisation on random n=12 3-regular graphs gave consistent ideal-AR gains of roughly 0.01 to 0.03 over fixed-angle p=3 (shared XX weights about 0.24, 0.17). To stay inside the T-count limit I pay for the extra rotations by snapping the middle gamma to pi/4 and the first two mixer betas to pi/8 (rx(pi/4), 1 T each), keeping the XX term only in layers 1 and 2 (layer 3 XX = 0), and using a 9-entry per-layer (gamma, delta, beta) table in the schedule.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    gamma = theta[3 * k]
+    delta = theta[3 * k + 1]
+    # exp(-i (gamma w ZZ' + delta XX)/2) in the same 2 cx as a bare rzz:
+    # cx(0,1); rz(target) ; rx(control); cx(0,1)
+    return [
+        ("cx", 0, 1),
+        ("rz", 1, -gamma * edge["w"]),
+        ("rx", 0, delta),
+        ("cx", 0, 1),
+    ]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[3 * layer["index"] + 2]
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> BLOCK
+<<<<<<< BLOCK schedule
+FIXED3 = [0.485, 0.239, math.pi / 8,
+          math.pi / 4, 0.174, math.pi / 8,
+          0.896, 0.0, 0.274]
+
+
+def schedule(info, oracle):
+    return list(FIXED3)
+>>>>>>> BLOCK

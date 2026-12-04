@@ -1,0 +1,70 @@
+Transplant the triangle-aware angle modulation from p00035 (edges and nodes in triangles get gamma/beta rescaled per layer, since short odd cycles change the light-cone statistics of ZZ and X terms) onto the better p00006-style n=12 angle set, and drop the oracle entirely (no 0.0003 overhead), using the tuned base angles directly with a fallback to the fixed table for other settings.
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+def structure(info):
+    return {"p": 3}
+
+
+TRI_EDGE_SLOPE = (-0.17, -0.10, -0.10)
+TRI_NODE_SLOPE = (-0.09, -0.07, 0.12)
+
+
+def _slope(table, layer):
+    k, p = layer["index"], layer["p"]
+    if p == len(table):
+        return table[k]
+    s = (k + 0.5) / p * len(table) - 0.5
+    i = min(max(int(math.floor(s)), 0), len(table) - 2)
+    f = min(max(s - i, 0.0), 1.0)
+    return (1.0 - f) * table[i] + f * table[i + 1]
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    t = edge.get("triangles", 0) or 0
+    gamma = gamma * max(0.0, 1.0 + _slope(TRI_EDGE_SLOPE, layer) * t)
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    beta = theta[layer["p"] + layer["index"]]
+    t = node.get("triangles", 0) or 0
+    beta = beta * max(0.0, 1.0 + _slope(TRI_NODE_SLOPE, layer) * t)
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    3: ([0.435, math.pi / 4, 0.913], [0.554, math.pi / 8, 0.223]),
+}
+
+
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+    3: ([0.422, math.pi / 4, 0.937], [0.609, 0.459, 0.235]),
+}
+
+MU = (0.4284, 0.8410, 1.0108, 0.5651, 0.4189, 0.2259)
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3 and info.get("n") == 12 and not info.get("weighted") and info.get("degree_max") == 3:
+        return list(MU)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas)
+>>>>>>> REPLACE

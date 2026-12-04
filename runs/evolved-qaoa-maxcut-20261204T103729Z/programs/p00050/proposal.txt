@@ -1,0 +1,7 @@
+Layer 2 of the two-axis separator has kappa_2 = 0, leaving the YY slot inside its two-cx edge gate unused. I fill it with a single-T YY coupling kappa_2 = pi/4, matching the snapped gamma_2 = pi/4, adding a second entangling axis in the middle layer at zero extra cx and near-zero T cost.
+
+<<<<<<< SEARCH
+            [0.0982, 0.0, 0.1072])
+=======
+            [0.0982, math.pi / 4, 0.1072])
+>>>>>>> REPLACE

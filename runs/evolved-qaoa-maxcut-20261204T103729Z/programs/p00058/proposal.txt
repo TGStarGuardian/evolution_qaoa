@@ -1,0 +1,9 @@
+The oracle-driven drift moves every one of the 36 mixer rotations off Clifford+T-friendly angles, so each costs ~33 T. I make the middle mixer angle a fixed beta2 = pi/8 (rx(pi/4), 1 T per qubit instead of ~33 T) and remove the oracle drift along that coordinate, letting the one-parameter oracle correction act only on the other five angles (gamma1-3, beta1, beta3). This is a Clifford+T-aware parametrisation of a whole layer of angles at once, cutting roughly 12 x 32 T (about 15% of T-count) at a small AR cost, since beta2 sits near the flat optimum.
+
+<<<<<<< SEARCH
+MU = (0.4284, 0.8410, 1.0108, 0.5651, 0.4189, 0.2259)
+DIR = (0.0187, 0.4735, 0.7036, -0.2088, -0.4344, -0.2193)
+=======
+MU = (0.4284, 0.8410, 1.0108, 0.5651, math.pi / 8, 0.2259)
+DIR = (0.0187, 0.4735, 0.7036, -0.2088, 0.0, -0.2193)
+>>>>>>> REPLACE

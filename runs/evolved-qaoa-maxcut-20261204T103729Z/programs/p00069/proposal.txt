@@ -1,0 +1,65 @@
+Idea: a Clifford "local-search" last layer. At gamma = pi/2 the MaxCut phase separator is exactly CZ times Sdg on both qubits, so that layer costs ONE cx per edge and no rotation (instead of 2 cx + 1 synthesised rz). With an ordinary node mixer such a layer is weak (ideal AR 0.874 in my exact n = 12 simulations), but it becomes effective (0.902) when the mixer is interleaved with it: each edge template emits rx(2 alpha) on its two endpoints right after its CZ, i.e. between the edge-colour classes. Commuted through the CZs that come later in the layer, these slices are exp(-i alpha X_v Z_{later neighbours}): bit flips conditioned on the neighbours' values, a coherent local-improvement step that needs no graph knowledge. The program becomes: layer 1 plain QAOA, layer 2 the parent's Clifford+T-snapped layer (gamma = pi/4, beta = pi/8, YY term), layer 3 CZ + interleaved mixer. Cost: 90 cx instead of 108 (cx depth 20 instead of 24), 84 synthesised rotations instead of 96, and with all four free angles placed on 22-24 T gridsynth islands the T-count is 1902, against 2418 for the parent and 2928 for the reference (ratio 0.65). It differs from known variants: it is not a CD/ADAPT operator or an ma-QAOA angle choice but a change of where the mixer sits inside a Clifford cost layer. Honest expectation from my own tests (exact simulation on 14 graphs; real harness on 2 graphs before the island snap): ideal AR is about 0.011 below the parent (0.902 vs 0.913), the 18 saved cx give back about 0.007 on the noisy mean, so I expect the noisy mean to land roughly 0.004 BELOW the parent (better only at p2 = 1e-2), but in a cheaper cell (lower cx depth and much lower T-count). Not submitted because it breaks the T limit: interleaving the mixer in all three layers reaches ideal AR 0.93 at 90 cx in simulation, but needs 144 synthesised rotations (T-count >= 3168 even on 22 T islands).
+
+<<<<<<< SEARCH
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+=======
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    alpha = theta[3 * p + k] if len(theta) > 3 * p + k else 0.0
+    if alpha != 0.0:
+        # Clifford "local-search" layer: gamma = pi/2 exactly, where the phase separator
+        # exp(+i (pi/4) ZZ) == CZ . (Sdg x Sdg) costs ONE cx and zero T (instead of 2 cx + 1 rotation).
+        # The mixer is interleaved: each endpoint gets rx(2 alpha) right after its edge, i.e. between
+        # the edge-colour classes. Commuted through the later CZs of the layer these slices are
+        # exp(-i alpha X_v Z_{later neighbours}): bit flips conditioned on the neighbours.
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1),
+                ("rx", 0, 2.0 * alpha), ("rx", 1, 2.0 * alpha)]
+    if kappa == 0.0:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    beta = theta[layer["p"] + layer["index"]]
+    if beta == 0.0:
+        return []
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k)
+=======
+    if p == 3:
+        g, b, k, a = CZLS
+        return list(g) + list(b) + list(k) + list(a)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+def schedule(info, oracle):
+=======
+# Two QAOA layers + one Clifford "local-search" layer (theta = gammas, betas, kappas, alphas):
+#   layer 1: plain cost layer gamma_1 + X mixer beta_1
+#   layer 2: gamma_2 = pi/4, beta_2 = pi/8 (1 T per rotation) + YY pair-flip term kappa_2
+#   layer 3: gamma_3 = pi/2 done as CZ (ONE cx per edge, no rotation) with interleaved mixer alpha_3
+# 90 cx instead of 108 (cx depth 20 instead of 24) and 84 synthesised rotations instead of 96.
+# Angles: exact-simulation optimum on 14 random n = 12 cubic graphs, then moved (<= 0.025 rad,
+# ideal AR -0.0006) to the centres of low-T islands of the eps = 1e-3 gridsynth cost:
+#   rz(-gamma_1) = rz(-0.5025) (22 T);  rz(2 beta_1 - pi) = rz(-2.02725) (24 T)
+#   rz(pi + kappa_2) = rz(3.318875) (22 T)
+#   rz(2 alpha_3 - pi) = rz(-2.8785), rz(pi/2 -+ 2 alpha_3) (22 T each)
+CZLS = ([0.5025, math.pi / 4, math.pi / 2],
+        [(math.pi - 2.02725) / 2.0, math.pi / 8, 0.0],
+        [0.0, 3.318875 - math.pi, 0.0],
+        [0.0, 0.0, (math.pi - 2.8785) / 2.0])
+
+
+def schedule(info, oracle):
+>>>>>>> REPLACE

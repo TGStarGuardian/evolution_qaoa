@@ -1,0 +1,32 @@
+Parent's last layer applies three interleaved rx(eps_3) per qubit and then a closing rx(-eps_3), which merges into a non-Clifford net rotation just before measurement. Here the closing rotation of the final layer is dropped (a_3 = eps_3 so the node mixer vanishes), leaving the interleaved rx(eps_3) as the only final mixing; the layer-2 closing rotation is snapped to a Clifford+T grid value pi/4 (1 T) with eps_2 re-centred, trading a few non-Clifford rz for free angles.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    eps = theta[p + k]
+    if k == p - 1 and w == 1.0:
+        gates = [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    else:
+        gamma = theta[k] if k < p - 1 else math.pi / 2
+        gates = [("rzz", 0, 1, -gamma * w)]
+    return gates + [("rx", 0, eps), ("rx", 1, eps)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    k = layer["index"]
+    p = layer["p"]
+    if k == p - 1:
+        return []
+    a = math.pi / 4 if k <= 1 else theta[2 * p + k]
+    return [("rx", 0, a - theta[p + k])]
+>>>>>>> BLOCK

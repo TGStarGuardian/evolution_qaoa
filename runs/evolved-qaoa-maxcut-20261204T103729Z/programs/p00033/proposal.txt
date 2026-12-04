@@ -1,0 +1,10 @@
+Transplant the island-funded YY pair-flip idea: add the YY term (kappa) to layers 2 and 3, not just layer 2, since it costs no extra cx (same 2-cx cost rotation). The extra rotations' T cost is paid by placing every free angle (gamma_1, gamma_3, kappa_2, kappa_3, beta_1, beta_3) at the centre of a low-T gridsynth island of its compiled rz angle, while gamma_2 = pi/4 and beta_2 = pi/8 stay on the Clifford+T grid. The AR landscape is flat on about 1e-2 rad, so the 1e-3 wide islands lose almost no AR while the second YY term adds expressivity at the same cx depth.
+
+<<<<<<< SEARCH
+YY3 = ([0.4667, math.pi / 4, 1.074], [0.5557, math.pi / 8, 0.2083], [0.0, 0.175, 0.0])
+=======
+# Island-funded: YY term in layers 2 and 3; each free angle sits in a low-T island of its compiled rz.
+YY3 = ([0.4565, math.pi / 4, 1.0555],
+       [(math.pi - 2.0272) / 2.0, math.pi / 8, (math.pi - 2.75695) / 2.0],
+       [0.0, math.pi - 2.94465, math.pi - 3.0520])
+>>>>>>> REPLACE

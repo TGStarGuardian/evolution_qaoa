@@ -1,0 +1,10 @@
+Idea: "T-budgeted mixer re-allocation" for the colour-interleaved ansatz. In the parent the final Clifford CZ layer ends with a dead rx(0): its third colour class is never mixed, so those cx do little work, while a full generic rotation is spent on the end-of-layer mixer of layer 2. Here the T budget is re-spent where the cx need it: the layer-2 end mixer is snapped to rx(pi/4) (1 T, like layer 1), and the generic rotation freed this way becomes a real mixer a_3 = 0.2 after the last CZ layer, so every edge gate of the Clifford layer is followed by mixing. Quick tests showed that a non-zero a_3 is worth about +0.015 ideal AR on n = 12 cubic graphs (0.907 -> 0.922 with a_2 kept generic, but that exceeds the T limit); with a_2 = pi/4 the T-count stays inside the limit (smoke ratio 0.99) at the same cx count (90) and cx depth (20), and the n = 8 smoke ideal AR rises from 0.9345 to 0.9429 (on n = 12 test graphs my estimate is about break-even, 0.9069 vs 0.9071). All other angles are kept on the parent's short-synthesis values, because re-optimised generic angles cost about 30% more T each (tested: ratio 1.23-1.45). I also tested a fourth Clifford CZ layer in the spare cx depth: it does not pay, since its interleaved rotations exceed the T budget and without them a final diagonal layer is invisible to the measurement. Unlike angle retuning of standard or multi-angle QAOA, the design variable is which rotation slots are generic and which are pi/4.
+
+<<<<<<< SEARCH
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, 0.6283, 0.0])
+=======
+# T-budgeted re-allocation: a_1 = a_2 = pi/4 (1 T each); the freed generic rotation is spent
+# on a real mixer after the final Clifford CZ layer (a_3 = 0.2). Other angles unchanged
+# (they sit on short Clifford+T synthesis values).
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, math.pi / 4, 0.2])
+>>>>>>> REPLACE

@@ -1,0 +1,18 @@
+Under noise, AR loss comes almost entirely from the 108 cx gates (about 0.08 AR at p2 = 1e-2), and those cannot be removed without losing expressivity. I checked this: a p = 2 ansatz with ZZ+YY in both layers (72 cx) reaches only about 0.85 ideal AR, against about 0.89 for p = 3. So the lever is more ideal AR from the same 108 cx. The parent uses the free YY slot of its 2-cx edge gate (exp(+i gamma ZZ/2) exp(-i kappa YY/2), with rx(kappa) on the idle control wire inside the cx pair and an S frame) only in layer 2, so layers 1 and 3 waste half of the entangling power they already pay for. This change makes every layer a two-axis (ZZ+YY) separator, including the first layer acting on |+>^n. In that layer YY is not trivial: it maps |++> to -|-->, a pair flip that seeds correlations which the X mixer cannot create. The extra T cost of 36 more generic rotations is paid for jointly: gamma_2 = pi/4 and beta_2 = pi/8 stay single-T, and all seven free angles were optimised by exact simulation, then each was moved to the nearest low-T gridsynth island of its compiled rz angle (22-28 T instead of 30-34). Because the scan used the actual compiled angles (-gamma, kappa+pi, +-(2beta-pi)), the T-count is 2778 against the 2928 reference (ratio 0.95), with cx count and depth unchanged. Two things I also checked are no-ops or harmful. Tilting the YY axis inside the XY plane (XX/XY admixture) lowers AR. A joint rx tilt of the edge gates, which would add a ZY+YZ counterdiabatic term, turns out to be a global frame change that the X mixers absorb, so it adds nothing. On 15 random n = 12 cubic graphs the full ZZ+YY schedule gives 0.8999 ideal AR, against 0.8980 for the YY-in-layers-2,3 schedule. On held-out graphs it gives 0.9074 against 0.9009 for the parent's YY-in-layer-2 schedule. Unlike CD-QAOA or QAOA+, this adds no gates and no cx: the YY coupling is a commuting partner of ZZ inside the same Cartan (KAK) slot, used in every layer, and T-aware island angles pay for it.
+
+<<<<<<< SEARCH
+# p = 3 with a YY pair-flip term in the middle layer (kappa_2), whose extra T cost is paid by
+# snapping gamma_2 = pi/4 and beta_2 = pi/8 onto the Clifford+T grid (1 T per rotation).
+# Free angles re-optimised by exact simulation on random n = 12 cubic graphs.
+YY3 = ([0.4667, math.pi / 4, 1.074], [0.5557, math.pi / 8, 0.2083], [0.0, 0.175, 0.0])
+=======
+# p = 3 "full two-axis" separator: every layer's 2-cx edge gate carries ZZ AND a commuting YY
+# pair-flip term (kappa_1, kappa_2, kappa_3 all non-zero; layer 1 included, since YY|++> = -|-->
+# seeds pair correlations the X mixer cannot). gamma_2 = pi/4 and beta_2 = pi/8 stay single-T;
+# the 7 free angles were optimised by exact simulation on random n = 12 cubic graphs and then
+# snapped to the nearest low-T gridsynth island of their compiled rz angle
+# (gamma -> -gamma, kappa -> kappa + pi, beta -> +-(2 beta - pi)): T ~2778 vs 2928 reference.
+YY3 = ([0.40567, math.pi / 4, 0.93339],
+       [0.55742, math.pi / 8, 0.1923],
+       [0.11551, 0.25418, 0.17707])
+>>>>>>> REPLACE

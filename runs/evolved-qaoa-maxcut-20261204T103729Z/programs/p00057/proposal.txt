@@ -1,0 +1,64 @@
+Idea: "T-word fractional phase separators + colour-interleaved kicks" (a Clifford+T-native Trotterised QAOA). Two changes that only work together. (1) Colour-interleaved mixing: instead of one RX layer after all 18 edge gates, every edge gate is followed immediately by a small X kick on its two endpoints, so each of the 4 colour classes is its own Trotter sub-step (12 sub-steps from the same cx skeleton). In exact n=12 simulation with shared angles this lifts the ideal AR by about +0.03 over fixed-angle p=3 QAOA (30 held-out cubic graphs), and its optimum has gamma = (0.53, 1.16, ~pi/2): the last phase separator is exp(i pi/4 ZZ) = CZ.(Sdg x Sdg), i.e. ONE cx per edge, so the circuit drops from 108 to 90 cx (cx depth 20 instead of 24). On its own this is illegal: 108 kicks + 36 generic phase rotations is about 4600 T. (2) T-word phase separators make it legal: the two remaining generic ZZ angles are replaced by a three-gate Clifford+T word on the target wire inside the cx pair. Exactly, CX.[RZ(a pi/4) RX(b pi/4) RZ(a pi/4)]_t.CX = RX_t(x).exp(-i g ZZ/2).RX_t(x), where g is NOT a multiple of pi/4: the word (1,3,1) gives g = 0.548 and (3,2,3) gives g = pi/3 = 1.047, almost exactly the two optimal non-Clifford angles, for 3 T gates per edge instead of ~32. The by-product RX_t(x) is an X rotation on the target only, so it is cancelled for free by merging -x into the neighbouring kick rotations (one compiled rz per kick either way). The whole circuit then has zero generic entangling angles; its only synthesised rotations are the kicks, whose 7 angles (k, t, p per word layer, k3) are finally placed on 22-T gridsynth islands within the flat +-0.03 rad AR basin. Result on the real harness (n=12): cx 90, cx depth 20 (ratio 0.83), T-count 2754-2778 on 12 graphs (ratio 0.94-0.95), no oracle calls, ideal AR 0.928 vs 0.904 for the seed on 30 held-out graphs, and score +0.013 / +0.022 / +0.025 / +0.027 on four test graphs. This differs from QAOA+, ma-QAOA, CD/ADAPT and the population's ZZ+YY "Cartan-packed" gates: no extra interaction is added; the same ZZ interaction is synthesised at a fractional angle from a Clifford+T word inside the existing cx pair, and the mixer is redistributed between colour classes rather than enlarged.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+Q = math.pi / 4
+# Layers 0 and 1: "T-word" phase separators. Exact identity (target = local qubit 1):
+#   CX . [RZ(a Q) RX(b Q) RZ(a Q)]_t . CX  =  RX_t(x) . exp(-i g ZZ/2) . RX_t(x)
+# with a NON-lattice effective angle g although every gate of the word is Clifford+T:
+#   (a, b) = (1, 3): g = 0.5480, x = 1.2859      (a, b) = (3, 2): g = pi/3, x = 2.1863
+# The RX_t(x) by-products (and the sign of g) are cancelled by X rotations on the target,
+# c = pi - x before and after the cx pair; these merge into the neighbouring kicks, so each
+# edge gate costs 2 cx + 3 T and no synthesised rotation.
+# Layer 2: gamma = pi/2 exactly, exp(+i pi/4 ZZ) = CZ.(Sdg x Sdg): one cx per edge, Clifford.
+# After EVERY edge gate both endpoints get a small X kick (mixer interleaved between the
+# colour classes: 12 Trotter sub-steps instead of 3 layers); there is no separate mixer layer.
+WORDS = ((1, 3), (3, 2))
+G_EFF = (0.5480284, math.pi / 3, math.pi / 2)
+
+
+def cost_edge(layer, theta, edge):
+    k = min(layer["index"], 2)
+    w = edge["w"]
+    if abs(abs(w) - 1.0) > 1e-9:
+        # weighted edge: generic fractional phase with the same interleaved kicks
+        a = theta[6] if k == 2 else theta[3 * k]
+        return [("rzz", 0, 1, -G_EFF[k] * w), ("rx", 0, a), ("rx", 1, a)]
+    if k < 2:
+        kick, post, pre = theta[3 * k], theta[3 * k + 1], theta[3 * k + 2]
+        a, b = WORDS[k]
+        s = 1.0 if w > 0 else -1.0
+        return [("rx", 1, pre), ("cx", 0, 1),
+                ("rz", 1, s * a * Q), ("rx", 1, b * Q), ("rz", 1, s * a * Q),
+                ("cx", 0, 1), ("rx", 1, post), ("rx", 0, kick)]
+    kick = theta[6]
+    if w > 0:
+        return [("cz", 0, 1), ("sdg", 0), ("sdg", 1), ("rx", 0, kick), ("rx", 1, kick)]
+    return [("cz", 0, 1), ("s", 0), ("s", 1), ("rx", 0, kick), ("rx", 1, kick)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    return []
+>>>>>>> BLOCK
+
+<<<<<<< BLOCK schedule
+# Fixed, instance-independent angles (no oracle calls), order
+#   (kick1, post1, pre1,  kick2, post2, pre2,  kick3).
+# kick = X kick on the control after a word gate; post = kick + c on the target (c cancels the
+# word's RX by-product); pre = c on the target before the gate; kick3 = kick after each CZ.
+# Ideal values: kicks (0.499, 0.390, 0.261), c1 = 1.8557, c2 = 0.9553 (exact-simulation optimum
+# on random 12-node cubic graphs). The AR landscape is flat to ~1e-3 within +-0.03 rad, so each
+# angle sits on the nearest 22-T gridsynth island (eps = 1e-3) of its compiled rz angle.
+ANGLES = (0.5025, 2.3825, 1.8245, 0.3850, 1.3740, 0.9230, 0.2630)
+
+
+def schedule(info, oracle):
+    return list(ANGLES)
+>>>>>>> BLOCK

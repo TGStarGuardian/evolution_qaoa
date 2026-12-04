@@ -1,0 +1,10 @@
+Structural idea: the hard T-limit is saturated but cx depth has ~4 layers of slack (20 of 24), so spend that slack on a T-free Clifford entangler: a CZ-with-phase initial edge gate (exp(+i pi/4 ZZ), one cx per edge, zero T) turns |+>^n into a phase-correlated graph-state-like start that already carries ZZ structure on every edge before the tuned layers; the variational layers then start from a better-than-|+> product state at no T cost.
+
+<<<<<<< SEARCH
+def initial_edge(theta, edge):
+    return []
+=======
+def initial_edge(theta, edge):
+    # Clifford exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg): 1 cx, no T; uses the spare cx-depth slack
+    return [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+>>>>>>> REPLACE

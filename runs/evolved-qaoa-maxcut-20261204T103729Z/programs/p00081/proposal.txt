@@ -1,0 +1,54 @@
+Transplant of the best structural idea in the population (p00070): replace the uniform p=3 QAOA by three heterogeneous layers that each do more per cx. Layer 1 is a plain RZZ phase separator with a per-edge X kick (rx on both endpoints, which accumulates to a 3d rotation per node, acting as a mixer fused into the edge pass); layer 2 is a rotated phase separator conjugated by S/Sdg (a ZZ+XZ-type two-body term in the same 2 cx, with a half-rate rx(theta6) between the cx pair); layer 3 is a CZ-based phase separator (gamma = pi/2, ONE cx per edge, no synthesised rotation) with S-phase corrections and per-edge X kicks. This cuts cx count by about a third (depth about 20 vs 24), reducing noise at high p2, and the extra free angles give expressivity the fixed p=3 ramp lacks. The triangle damping rule is dropped (irrelevant on random cubic graphs).
+
+<<<<<<< SEARCH
+    gamma = theta[layer["index"]]
+    # triangle edges: shorter loops, damp the phase (local, label-free rule)
+    t = edge.get("triangles", 0)
+    if t:
+        gamma = gamma * (1.0 - 0.08 * min(t, 2))
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+    k = layer["index"]
+    w = edge["w"]
+    if k == 0:
+        d = theta[4]
+        return [("rzz", 0, 1, theta[3] * w), ("rx", 0, d), ("rx", 1, d)]
+    if k == 1:
+        return [("sdg", 0), ("sdg", 1), ("cx", 0, 1), ("rx", 0, theta[6]), ("rz", 1, theta[5] * w),
+                ("cx", 0, 1), ("s", 0), ("s", 1)]
+    d = theta[7]
+    ph = "sdg" if w >= 0 else "s"
+    return [("cz", 0, 1), (ph, 0), (ph, 1), ("rx", 0, d), ("rx", 1, d)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    return [("rx", 0, theta[layer["index"]])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.4107, 0.7962, 0.9335], [0.59305, 0.46675, 0.2512]),
+}
+
+
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# Mixed-layer parametrisation: M = per-node rx angles, then (ZZ1, D1), (ZZ2, A2 = pi/4 Clifford+T-cheap),
+# D3 = per-edge X kick of the CZ layer.
+M = [1.07486, -1.95548, 0.26235]
+ZZ1, D1 = 0.5025, -0.26304
+ZZ2, A2 = -0.25382, math.pi / 4
+D3 = 0.0895
+
+
+def schedule(info, oracle):
+    return list(M) + [ZZ1, D1, ZZ2, A2, D3]
+>>>>>>> REPLACE

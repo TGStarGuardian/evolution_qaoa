@@ -1,0 +1,99 @@
+Colour-interleaved mixing with a Clifford CZ closing layer. In standard QAOA (and the parent) each qubit gets its whole mixer once per layer, after all three of its edge gates; here every 2-qubit phase gate is immediately followed by a small rx(eps_k) on both endpoints, so each qubit is mixed between its successive cost gates (a Trotter-like refinement of the cost/mixer alternation obtained purely from free single-qubit gates, inside the existing edge-colour schedule - not a known QAOA variant: it is neither ma-QAOA nor extra layers, the cx count does not change). Exact simulation on n=12 cubic graphs shows this lifts ideal AR from ~0.915 to ~0.934 at p=3, and moves the optimal last-layer phase to gamma_3 ~ pi/2, where exp(i pi/4 ZZ) = CZ (Sdg x Sdg) is a Clifford gate costing ONE cx instead of two. So the last layer is emitted as CZ: cx count 108 -> 90, cx depth 24 -> 20, no YY gadgets needed. The extra interleaved rotations would bust the T budget, so the design is Clifford+T aware: the end-of-layer mixer merges with the last rx(eps) into a single rx(a_k) with a_1 = pi/4 (1 T) and a_3 = 0, and every remaining free angle is placed on a gridsynth low-T island (22-28 T, invariant under the Clifford offsets the transpiler adds), giving T ~2796 (ratio 0.955) with 120 rotations. Local noisy simulation on 6 random n=12 graphs: mean noisy AR +0.007 over the parent (largest gain at p2=1e-2, because 18 fewer cx), ideal AR ~equal or higher.
+
+<<<<<<< SEARCH
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+    # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+    # cx (rx_c(kappa) x rz_t(-gamma)) cx = exp(-i kappa XX/2) exp(+i gamma ZZ/2);
+    # conjugating with S on both qubits maps XX -> YY and leaves ZZ unchanged.
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1),
+            ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+# Colour-interleaved mixing ("edge-Trotterised" QAOA): every edge gate is followed by a small
+# rx(eps_k) on both endpoints, so each qubit is mixed between its 3 successive cost gates instead
+# of only once per layer. The last layer's phase is exactly gamma = pi/2, i.e. a Clifford CZ
+# (1 cx per edge instead of 2): cx depth 8 + 8 + 4 = 20, cx count 90.
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    eps = theta[p + k]
+    if k == p - 1 and w == 1.0:
+        # exp(+i (pi/4) ZZ) = CZ (Sdg x Sdg) up to global phase: 1 cx, Clifford
+        gates = [("cz", 0, 1), ("sdg", 0), ("sdg", 1)]
+    else:
+        gamma = theta[k] if k < p - 1 else math.pi / 2
+        gates = [("rzz", 0, 1, -gamma * w)]
+    return gates + [("rx", 0, eps), ("rx", 1, eps)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    # end-of-layer rotation; merges with the last interleaved rx(eps) into rx(a_k)
+    k = layer["index"]
+    p = layer["p"]
+    return [("rx", 0, theta[2 * p + k] - theta[p + k])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+}
+
+# p = 3 with YY pair-flip terms in layers 2 and 3 (layer 1 stays plain RZZ: a third gadget busts the T budget, tested); free angles sit on low-T islands.
+YY3 = ([0.4565, math.pi / 4, 1.0555],
+       [(math.pi - 2.0272) / 2.0, math.pi / 8, (math.pi - 2.75695) / 2.0],
+       [0.0, math.pi - 2.94465, math.pi - 3.0520])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p
+=======
+# theta = [gamma_1, gamma_2, (unused), eps_1, eps_2, eps_3, a_1, a_2, a_3]
+# a_1 = pi/4 (1 T), a_3 = 0 (Clifford); the rest optimised on random n = 12 cubic graphs.
+CI3 = ([0.4559, 0.995, 0.0], [0.3517, 0.385, 0.3279], [math.pi / 4, 0.6283, 0.0])
+
+
+def schedule(info, oracle):
+    g, e, a = CI3
+    return list(g) + list(e) + list(a)
+>>>>>>> REPLACE
+
