@@ -1,0 +1,38 @@
+Idea: a "Weyl-saturated" phase separator with Clifford+T-aware angle selection. Every edge already pays 2 cx for exp(+i gamma ZZ/2), but two cx can implement the whole two-parameter class exp(i(a ZZ + b YY)); standard QAOA uses only a one-dimensional slice of what it pays for. I conjugate the cx-rz-cx sandwich with S gates (virtual, error-free rz) and put an rx(kappa) on the idle control wire between the two cx, so each edge gate becomes exp(+i gamma ZZ/2) exp(-i kappa YY/2) at exactly the same cx count and cx depth. The YY term does not commute with the X mixer or with the neighbouring ZZ gates; commuting it through the mixer it is the first-order counterdiabatic generator [H_mixer, H_cost] ~ ZY + YZ, so the layer follows the adiabatic path more closely, but unlike CD-QAOA, QAOA+ or ADAPT pools it adds no two-qubit gate and no new edge template (and in my simulations YY generalises better than the XX pair-flip variant, which commutes with the mixer). The 54 extra rotations are paid for in T-count, not by dropping layers: gamma_2 = pi/4 and beta_2 = pi/8 are exact single-T gates, and the seven remaining angles were chosen inside the flat optimum on values whose compiled rz angle has an exceptionally short gridsynth sequence (22-24 T instead of 30-36), so the T-count falls to about 2560 (below the 2928 reference) although there are 114 generic rotations instead of 90. Angles are universal (optimised by exact simulation on random n = 12 cubic graphs, no oracle calls): ideal AR rises by about +0.009 to +0.011 on held-out graphs at identical cx count (108) and depth; the only added noise is 2 sx per edge gate (p2/10 each).
+
+<<<<<<< SEARCH
+    gamma = theta[layer["index"]]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+    k, p = layer["index"], layer["p"]
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if abs(kappa) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # Weyl-saturated edge gate: exp(+i gamma w ZZ/2) * exp(-i kappa YY/2) with only 2 cx.
+    #   cx . rz(target) . cx          = RZZ(-gamma w)   (the MaxCut phase separator)
+    #   cx . rx(control, kappa) . cx  = RXX(kappa); the S frame (free, virtual rz) turns it into RYY.
+    # YY does not commute with the X mixer: it acts as a counterdiabatic (ZY + YZ) term at no cx cost.
+    return [("sdg", 0), ("sdg", 1), ("cx", 0, 1),
+            ("rz", 1, -gamma * edge["w"]), ("rx", 0, kappa),
+            ("cx", 0, 1), ("s", 0), ("s", 1)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+    p = info["p"]
+    if p != 3:
+        gammas, betas = FIXED[p]
+        return list(gammas) + list(betas) + [0.0] * p
+    # theta = gammas, betas, YY-kick angles (universal, no oracle calls).
+    # Clifford+T-aware: gamma_2 = pi/4 and beta_2 = pi/8 compile to single T gates; the other
+    # angles sit on values inside the flat optimum whose compiled rz needs only 22-24 T (gridsynth).
+    gammas = [0.38475, math.pi / 4.0, 0.94275]
+    betas = [0.55725, math.pi / 8.0, 0.1925]
+    kappas = [0.07925, 0.197, 0.17725]
+    return gammas + betas + kappas
+>>>>>>> REPLACE

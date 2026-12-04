@@ -1,0 +1,13 @@
+Noise-aware depth-dependent mixer taper: keep the Wurtz-Lykov gammas (T-count safe) but boost later-layer betas linearly (up to +6% on the final layer), since depolarising noise damps the late-layer signal and a stronger final mixer recovers some cut contrast; no oracle calls, not a re-snap or re-tune of the table.
+
+<<<<<<< SEARCH
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+    gammas, betas = FIXED[info["p"]]
+    p = info["p"]
+    # noise-aware taper: later layers sit under more accumulated depolarisation
+    g = [x for k, x in enumerate(gammas)]
+    b = [x * (1.0 + 0.06 * k / max(p - 1, 1)) for k, x in enumerate(betas)]
+    return g + b
+>>>>>>> REPLACE

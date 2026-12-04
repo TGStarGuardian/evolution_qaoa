@@ -1,0 +1,11 @@
+In the last layer only, the node mixer gets an extra rz pre-rotation (a tilted-axis mixer, exp(-i beta (cos(phi) X + sin(phi) Y)) up to a frame change), which costs no cx and no noise since rz is virtual; it lets the final mixer rotate the measured basis toward the Y-correlated part created by the YY term of the last separator.
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    beta = theta[layer["p"] + layer["index"]]
+    if layer["index"] == layer["p"] - 1 and layer["p"] == 3:
+        return [("rz", 0, 0.2), ("rx", 0, 2.0 * beta)]
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE

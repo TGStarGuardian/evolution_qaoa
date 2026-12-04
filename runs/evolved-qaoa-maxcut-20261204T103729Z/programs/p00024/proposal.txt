@@ -1,0 +1,7 @@
+Clifford+T-aware parametrisation of the whole mixer: the middle gamma is already pi/4, and I additionally put the middle mixer angle on beta = pi/8, so rx(2*beta) = rx(pi/4) costs 1 T per qubit instead of about 33, removing roughly 400 T and giving a clearly cheaper niche. The other four angles (gamma1, gamma3, beta1, beta3) are jointly re-optimised around these two snapped angles in a 3-graph n=12 simulation. The expected ideal AR loss is only about 0.004 versus the freely tuned p=3.
+
+<<<<<<< SEARCH
+    3: ([0.422, math.pi / 4, 0.937], [0.609, 0.459, 0.235]),
+=======
+    3: ([0.435, math.pi / 4, 0.913], [0.554, math.pi / 8, 0.223]),
+>>>>>>> REPLACE

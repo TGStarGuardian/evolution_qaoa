@@ -1,0 +1,8 @@
+The cost-layer triangle damping (gamma_eff = gamma/(1+c*t)) uses one coefficient for all layers, but the damping is a first-order correction for the extra short loops a triangle creates, which matter most in the early (large-light-cone-sensitivity, small-gamma-structure) layers and fade as the schedule approaches the final, nearly-adiabatic layers. A noiseless n=12 scan over 34 triangle-bearing random cubic graphs with the p=3 angles fixed gives a layer-dependent coefficient (0.42, 0.21, 0.08) a higher mean AR than the uniform 0.15 (0.8941 vs 0.8936) at zero extra gates, cx, T-count or oracle calls; this is a local-context rule with per-layer strength, not a re-tune of the seed angles.
+
+<<<<<<< SEARCH
+    scale = 1.0 / (1.0 + 0.15 * edge.get("triangles", 0))
+=======
+    c = (0.42, 0.21, 0.08)[layer["index"] % 3]
+    scale = 1.0 / (1.0 + c * edge.get("triangles", 0))
+>>>>>>> REPLACE

@@ -1,0 +1,114 @@
+[problem]
+name = "evolved-qaoa-maxcut"
+description = "Design a QAOA-family quantum algorithm for MaxCut on 3-regular graphs (n = 12 in evaluation).\nYou edit three Evolve blocks of a Python program: the initial state, the ansatz (layer structure,\nphase separator, mixers) and the angle schedule (may use a budgeted noisy oracle).\nHigher score = higher approximation ratio averaged over four hardware-noise levels, under hard\nlimits on cx depth and T-count (both <= standard p=3 QAOA). See the program docstring for the\nexact contract and the background for scoring details.\n"
+source = "seed.py"
+background = ["background.md"]
+seed = 20261204
+
+[fitness]
+score = "score"
+direction = "maximize"
+margin = 0.0
+z = 1.0
+
+[islands]
+count = 4
+migration_interval = 50
+migrants = 2
+reset_interval = 200
+
+[sampling]
+exploit = 0.6
+explore = 0.3
+global_top = 0.1
+global_top_k = 5
+temperature = 1.0
+inspirations_top = 2
+inspirations_distant = 2
+include_failed_sibling = true
+
+[proposals]
+full_rewrite_rate = 0.15
+full_rewrite_below_lines = 20
+
+[llm]
+max_concurrent_calls = 8
+max_output_tokens = 16000
+temperature = 1.0
+
+[prompt]
+template = "prompt.j2"
+instruction_variants = ["Find the biggest source of lost approximation ratio under noise and remove it.", "Get more approximation ratio per cx layer: restructure the ansatz so fewer entangling gates do more work.", "Make the rotation angles Clifford+T friendly (multiples of pi/4 where possible) without losing approximation ratio.", "Improve the angle schedule: better instance-independent angles, or a smarter, cheaper use of the oracle.", "Combine the best ideas from the inspiration programs into the current program.", "Make a bold change: if the current structure has a ceiling, try a fundamentally different one.", "Exploit local structure (degrees, triangles, edge weights) in the templates in a principled way."]
+background_max_tokens = 6000
+
+[budget]
+max_evaluations = 100000
+max_cost_usd = 1000000.0
+max_wall_clock_h = 0
+target_fitness = 0
+plateau_evaluations = 0
+
+[reevaluation]
+enabled = true
+top_k = 3
+runs = 2
+
+[isolation]
+backend = "subprocess"
+network = false
+keep_workdirs = false
+
+[resources]
+cpu = 2
+
+[[features]]
+name = "tcount_ratio"
+source = "score:tcount_ratio"
+boundaries = [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]
+
+[[features]]
+name = "cx_depth_ratio"
+source = "score:cx_depth_ratio"
+boundaries = [0.35, 0.5, 0.65, 0.8, 0.9]
+
+[[stages]]
+name = "smoke"
+command = "python3 -m qaoa_harness.evaluate smoke"
+timeout_s = 120
+resources = { cpu = 1 }
+reevaluate = false
+kind = "command"
+
+[[stages]]
+name = "full"
+command = "python3 -m qaoa_harness.evaluate full"
+timeout_s = 900
+resources = { cpu = 1 }
+reevaluate = true
+kind = "command"
+
+[[models]]
+id = "sonnet"
+weight = 0.6
+input_usd_per_mtok = 0.0
+output_usd_per_mtok = 0.0
+
+[[models]]
+id = "opus"
+weight = 0.2
+input_usd_per_mtok = 0.0
+output_usd_per_mtok = 0.0
+
+[[models]]
+id = "fable"
+weight = 0.2
+input_usd_per_mtok = 0.0
+output_usd_per_mtok = 0.0
+
+[lock]
+problem_dir = "/home/claude/evolution_qaoa/problem"
+runs_dir = "/home/claude/evolution_qaoa/runs"
+random_seed = 20261204
+evolver_version = "0.1.0"
+template_hash = "c41ef642a689"
+file_hashes = {  }

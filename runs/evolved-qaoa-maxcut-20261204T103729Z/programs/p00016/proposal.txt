@@ -1,0 +1,38 @@
+Idea: a "two-axis phase separator at zero extra cx". Each RZZ costs a cx-rz-cx sandwich whose control qubit sits idle; a single-qubit RX placed on the control inside the sandwich is conjugated by the cx into an XX rotation (S-conjugation turns it into YY), so the same two cx implement exp(+i*gamma*ZZ/2 - i*kappa*YY/2) on every edge -- the full family of two-cx (one vanishing Weyl coordinate) symmetric edge gates -- instead of only the diagonal cost phase. The YY part does not commute with the cost Hamiltonian, conserves the global Z2 (bit-flip) symmetry and acts as an edge-local, parity-preserving pair-flip mixer that is interleaved with the phase separation inside the same entangling gate; a numerical search over the general two-axis family (arbitrary local frames, arbitrary mixer axes) showed ZZ+YY with small kappa ~ 0.1-0.2 is the optimum; with YY in all three layers the ideal p=3 AR rises by about +0.01 on n=12 cubic graphs at identical cx count and depth, but that version exceeds the T-count limit (ratio ~1.06), so here YY is kept in layers 1 and 3 only, which my small statevector tests put at only about +0.002 ideal AR over the parent. Unlike QAOA+/XY-mixer/CD-QAOA, no extra two-qubit gates are spent on the second generator (CD terms YZ+ZY are in fact a locally rotated instance of this family, but here they are free). To pay for the extra rotations in T-count, the design is Clifford+T aware: gamma_2 = gamma_3 = pi/4 (one T per edge), beta_2 = pi/8 (one T per node) and kappa_2 = 0, with the remaining fixed, instance-independent angles re-optimised jointly under those constraints; no oracle calls.
+
+<<<<<<< SEARCH
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+    # Two-axis edge gate exp(+i g w ZZ/2) * exp(-i kappa w YY/2) with only TWO cx:
+    # inside cx(0,1) .. cx(0,1), rz on the target is a ZZ rotation and rx on the (otherwise
+    # idle) control is an XX rotation; conjugating with S (X -> Y) turns XX into YY.
+    kappa = theta[2 * layer["p"] + layer["index"]]
+    w = edge["w"]
+    if kappa == 0.0:
+        return [("rzz", 0, 1, -gamma * w)]
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1), ("rz", 1, -gamma * w), ("rx", 0, kappa * w), ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# Jointly re-optimised fixed angles for the ZZ+YY two-axis separator (p = 3), constrained to
+# Clifford+T-friendly values: gamma_2 = gamma_3 = pi/4, beta_2 = pi/8.
+# The YY part is used in layers 1 and 3 only (kappa_2 = 0) to stay inside the T-count limit.
+TWO_AXIS = ([0.342, math.pi / 4, math.pi / 4],
+            [0.5717, math.pi / 8, 0.2094],
+            [0.0982, 0.0, 0.1072])
+
+
+def schedule(info, oracle):
+    if info["p"] == 3:
+        gammas, betas, kappas = TWO_AXIS
+    else:
+        gammas, betas = FIXED[info["p"]]
+        kappas = [0.0] * info["p"]
+    return list(gammas) + list(betas) + list(kappas)
+>>>>>>> REPLACE

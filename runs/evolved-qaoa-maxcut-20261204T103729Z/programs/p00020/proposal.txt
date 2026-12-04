@@ -1,0 +1,8 @@
+Idea: make the phase separator local-context aware. Edges that close triangles are frustrated (an odd cycle cannot be fully cut), so their phase kick is damped by a small triangle-dependent factor; triangle-free edges, the vast majority in random 3-regular graphs, are untouched, so the tuned p=3 schedule and the T/cx cost stay identical. Experiments with per-qubit rz tilts in the mixers (free Clifford or generic) only lowered AR, so this is the only low-risk structural change kept.
+
+<<<<<<< SEARCH
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+    damp = 1.0 / (1.0 + 0.15 * edge.get("triangles", 0))
+    return [("rzz", 0, 1, -gamma * damp * edge["w"])]
+>>>>>>> REPLACE

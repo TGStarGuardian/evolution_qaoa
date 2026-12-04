@@ -1,0 +1,12 @@
+The cost angles of layers 2 and 3 are jointly snapped to pi/4, so every compiled rzz rotation there is a single T gate instead of about 30 T. That is two of the three cost layers at once, not just the middle one. The first-layer gamma and all three betas are re-optimised jointly for this constraint, with a classical n=12 ideal-AR optimisation over the fixed-angle landscape. This should cut T-count by about 35% for a small ideal-AR loss of roughly 0.007, giving a cheap point to keep as a low-T niche.
+
+<<<<<<< SEARCH
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+    if info["p"] == 3:
+        q = math.pi / 4.0
+        return [0.442, q, q, 0.578, 0.438, 0.240]
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+>>>>>>> REPLACE

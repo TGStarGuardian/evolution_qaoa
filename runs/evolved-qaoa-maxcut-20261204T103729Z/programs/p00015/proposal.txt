@@ -1,0 +1,7 @@
+Numerical tests (n=10, p=3, ideal) showed that rotating the mixer axis with rz, or tilting the initial product state, gives no gain: |+> and X-mixers are already optimal, and a CZ-graph-state start is clearly worse. So the structure has little free single-qubit headroom; the one local-context lever left is triangle-aware phase scaling. Triangles make the ZZ term over-count correlations (short odd cycles frustrate the cut), so I strengthen the local damping of the phase-separator angle on edges that lie in triangles, from 0.15 to 0.25 per common neighbour. This costs no gates and leaves triangle-free edges unchanged.
+
+<<<<<<< SEARCH
+    scale = 1.0 / (1.0 + 0.15 * edge.get("triangles", 0))
+=======
+    scale = 1.0 / (1.0 + 0.25 * edge.get("triangles", 0))
+>>>>>>> REPLACE

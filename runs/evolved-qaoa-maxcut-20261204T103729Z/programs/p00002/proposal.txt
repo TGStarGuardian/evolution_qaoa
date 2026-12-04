@@ -1,0 +1,7 @@
+The p=3 fixed angles from Wurtz-Lykov are almost exactly optimal, but the second gamma (0.798) lies within 0.013 rad of pi/4. Since the compiled rz angle for each cost edge is then an odd multiple of pi/4, that whole layer costs 1 T per rotation instead of about 30 T. I snap it to pi/4 and keep the other angles unchanged. The expected AR change is below 1e-4, because the landscape is flat near the optimum, while T-count falls by roughly 19%. This keeps the circuit within the depth limit and makes the program cheaper in its MAP-Elites niche.
+
+<<<<<<< SEARCH
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+=======
+    3: ([0.422, math.pi / 4, 0.937], [0.609, 0.459, 0.235]),
+>>>>>>> REPLACE

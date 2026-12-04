@@ -1,0 +1,7 @@
+The fixed p=3 angles are already near-optimal, so the cheap, safe win is Clifford+T friendliness: snapping the middle cost angle gamma_2 from 0.798 to pi/4 turns each compiled rzz rotation into a single-T rz (about 1 T instead of ~30), at a negligible change of 0.013 rad where the landscape is flat. The rest of the angles stay at the Wurtz-Lykov values, so approximation ratio is preserved while T-count drops sharply.
+
+<<<<<<< SEARCH
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+=======
+    3: ([0.422, math.pi / 4, 0.937], [0.609, 0.459, 0.235]),
+>>>>>>> REPLACE

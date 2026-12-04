@@ -1,0 +1,14 @@
+Triangle-aware phase separator: an edge lying in t triangles is frustrated by its common neighbours (a triangle can never have all three edges cut), so its cost phase is damped by a small factor (1 - 0.1 t), clipped at 0.5. This uses only the local edge context, adds no gates (cx and T-count unchanged apart from angle values) and is a no-op on triangle-free graphs, so it is a low-risk local-structure refinement of the fixed-angle p=3 circuit. The middle gamma is also snapped to pi/4 (a Clifford+T-cheap angle, known to cost almost no AR) to pay for the extra T from the damped angles.
+
+<<<<<<< SEARCH
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+    damp = max(0.5, 1.0 - 0.1 * edge.get("triangles", 0))
+    return [("rzz", 0, 1, -gamma * edge["w"] * damp)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+=======
+    3: ([0.422, math.pi / 4, 0.937], [0.609, 0.459, 0.235]),
+>>>>>>> REPLACE

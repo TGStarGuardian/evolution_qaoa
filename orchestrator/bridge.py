@@ -25,7 +25,9 @@ ROLE_NOTES = {
     "refiner": (
         "\n\n# Your role in this search: REFINER\n"
         "Make a focused, well-reasoned improvement to the current program: tune, simplify, fix a weakness "
-        "shown by the scores, or transplant one good idea from an inspiration program."),
+        "shown by the scores, or transplant one good idea from an inspiration program. Plain re-tuning or "
+        "snapping of the seed's p=3 angles is exhausted (see background) and will be a duplicate: change "
+        "something structural or build on a structural idea from the inspirations."),
 }
 
 

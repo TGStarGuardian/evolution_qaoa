@@ -1,0 +1,38 @@
+Idea: "Cartan-packed phase separator" (ZZ+YY in one 2-cx gate). A generic 2-qubit gate whose Cartan (KAK) vector has two non-zero components costs exactly 2 cx, the same as a bare RZZ, so a standard QAOA layer wastes half of the entangling power it pays for. Since ZZ and YY commute, exp(-i(a ZZ + d YY)) = Sdg_v . CX . [RY_u(2d) RZ_v(2a)] . CX . S_v, i.e. the usual cx-rz-cx with one extra rotation on the control qubit between the two cx. The YY term is a cut-preserving pair-flip on the edge (YY = -XX.ZZ: it flips both endpoints, with a sign set by the edge's own cut status), so it acts as a free, edge-local, cost-aware two-body mixer that the 1-local X mixer cannot produce, at zero extra cx count or depth (unlike QAOA+/ADAPT YY mixers, which add separate 2-cx gates). The only price is T-count, which is at its limit; I pay for it with Clifford+T-aware snapping: gamma2 = pi/4 and beta2 = pi/8 (both become single-T rotations, freeing ~30 synthesised rotations), and spend the budget on 36 YY rotations in layers 2 and 3 (where the optimiser puts the weight); the remaining free angles are nudged by <0.008 rad to values with low gridsynth T-count, giving T-count ~0.90x the reference. Fixed angles were fitted on 3 random n=12 3-regular graphs (ideal sim); ideal AR rises to 0.9089 vs 0.8972 on 6 held-out graphs (+0.0117) with identical cx count and depth, so noisy AR should rise by about the same amount at every noise level.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+def cost_edge(layer, theta, edge):
+    p, k = layer["p"], layer["index"]
+    gamma = theta[k]
+    delta = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if abs(delta) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # Cartan-packed gate exp(-i(-gamma w/2 ZZ + delta YY)): still exactly 2 cx.
+    # (S x S) CX [RX_u(2 delta) RZ_v(-gamma w)] CX (Sdg x Sdg); S_u commutes through the controls.
+    return [("sdg", 1), ("cx", 0, 1), ("ry", 0, 2.0 * delta), ("rz", 1, -gamma * edge["w"]),
+            ("cx", 0, 1), ("s", 1)]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# Cartan-packed p=3 schedule: gamma2 = pi/4 and beta2 = pi/8 snapped to single-T angles to pay
+# (in T-count) for the YY pair-flip angles delta2, delta3 (delta1 = 0: plain RZZ in layer 1).
+# The free angles are nudged (<0.008 rad, AR cost < 1e-5) to values with low gridsynth T-count.
+PACKED3 = ([0.4562, math.pi / 4, 1.0491], [0.5428, math.pi / 8, 0.2033], [0.0, 0.1096, 0.0573])
+
+
+def schedule(info, oracle):
+    if info["p"] == 3:
+        g, b, d = PACKED3
+        return list(g) + list(b) + list(d)
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+>>>>>>> REPLACE

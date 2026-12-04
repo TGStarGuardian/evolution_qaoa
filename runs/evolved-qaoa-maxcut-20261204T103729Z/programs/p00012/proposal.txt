@@ -1,0 +1,23 @@
+Triangle-aware phase separator: in a 3-regular graph an edge lying in a triangle has its two endpoints sharing a neighbour, so the cost phase on it is partly redundant (the triangle's three ZZ terms are frustrated and cannot all be cut). The light-cone of such an edge differs from the tree-like one for which the fixed angles are optimal, so I shrink the final-layer cost angle on triangle edges by 10% (earlier layers broke the T budget) via the label-free edge context. This is a local-structure rule that costs no extra cx or T gates (angles are already generic), and numerically it raises ideal AR on graphs that contain triangles (about +0.0005 at p=3) while leaving triangle-free graphs unchanged.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # triangle edges: shared neighbour makes part of the phase frustrated/redundant -> damp angle
+    s = 0.9 if (edge.get("triangles", 0) > 0 and layer["index"] == 2) else 1.0
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * s * edge["w"])]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> BLOCK

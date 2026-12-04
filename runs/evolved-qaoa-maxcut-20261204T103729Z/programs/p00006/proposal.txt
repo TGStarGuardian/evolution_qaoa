@@ -1,0 +1,14 @@
+Keep p=3 but snap the middle gamma (0.798) to pi/4 so its RZZ angles are odd multiples of pi/4 (1 T each instead of ~30), cutting T-count roughly a third of the cost layers at essentially no AR loss since 0.785 is within the flat optimum; the saved T budget makes a cheaper niche while AR is preserved.
+
+<<<<<<< BLOCK schedule
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, math.pi / 4, 0.937], [0.609, 0.459, 0.235]),
+}
+
+
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+>>>>>>> BLOCK

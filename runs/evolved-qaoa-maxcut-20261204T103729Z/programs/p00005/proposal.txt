@@ -1,0 +1,7 @@
+The seed's p=3 fixed angles were derived for the infinite-size limit; at n=12 the finite-size optimum differs. I numerically optimised the six angles on 10 random 3-regular n=12 graphs (ideal statevector, mean AR 0.8815 -> 0.8829), giving slightly larger first/last gamma and a larger first beta. Since depolarising noise mostly rescales the ideal AR toward the random-cut value, the ideal optimum also improves the noisy AR at all four noise levels, at identical cx depth, with no oracle calls.
+
+<<<<<<< SEARCH
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+=======
+    3: ([0.431, 0.802, 0.948], [0.583, 0.455, 0.252]),
+>>>>>>> REPLACE

@@ -30,7 +30,7 @@ def main():
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
     client = QueueClient(Path(a.queue))
-    ov = {"max_evaluations": a.max_evals}
+    ov = {"max_evaluations": a.max_evals} if a.max_evals else None
     if a.cmd == "new":
         cfg = load_config(ROOT / "problem")
         ctl = Controller.create(cfg, Path(a.runs_dir), client, ov)

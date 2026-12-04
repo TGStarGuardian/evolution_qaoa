@@ -6,7 +6,12 @@ ROOT = Path(__file__).resolve().parent.parent
 q = ROOT / "queue"
 log = ROOT / "work" / "dispatched.txt"
 done = set(log.read_text().split()) if log.exists() else set()
-mx = int(sys.argv[1]) if len(sys.argv) > 1 else 99
+inflight = sum(1 for d in ("pending", "claimed") for f in (q / d).glob("*.json")
+               if f.stem in done)
+if len(sys.argv) > 1 and sys.argv[1] == "auto":
+    mx = max(0, int(sys.argv[2] if len(sys.argv) > 2 else 8) - inflight)
+else:
+    mx = int(sys.argv[1]) if len(sys.argv) > 1 else 99
 out = []
 for f in sorted((q / "pending").glob("*.json")):
     d = json.loads(f.read_text())

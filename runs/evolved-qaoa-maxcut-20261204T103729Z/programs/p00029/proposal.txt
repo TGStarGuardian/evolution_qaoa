@@ -1,0 +1,7 @@
+Numerical checks (Z-twists on mixers, CZ/graph-state entanglers, tilted initial states) showed no gain: Z-type extras are symmetry-null and Clifford entanglers hurt, so the remaining lever is Clifford+T cost. This transplants the gridsynth-island angles from p00021 (each moved <0.035 rad inside the flat AR basin), which cut T-count roughly 25% at equal AR and equal cx, freeing T budget and giving a cheaper niche.
+
+<<<<<<< SEARCH
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+=======
+    3: ([0.4107, 0.7962, 0.9335], [0.59305, 0.46675, 0.2512]),
+>>>>>>> REPLACE

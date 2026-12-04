@@ -43,9 +43,12 @@ idea that is genuinely new (publishable), not a re-implementation of a known met
 - Under noise, AR decays roughly like (1 - p2)^(cx count); fewer cx gates trades against
   expressivity. Single-qubit gates (except sx/x) are nearly free in noise.
 
-# Already explored (do not repeat; build on it instead)
-- Re-tuning the three p=3 fixed angles for n=12 gains at most ~+0.002 AR; snapping one gamma to pi/4
-  cuts T-count ~19% at ~no AR cost. Small angle tweaks are cheap wins but saturate quickly: structural
-  ideas (what gates the templates emit, how layers are arranged, how angles are generated) matter more.
-- ma-QAOA p=1 optimised per instance converges to Clifford angles (AR ~0.86, T ~60): Clifford-only
+# Already in the population (copying these produces a DUPLICATE and is wasted)
+- Snapping the middle gamma of p=3 QAOA to pi/4 (T-count x0.81) and re-tuning the three p=3 angles for
+  n=12 (+0.001..0.002) are already done. Do NOT submit them again, in any form.
+- Gains now have to come from STRUCTURE: what gates the templates emit (e.g. extra single-qubit or
+  two-qubit terms that fit inside existing cx pairs), how layers are arranged (fewer, richer layers;
+  different first/last layers), mixers, initial states, Clifford+T-aware parametrisations of many
+  angles at once, local-context rules, or a cheap principled use of the oracle.
+- ma-QAOA p=1 optimised per instance converges to Clifford angles (AR ~0.82, T ~200): Clifford-only
   circuits are cheap but classically simulable and weak; a good algorithm should beat that point.

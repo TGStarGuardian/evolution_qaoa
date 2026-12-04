@@ -1,0 +1,38 @@
+Transplant of the frustration-graded local clock idea, without the oracle: edges and nodes that sit on triangles are frustrated (an odd cycle cannot be fully cut), so their effective phase and mixing angles should be shortened by a per-layer slope times the triangle count. This costs no extra cx or T-count (only angle scaling inside the existing rzz/rx gates), and adds local-context expressivity on top of fixed p=3 angles; slopes are small, so triangle-free edges (the majority in random cubic graphs) are unchanged.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+TRI_EDGE_SLOPE = (-0.17, -0.10, -0.10)
+TRI_NODE_SLOPE = (-0.09, -0.07, 0.12)
+
+
+def _slope(table, layer):
+    k, p = layer["index"], layer["p"]
+    if p == len(table):
+        return table[k]
+    s = (k + 0.5) / p * len(table) - 0.5
+    i = min(max(int(math.floor(s)), 0), len(table) - 2)
+    f = min(max(s - i, 0.0), 1.0)
+    return (1.0 - f) * table[i] + f * table[i + 1]
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    t = edge.get("triangles", 0) or 0
+    gamma = gamma * max(0.0, 1.0 + _slope(TRI_EDGE_SLOPE, layer) * t)
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    beta = theta[layer["p"] + layer["index"]]
+    t = node.get("triangles", 0) or 0
+    beta = beta * max(0.0, 1.0 + _slope(TRI_NODE_SLOPE, layer) * t)
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE

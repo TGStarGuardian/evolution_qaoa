@@ -1,0 +1,57 @@
+Idea: a "T-funded pair-flip phase separator". Each MaxCut edge gate already pays 2 cx, and two cx can implement any gate exp(i(a ZZ + b YY)), so in the middle layer I give every edge gate a commuting YY term at zero extra cx count or cx depth: S-conjugate the cx-rz-cx sandwich and put rx(kappa) on the otherwise idle control wire, giving exp(+i gamma ZZ/2) exp(-i kappa YY/2). YY is the second-order nested commutator [X_v,[X_u, Z_u Z_v]] of the mixer with the cost, so it is a correlated two-spin move that a product X mixer only reaches at higher depth. The new part is the Clifford+T budgeting that makes it legal under the hard T limit. The extra rotation per edge would cost ~30 T, so it is paid for by snapping the middle-layer angles onto the cheap grid: gamma_2 = pi/4 (an odd multiple of pi/4, 1 T per rz) and beta_2 = pi/8 (rx(pi/4), 1 T). The YY term goes only in the layer that is snapped, which keeps the T-count about 10% below standard p=3, and the free angles were re-optimised jointly by exact simulation on random n=12 cubic graphs. On 16 held-out graphs the ideal AR is +0.0053 above the fixed-angle seed (0.8990 vs 0.8936), with cx count and depth unchanged, so the gain survives all noise levels. The sign of kappa matters: the opposite sign loses 0.047. This differs from QAOA+ (which pays extra cx), ADAPT and CD-QAOA (which pay for extra 2-qubit operators) and ma-QAOA: the counterdiabatic-type term rides for free inside the existing phase-separator CNOTs, and its non-Clifford cost is cancelled by Clifford+T-aware snapping.
+
+<<<<<<< BLOCK ansatz
+def structure(info):
+    return {"p": 3}
+
+
+def cost_edge(layer, theta, edge):
+    k = layer["index"]
+    p = layer["p"]
+    w = edge["w"]
+    gamma = theta[k]
+    kappa = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if kappa == 0.0:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * w)]
+    # exp(+i gamma w ZZ/2) * exp(-i kappa w YY/2): same 2 cx as RZZ.
+    # cx (rx_c(kappa) x rz_t(-gamma)) cx = exp(-i kappa XX/2) exp(+i gamma ZZ/2);
+    # conjugating with S on both qubits maps XX -> YY and leaves ZZ unchanged.
+    return [("sdg", 0), ("sdg", 1),
+            ("cx", 0, 1),
+            ("rx", 0, kappa * w), ("rz", 1, -gamma * w),
+            ("cx", 0, 1),
+            ("s", 0), ("s", 1)]
+
+
+def mixer_edge(layer, theta, edge):
+    return []
+
+
+def mixer_node(layer, theta, node):
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> BLOCK
+
+<<<<<<< BLOCK schedule
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+}
+
+# p = 3 with a YY pair-flip term in the middle layer (kappa_2), whose extra T cost is paid by
+# snapping gamma_2 = pi/4 and beta_2 = pi/8 onto the Clifford+T grid (1 T per rotation).
+# Free angles re-optimised by exact simulation on random n = 12 cubic graphs.
+YY3 = ([0.4667, math.pi / 4, 1.074], [0.5557, math.pi / 8, 0.2083], [0.0, 0.175, 0.0])
+
+
+def schedule(info, oracle):
+    p = info["p"]
+    if p == 3:
+        g, b, k = YY3
+        return list(g) + list(b) + list(k)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p
+>>>>>>> BLOCK

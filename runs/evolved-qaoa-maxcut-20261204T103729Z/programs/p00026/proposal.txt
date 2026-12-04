@@ -1,0 +1,49 @@
+Idea: "free-XX lattice QAOA". The MaxCut phase gate is compiled as cx . rz_t(-gamma) . cx, and the control qubit sits idle between the two cx gates. An rx(alpha) placed on the control inside the pair is conjugated by the cx into exp(-i alpha/2 X_u X_v), which commutes with the ZZ term, so every cost gate becomes exp(-i(-gamma ZZ + alpha XX)/2) at exactly the same cx count and depth (cx 108, depth unchanged). The edge XX term is a graph-shaped, two-body mixer that takes over part of the single-qubit X mixer's work. In exact 12-qubit simulations with re-optimised angles, this lets the first two node mixers sit on the Clifford+T lattice (beta1 = beta2 = pi/8, i.e. rx(pi/4) = 1 T per qubit), and gamma2 settles naturally at pi/4 (1 T per edge). The extra generic rotations then go only into the two XX layers where they help most, so the circuit uses 84 generic rotations instead of 90 (T-count about 0.93x the reference) and gains about +0.0015 ideal AR on held-out graphs, against +0.000 for the same lattice snaps without XX. This differs from QAOA+ and XY-mixer QAOA, which spend extra cx on their two-qubit mixers: here the XX term is folded into the idle slot of the existing phase-gate cx pair, and the T budget saved by snapping the angles to the pi/4 / pi/8 lattice is reinvested in those continuous XX angles. The angles were tuned to the lattice by joint optimisation on random 3-regular n=12 graphs. The rare triangle rescaling is dropped so that gamma2 stays exactly on the lattice.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    scale = 1.0 / (1.0 + 0.15 * edge.get("triangles", 0))
+    return [("rzz", 0, 1, -gamma * edge["w"] * scale)]
+=======
+def cost_edge(layer, theta, edge):
+    k, p = layer["index"], layer["p"]
+    gamma = theta[k]
+    alpha = theta[2 * p + k] if len(theta) > 2 * p + k else 0.0
+    if abs(alpha) < 1e-12:
+        # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+        return [("rzz", 0, 1, -gamma * edge["w"])]
+    # Free XX term inside the cx pair: cx . [rz_t(-gamma w) rx_c(alpha)] . cx
+    #   = exp(+i gamma w ZZ/2) exp(-i alpha XX/2)   (commuting; same 2 cx as rzz)
+    return [("cx", 0, 1), ("rz", 1, -gamma * edge["w"]), ("rx", 0, alpha), ("cx", 0, 1)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+# Fixed, instance-independent angles for 3-regular graphs (Wurtz & Lykov, PRA 104, 052419 (2021)).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+}
+
+
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+# Lattice-anchored angles with in-pair XX terms (tuned on random 3-regular n=12 graphs).
+# gamma2 = pi/4 and beta1 = beta2 = pi/8 are Clifford+T (1 T per rotation);
+# the saved T budget is spent on the continuous XX angles alpha1, alpha2.
+Q = math.pi / 4
+FIXED = {
+    1: ([0.616], [0.393], [0.0]),
+    2: ([0.488, 0.898], [0.555, 0.293], [0.0, 0.0]),
+    3: ([0.425, Q, 0.945], [Q / 2, Q / 2, 0.236], [0.238, 0.123, 0.0]),
+}
+
+
+def schedule(info, oracle):
+    gammas, betas, alphas = FIXED[info["p"]]
+    return list(gammas) + list(betas) + list(alphas)
+>>>>>>> REPLACE

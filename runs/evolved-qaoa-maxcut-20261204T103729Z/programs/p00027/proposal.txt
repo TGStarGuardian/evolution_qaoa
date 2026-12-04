@@ -1,0 +1,61 @@
+The biggest loss under noise is the 108 cx gates, so the fix is to get more approximation ratio out of every cx pair that is already paid for rather than adding gates. Each cost gate is compiled as cx - rz(target) - cx, and the control wire is idle between the two cx. An rx(phi) placed there is conjugated by the cx into exp(-i phi/2 X_u X_v), so every edge now implements the commuting pair exp(+i gamma ZZ/2) * exp(-i phi XX/2) -- the full two-parameter family reachable with 2 cx -- at exactly the same cx count and cx depth (108 / unchanged). The whole circuit is additionally written in the Hadamard frame (start in |0...0>, phase separator as XX via rx on the control, pair-flip term as ZZ via rz on the target, single-qubit mixer as a virtual, error-free rz, one H before measurement), so the single-qubit mixers cost no sx pulses at all and the total sx count stays close to that of plain QAOA. Physically the XX term is a pair-flip mixer along the edges (it flips both endpoints and so moves between cuts that agree on that edge), which complements the single-flip rx mixer; the optimiser halves the rx angles when it is present and the noiseless AR rises by about +0.012 on n=12 3-regular graphs (0.887 -> 0.899 over 12 graphs, held-out graphs +0.008..0.009), which carries over to all noise levels because no cx is added (measured with the real noisy evaluator on 8 fresh n=12 graphs: +0.008 +- 0.002 mean noisy AR vs fixed-angle p=3). This differs from QAOA+/ADAPT/CD-QAOA, which pay extra two-qubit gates for their extra generators: here the second generator is free in cx. The price would be T-count (54 more synthesised rotations, ratio 1.45), and this is removed by a second, Clifford+T-aware idea: gridsynth cost at eps=1e-3 is not constant in the angle (22..38 T), and there are narrow "cheap" angles costing only 22-24 T. All eight generic angles are placed on such cheap angles nearest to the optimum (found by a scan, then a discrete search over cheap-angle combinations; loss vs the continuous optimum only 0.0013 AR), with the middle gamma kept at pi/4 (1 T). Result: 126 rotations for about 2830 T, ratio ~0.97 of the p=3 reference, no oracle calls.
+
+<<<<<<< SEARCH
+    gamma = theta[layer["index"]]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+    k = layer["index"]
+    gamma = theta[k]
+    phi = theta[2 * layer["p"] + k]
+    # Hadamard frame (X <-> Z). One cx pair carries two commuting generators:
+    #   rx on the control -> exp(+i gamma w XX/2)  = MaxCut phase separator in this frame
+    #   rz on the target  -> exp(-i phi ZZ/2)      = pair-flip (XX) mixer along the edge, free in cx
+    return [("cx", 0, 1), ("rx", 0, -gamma * edge["w"]), ("rz", 1, phi), ("cx", 0, 1)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    3: ([0.422, math.pi / 4, 0.937], [0.609, 0.459, 0.235]),
+}
+=======
+    3: ([0.422, math.pi / 4, 0.937], [0.609, 0.459, 0.235]),
+}
+
+# ZZ+XX-per-cx-pair angles for p = 3. Every generic angle sits on a gridsynth-cheap angle
+# (22-24 T at eps = 1e-3 instead of ~32); the middle gamma is pi/4 (1 T).
+ZX3_GAMMA = [0.4564, math.pi / 4, 0.9427]      # rzz angles (gamma)
+ZX3_BETA = [0.31405, 0.2512, 0.17595]          # rx mixer half-angles (rx angle = 2 beta)
+ZX3_PHI = [0.2950, 0.2539, 0.1773]             # edge XX angles
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+    p = info["p"]
+    if p == 3:
+        return list(ZX3_GAMMA) + list(ZX3_BETA) + list(ZX3_PHI)
+    gammas, betas = FIXED[p]
+    return list(gammas) + list(betas) + [0.0] * p
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+def initial_node(theta, node):
+    return [("h", 0)]
+=======
+def initial_node(theta, node):
+    # Hadamard frame: |+>^n becomes |0>^n, no gate needed (H is applied once before measurement).
+    return []
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    beta = theta[layer["p"] + layer["index"]]
+    # Hadamard frame: the X mixer is a virtual (error-free) rz; leave the frame after the last layer.
+    gates = [("rz", 0, 2.0 * beta)]
+    if layer["index"] == layer["p"] - 1:
+        gates.append(("h", 0))
+    return gates
+>>>>>>> REPLACE

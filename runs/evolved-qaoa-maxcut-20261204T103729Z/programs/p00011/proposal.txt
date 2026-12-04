@@ -1,0 +1,6 @@
+Clifford-friendly first mixer: beta1 snapped to pi/4 (sx gate, no T) with gamma1 retuned.
+<<<<<<< SEARCH
+    3: ([0.422, math.pi / 4, 0.937], [0.609, 0.459, 0.235]),
+=======
+    3: ([0.30, math.pi / 4, 0.937], [math.pi / 4, 0.459, 0.235]),
+>>>>>>> REPLACE

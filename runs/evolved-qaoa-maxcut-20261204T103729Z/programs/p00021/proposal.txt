@@ -1,0 +1,19 @@
+Synthesis-aware angle islands ("gridsynth-island QAOA"). The T-count of a non-Clifford rz is not a constant ~32: the Clifford+T word that gridsynth finds at eps = 1e-3 has a T-count that jumps between ~22 and ~36 as the angle moves by only 1e-4..1e-3 rad, because exact low-T approximants (Z[1/sqrt2] lattice points) are scattered sparsely along the circle. QAOA's approximation ratio, by contrast, is quadratically flat around good angles (a 0.01 rad move costs < 1e-4 AR). So instead of snapping angles to the coarse pi/4 grid (which we checked costs 0.02-0.1 AR at p=3 because the optimal 2*beta and gamma are far from it), we snap each of the six compiled rotation angles (the rz(-gamma) inside every rzz phase gadget, and the rz(pi + 2 beta) that the transpiler emits for every rx mixer) to the centre of a nearby "low-T island" of the gridsynth landscape: T per gadget drops from 30/32/34 to 28/28/22 for the three gammas and from 34/36/30 to 22/22/22 for the three betas. Because the edge rotations are 18 per layer and the node rotations 12, this cuts the whole circuit's T-count from ~2930 to ~2200 (x0.75) at unchanged cx depth/count, without using the pi/4 snap of the middle gamma (which stays non-Clifford). The island centres were chosen jointly by maximising simulated n=12 AR over all combinations of islands within +-0.03 of the fixed angles, so the AR is unchanged or slightly higher (+1e-4 in our noiseless check); the islands are >=3e-4 rad wide, so float round-off in compilation cannot push an angle off its island. Unlike pi/4-grid or Clifford-angle ma-QAOA, this keeps the full continuous expressivity and treats the fault-tolerant synthesis cost as a first-class, angle-dependent objective (a "T-count-aware parameter quantisation"), which extends directly to any QAOA angle table.
+
+<<<<<<< SEARCH
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+}
+=======
+# Gridsynth-island angles: each angle is moved (by < 0.035 rad, inside the flat AR basin of the
+# Wurtz-Lykov angles) to the centre of a nearby interval where the eps = 1e-3 Clifford+T
+# synthesis of the compiled rz is short. Compiled rz angles: -gamma (rzz) and pi + 2*beta (rx).
+# T per rotation: gammas 28, 28, 22 (was 30, 32, 34); betas 22, 22, 22 (was 34, 36, 30).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.4107, 0.7962, 0.9335], [0.59305, 0.46675, 0.2512]),
+}
+>>>>>>> REPLACE

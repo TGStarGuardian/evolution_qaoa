@@ -1,0 +1,8 @@
+Triangle-aware phase separator: on a tree-like 3-regular neighbourhood the fixed angles are optimal, but an edge lying in a triangle sees correlated (non-independent) neighbour contributions, so its effective phase accumulates faster. I shrink the cost angle on such edges by a small factor per common neighbour, a local, label-free correction that is exactly neutral on triangle-free edges (so cost and the fixed-angle baseline are unchanged there).
+
+<<<<<<< SEARCH
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+    scale = 1.0 / (1.0 + 0.15 * edge.get("triangles", 0))
+    return [("rzz", 0, 1, -gamma * edge["w"] * scale)]
+>>>>>>> REPLACE

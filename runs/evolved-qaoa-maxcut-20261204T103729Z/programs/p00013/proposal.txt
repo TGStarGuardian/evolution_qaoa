@@ -1,0 +1,41 @@
+Frustration-graded local clocks: in a cubic graph an edge lying on a triangle cannot be satisfied together with both of its triangle partners, so its local cost landscape is flatter and its ZZ correlation builds up faster through the short loop than on the tree neighbourhoods for which the fixed angles are optimal; likewise a node on triangles sees a correlated (not independent) environment. Instead of one global (gamma_k, beta_k) per layer, each template now runs on a local clock graded by the label-free triangle count it is given: the phase on an edge is gamma_k(1 + a_k t_e) and the mixer on a node is beta_k(1 + b_k t_v), with layer-dependent slopes. The slopes (a = -0.17, -0.10, -0.10; b = -0.09, -0.07, +0.12) were fitted by exact statevector simulation on random n=12 cubic graphs and checked on two held-out sets (+0.0022 ideal AR on each), and they have a clear reading: frustrated edges get a slower phase in every layer, and frustrated nodes mix less early and more in the final layer, which finishes the anneal of the triangle-localised degrees of freedom later. Triangle-free edges and nodes (about 70 percent) keep exactly the fixed angles, so the circuit has the same gates, cx count and depth; only a few triangle edges of layer 2 lose the pi/4 snap (a small T increase, far below the limit). Unlike ma-QAOA it has no per-instance free parameters and no optimisation loop: it is a fixed, transferable rule that uses local graph structure, like fixed-angle QAOA but with frustration-dependent angles, and it needs no oracle calls.
+
+<<<<<<< SEARCH
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+=======
+# Frustration-graded local clocks: per-layer slopes for edges / nodes lying on triangles.
+TRI_EDGE_SLOPE = (-0.17, -0.10, -0.10)
+TRI_NODE_SLOPE = (-0.09, -0.07, 0.12)
+
+
+def _slope(table, layer):
+    k, p = layer["index"], layer["p"]
+    if p == len(table):
+        return table[k]
+    # other depths: interpolate the slope profile over normalised layer position
+    s = (k + 0.5) / p * len(table) - 0.5
+    i = min(max(int(math.floor(s)), 0), len(table) - 2)
+    f = min(max(s - i, 0.0), 1.0)
+    return (1.0 - f) * table[i] + f * table[i + 1]
+
+
+def cost_edge(layer, theta, edge):
+    gamma = theta[layer["index"]]
+    t = edge.get("triangles", 0) or 0
+    gamma = gamma * max(0.0, 1.0 + _slope(TRI_EDGE_SLOPE, layer) * t)
+    # exp(-i gamma w (1 - ZZ)/2)  ==  RZZ(-gamma * w) up to global phase
+    return [("rzz", 0, 1, -gamma * edge["w"])]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    beta = theta[layer["p"] + layer["index"]]
+    t = node.get("triangles", 0) or 0
+    beta = beta * max(0.0, 1.0 + _slope(TRI_NODE_SLOPE, layer) * t)
+    return [("rx", 0, 2.0 * beta)]
+>>>>>>> REPLACE

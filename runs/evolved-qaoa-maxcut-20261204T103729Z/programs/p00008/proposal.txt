@@ -1,0 +1,7 @@
+Clifford+T-aware mixers: the middle-layer mixer angle beta2 is snapped to pi/8, so rx(2*beta2)=rx(pi/4) compiles to a single-T rz on each of the 12 qubits instead of ~30 T of gridsynth rotations (about 360 T saved), while the cost layer and the other angles stay untouched. This costs only a small detuning (0.459 -> 0.393) in a flat region of the p=3 landscape, and the same rule is applied consistently to the mixer rather than the cost layer, which the population has already snapped.
+
+<<<<<<< SEARCH
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+=======
+    3: ([0.422, 0.798, 0.937], [0.609, math.pi / 8, 0.235]),
+>>>>>>> REPLACE

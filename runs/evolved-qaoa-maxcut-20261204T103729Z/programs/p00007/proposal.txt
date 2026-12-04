@@ -1,0 +1,10 @@
+Tilted-axis mixers: each layer's mixer rotates about an XY-plane axis at a Clifford angle (multiples of pi/2, conjugating rx by rz(a)), a Y-type/ma-style freedom at zero extra cx. The rz(+-a) merge with neighbouring single-qubit gates and cost at most 1 T each, so extra expressivity is nearly free in T-count and noise.
+
+<<<<<<< SEARCH
+    beta = theta[layer["p"] + layer["index"]]
+    return [("rx", 0, 2.0 * beta)]
+=======
+    beta = theta[layer["p"] + layer["index"]]
+    a = (0.0, math.pi / 2, 0.0)[layer["index"]]
+    return [("rz", 0, -a), ("rx", 0, 2.0 * beta), ("rz", 0, a)]
+>>>>>>> REPLACE

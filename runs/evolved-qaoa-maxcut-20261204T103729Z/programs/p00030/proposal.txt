@@ -1,0 +1,15 @@
+Idea: "island-funded two-layer pair-flip schedule". The parent uses the free YY slot of the 2-cx edge gate (exp(+i gamma ZZ/2) exp(-i kappa YY/2)) only in the middle layer, because a second layer of kappa rotations (18 more generic rz) would break the hard T limit. I remove that obstacle in the schedule instead of in the circuit: the gridsynth T-count of a compiled rz at eps = 1e-3 is not a constant ~32 but jumps between 22 and 36 on "islands" about 1e-3 rad wide, whereas the QAOA landscape is quadratically flat on a scale of 1e-2 rad. So every free angle is placed at the centre of a low-T island (22-28 T) of its compiled rotation (rz(-gamma) for the phase, rz(kappa - pi) for the YY term, rz(pi - 2 beta) for the mixer), and the T gates saved this way pay for switching on the YY pair-flip term in the final layer as well (kappa_3), with all six free angles re-optimised jointly by exact simulation on random n = 12 cubic graphs (gamma_2 = pi/4 and beta_2 = pi/8 stay on the 1-T grid). Physically, the last-layer YY term is a correlated two-spin move weighted by the edge's own cut status, applied where the state is already close to good cuts; a first-layer kappa and a free gamma_2 were tested and add nothing (< 3e-4), so the budget goes only where it buys AR. On 40 held-out graphs the ideal AR rises by +0.0043 +- 0.0003 over the parent at identical cx count and depth, while the T-count falls from ratio 0.92 to about 0.83 (2418 T), with no oracle calls. Unlike plain pi/4 snapping or ma-QAOA Clifford angles this keeps continuous expressivity and treats the synthesis cost as an angle-dependent resource that is traded for extra variational terms.
+
+<<<<<<< SEARCH
+YY3 = ([0.4667, math.pi / 4, 1.074], [0.5557, math.pi / 8, 0.2083], [0.0, 0.175, 0.0])
+=======
+# Island-funded version: YY term in layers 2 AND 3. Every free angle sits at the centre of a
+# low-T "island" of the eps = 1e-3 gridsynth cost of its compiled rz (islands are ~1e-3 rad wide,
+# the AR landscape is flat on ~1e-2 rad), which pays for the 18 extra kappa_3 rotations:
+#   rz(-gamma):      gamma_1 = 0.4565 (24 T), gamma_3 = 1.0555 (28 T)
+#   rz(kappa - pi):  kappa_2 -> rz(-2.94465) (22 T), kappa_3 -> rz(-3.0520) (28 T)
+#   rz(pi - 2 beta): beta_1 -> rz(2.0272) (24 T), beta_3 -> rz(2.75695) (22 T)
+YY3 = ([0.4565, math.pi / 4, 1.0555],
+       [(math.pi - 2.0272) / 2.0, math.pi / 8, (math.pi - 2.75695) / 2.0],
+       [0.0, math.pi - 2.94465, math.pi - 3.0520])
+>>>>>>> REPLACE

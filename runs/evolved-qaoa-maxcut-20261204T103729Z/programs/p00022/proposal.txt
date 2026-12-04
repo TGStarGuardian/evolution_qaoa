@@ -1,0 +1,23 @@
+Idea: transplant the counterdiabatic YY kick that costs no extra cx. Each cost edge becomes cx-rz-cx (RZZ) with an rx on the control between the cx pair, which after an S frame is exp(-i kappa YY/2), a ZY+YZ counterdiabatic term that does not commute with the X mixer. The cx count and depth stay identical to plain RZZ. To respect the T budget, the kick is used only in the last layer, where the state is closest to the optimum and the correction helps most; its angle is chosen small and fixed (no oracle calls). The triangle-aware gamma scaling is kept.
+
+<<<<<<< SEARCH
+    scale = 1.0 / (1.0 + 0.15 * edge.get("triangles", 0))
+    return [("rzz", 0, 1, -gamma * edge["w"] * scale)]
+=======
+    scale = 1.0 / (1.0 + 0.15 * edge.get("triangles", 0))
+    kappa = 0.08 if layer["index"] == layer["p"] - 1 else 0.0
+    if kappa == 0.0:
+        return [("rzz", 0, 1, -gamma * edge["w"] * scale)]
+    # cx . [rz(target), rx(control, kappa)] . cx = RZZ(-gamma w) * RXX(kappa); S frame turns RXX into RYY.
+    return [("sdg", 0), ("sdg", 1), ("cx", 0, 1),
+            ("rz", 1, -gamma * edge["w"] * scale), ("rx", 0, kappa),
+            ("cx", 0, 1), ("s", 0), ("s", 1)]
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+    return list(gammas) + list(betas)
+=======
+    gammas = [gammas[0], math.pi / 4.0, gammas[2]]
+    betas = [betas[0], math.pi / 8.0, betas[2]]
+    return list(gammas) + list(betas)
+>>>>>>> REPLACE
