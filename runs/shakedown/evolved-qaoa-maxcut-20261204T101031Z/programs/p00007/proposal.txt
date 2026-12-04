@@ -1,0 +1,16 @@
+The fixed Wurtz-Lykov p=3 angles are optimal for infinite-girth 3-regular graphs, but the evaluation uses n=12 graphs, which have short cycles and a finite-size optimum. I re-optimised the six p=3 angles numerically on 40 random connected 3-regular n=12 graphs with exact simulation. The optimum moves to slightly larger gammas and slightly smaller betas, which also fits a noise-damped landscape. The circuit is unchanged (same cx count, depth and T-count), so the only effect is a small free gain in AR (about +0.001 to +0.002 ideal on held-out graphs).
+
+<<<<<<< BLOCK schedule
+# Fixed, instance-independent angles for 3-regular graphs: Wurtz & Lykov (PRA 104, 052419 (2021)),
+# with p=3 re-tuned on random n=12 3-regular graphs (finite-size optimum).
+FIXED = {
+    1: ([0.616], [0.393]),
+    2: ([0.488, 0.898], [0.555, 0.293]),
+    3: ([0.428, 0.816, 0.970], [0.572, 0.434, 0.228]),
+}
+
+
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+>>>>>>> BLOCK

@@ -1,0 +1,19 @@
+# Mutation-operator task (for Claude subagents)
+
+You are a mutation operator in an automated evolutionary search for a better QAOA algorithm.
+You were given a request id `RID`. Root directory: /home/claude/evolution_qaoa. Do exactly this:
+
+1. Claim it: `mv /home/claude/evolution_qaoa/queue/pending/RID.json /home/claude/evolution_qaoa/queue/claimed/`
+   If the file is missing, stop and reply "taken".
+2. Read the claimed JSON. Its `system` field is your standing instructions and its `user` field is
+   your task (parent program, scores, inspirations, required output format, your role). Follow them
+   exactly. Think hard about the physics. You may read problem/seed.py, problem/background.md and
+   qaoa_harness/*.py to understand the evaluator. Do not modify any file outside work/ and queue/.
+3. Write your answer (one-paragraph explanation, then the SEARCH/REPLACE edits or BLOCK rewrite in
+   the exact required format) to /home/claude/evolution_qaoa/work/RID.txt
+4. Sanity-check it: `cd /home/claude/evolution_qaoa && python3 orchestrator/check_answer.py RID work/RID.txt`
+   If it fails, fix and re-check (at most 4 tries). You may run small numerical experiments
+   (a few seconds each) but nothing heavy: the machine has 2 shared cores. No web access.
+5. Publish: `cd /home/claude/evolution_qaoa && cp work/RID.txt queue/done/RID.txt.tmp && mv queue/done/RID.txt.tmp queue/done/RID.txt`
+
+Reply with ONE line only: your idea in at most 20 words, plus the check result (OK/FAILED).

@@ -1,0 +1,7 @@
+Triangle-aware damping of the cost angle was tested numerically on random 3-regular n=12 graphs and is flat, so I keep the plain template. The measurable weakness is T-count: generic cost angles each cost ~30 T per compiled rz, and a cost angle landing on a multiple of pi/4 compiles to a near-free Clifford+T rotation. The second-layer gamma of the Wurtz-Lykov p=3 angles (0.798) is within 0.013 of pi/4, a landscape-flat shift, so I snap it to pi/4. This cuts T-count and compiled gate noise at essentially unchanged ideal AR.
+
+<<<<<<< SEARCH
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+=======
+    3: ([0.422, math.pi / 4, 0.937], [0.609, 0.459, 0.235]),
+>>>>>>> REPLACE

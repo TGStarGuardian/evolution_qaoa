@@ -1,0 +1,19 @@
+Wurtz-Lykov angles are optimal for infinite-girth graphs, but n=12 random 3-regular graphs have short cycles and noise favours a slightly different effective angle scale. The circuit is left unchanged (cx depth and T-count identical), and a 3-point oracle line search over a global scale s in {0.88, 1.0, 1.12} on all angles picks the best, a parameter-transfer-plus-calibration step that costs only 3 oracle calls (0.0009 fitness). Ties and noise default to the known-good s=1.0 unless another scale wins by more than a small margin.
+
+<<<<<<< SEARCH
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    return list(gammas) + list(betas)
+=======
+def schedule(info, oracle):
+    gammas, betas = FIXED[info["p"]]
+    base = list(gammas) + list(betas)
+    if not info.get("oracle_budget", 0) or info["oracle_budget"] < 3:
+        return base
+    best_s, best_v = 1.0, oracle(tuple(base))
+    for s in (0.88, 1.12):
+        v = oracle(tuple(s * a for a in base))
+        if v > best_v + 0.003:
+            best_s, best_v = s, v
+    return [best_s * a for a in base]
+>>>>>>> REPLACE

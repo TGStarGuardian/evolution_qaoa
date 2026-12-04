@@ -1,0 +1,7 @@
+The Wurtz-Lykov p=3 angles are optimal for infinite-girth 3-regular graphs, but the evaluator uses n=12 graphs with short cycles. Under depolarizing noise the state is roughly a damped copy of the ideal state, so the optimal angles stay close to the ideal finite-size optimum. I re-optimised the six p=3 angles on random connected n=12 3-regular graphs and checked on 30 held-out graphs: ideal AR rose from 0.8935 to 0.8954. The circuit is unchanged (same cx count, depth and T-count, no oracle calls), so the gain is free.
+
+<<<<<<< SEARCH
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+=======
+    3: ([0.428, 0.816, 0.970], [0.572, 0.434, 0.228]),
+>>>>>>> REPLACE

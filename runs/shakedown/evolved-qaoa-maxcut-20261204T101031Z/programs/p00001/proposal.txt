@@ -1,0 +1,7 @@
+Every cost rzz(-gamma*w) compiles to cx-rz(-gamma)-cx on unit-weight edges, so the rz angle equals gamma itself and a gamma that is an odd multiple of pi/4 costs a single T instead of about 30 T per edge. The fixed Wurtz-Lykov gamma_2 = 0.798 sits almost exactly on pi/4 = 0.7854, so snapping it loses essentially no approximation ratio (the QAOA landscape is flat to ~0.01 in gamma) while turning one of three layers of cost rotations into near-free Clifford+T gates, cutting T-count by about a third of the cost layer's rotations. The other angles are left untouched, since they are not close to a multiple of pi/4.
+
+<<<<<<< SEARCH
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+=======
+    3: ([0.422, math.pi / 4, 0.937], [0.609, 0.459, 0.235]),
+>>>>>>> REPLACE

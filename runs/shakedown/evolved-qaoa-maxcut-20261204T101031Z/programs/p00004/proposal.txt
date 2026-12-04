@@ -1,0 +1,7 @@
+Triangle-aware rescaling of the edge phase was tested numerically on n=12 3-regular graphs and found to lower the ideal AR (the infinite-girth optimum already holds for edges in triangles at this size), so local structure is left alone. What does help is finite-size retuning: the Wurtz-Lykov angles are optimal for large girth, while the evaluation uses n=12 graphs with about 1-3 triangles. Re-optimising the six p=3 angles on an ensemble of random 12-node 3-regular graphs gave a held-out ideal AR gain of about +0.0025 at identical circuit cost (same cx depth and T-count structure, no oracle calls).
+
+<<<<<<< SEARCH
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+=======
+    3: ([0.429, 0.812, 0.963], [0.574, 0.439, 0.231]),
+>>>>>>> REPLACE

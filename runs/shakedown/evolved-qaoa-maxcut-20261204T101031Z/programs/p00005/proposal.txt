@@ -1,0 +1,7 @@
+Finite-size, T-aware angle re-tuning: Wurtz-Lykov angles are optimal only for infinite girth, so I re-optimised the six p=3 angles on random n=12 cubic graphs (ideal AR up about 0.0005 to 0.001). Within the flat optimum I then picked, per angle, the nearby value whose compiled rz angle has the cheapest gridsynth T-cost, so T-count falls about 18% at no AR loss, leaving more margin under the T limit.
+
+<<<<<<< SEARCH
+    3: ([0.422, 0.798, 0.937], [0.609, 0.459, 0.235]),
+=======
+    3: ([0.422, 0.797, 0.943], [0.599, 0.457, 0.228]),
+>>>>>>> REPLACE
